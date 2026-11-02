@@ -138,6 +138,4 @@ tmp/
 
 *.orig
 *.rej
-# IntelliJ IDEA
-.idea/
-*.iml
+
