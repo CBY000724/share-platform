@@ -36,6 +36,13 @@ public class MemberService {
     public void update(Long id, String name, String email) {
         validateProfile(name, email); find(id).update(name.trim(), email.trim());
     }
+    public void changeProfileImage(Long id, byte[] image) {
+        find(id).changeProfileImage(image);
+    }
+    @Transactional(readOnly = true)
+    public byte[] profileImage(Long id) {
+        return find(id).getProfileImage();
+    }
     public void delete(Long id, String password) {
         MemberEntity member = find(id);
         if (password == null || password.length() > 128 || !passwords.matches(password, member.getPasswordHash()))
