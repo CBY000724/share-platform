@@ -1,6 +1,7 @@
 package com.example.project.member.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "member")
@@ -15,6 +16,20 @@ public class MemberEntity {
     private String name;
     @Column(nullable = false, length = 254)
     private String email;
+    // 기존 회원의 실제 가입일은 알 수 없으므로 null을 허용합니다.
+    @Column(updatable = false)
+    private LocalDateTime joinedAt;
+    @Lob
+    private byte[] profileImage;
+
+    @PrePersist
+    protected void recordJoinedAt() {
+        if (joinedAt == null) joinedAt = LocalDateTime.now();
+    }
+    public LocalDateTime getJoinedAt() { return joinedAt; }
+    public boolean hasProfileImage() { return profileImage != null; }
+    public byte[] getProfileImage() { return profileImage; }
+    public void changeProfileImage(byte[] image) { this.profileImage = image; }
     protected MemberEntity() {}
     public MemberEntity(String username, String passwordHash, String name, String email) {
         this.username = username;
