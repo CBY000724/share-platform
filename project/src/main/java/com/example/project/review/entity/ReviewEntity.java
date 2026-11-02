@@ -26,15 +26,15 @@ public class ReviewEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_Id", nullable = false)
-    private Member member; // Member 테이블 가져오기
+    private MemberEntity member; // Member 테이블 가져오기
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "item_id", nullable = false)
-    private Item item;
+    private ItemEntity item;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "rental_id", nullable = false)
-    private Rental rental;
+    private RentalEntity rental;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
