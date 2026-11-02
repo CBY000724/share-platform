@@ -33,7 +33,7 @@ public class ReviewController {
     }
     @GetMapping("/page")
     public String reviewPage() {
-        return "review"; // templates/review.html을 찾아감
+        return "review/review.html"; // templates/review.html을 찾아감
     }
 
 
