@@ -1,6 +1,8 @@
 package com.example.project.rental.entity;
 
 
+import com.example.project.item.entity.ItemEntity;
+import com.example.project.member.entity.MemberEntity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
