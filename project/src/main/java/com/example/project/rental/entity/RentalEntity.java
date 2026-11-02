@@ -15,12 +15,12 @@ public class RentalEntity {
     private Long id;
 
     // 대여한 회원
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id", nullable = false)
     private MemberEntity member;
 
     // 대여한 물품
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "item_id", nullable = false)
     private ItemEntity item;
 
@@ -43,5 +43,5 @@ public class RentalEntity {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    
+
 }
