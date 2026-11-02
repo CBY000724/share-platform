@@ -1,0 +1,46 @@
+package com.example.project.review.entity;
+
+import jakarta.persistence.*;
+
+import lombok.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import com.example.project.item.entity.ItemEntity;
+import com.example.project.member.entity.MemberEntity;
+import com.example.project.rental.entity.RentalEntity;
+
+@Entity
+@Table(name = "review") // 테이블
+@Getter // 가져오기 조회
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+public class ReviewEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_Id", nullable = false)
+    private MemberEntity member; // Member 테이블 가져오기
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "item_id", nullable = false)
+    private ItemEntity item;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "rental_id", nullable = false)
+    private RentalEntity rental;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String content;
+
+    @Column(nullable = false)
+    private int rating; // 1 ~ 5점
+
+
+}
