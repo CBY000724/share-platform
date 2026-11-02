@@ -20,12 +20,12 @@ public class ItemEntity {
 
     private Integer price;      // 가격
 
-    // [중요] 여러 아이템(Many)은 하나의 카테고리(One)에 속합니다.
+    //여러 아이템(Many)은 하나의 카테고리(One)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id") // 데이터베이스 외래키(FK) 연결
+    @JoinColumn(name = "category_id") // 외래키(FK) 연결
     private CategoryEntity category;
 
-    // 아이템 생성을 위한 편리한 생성자
+    // 아이템 생성
     public ItemEntity(String title, String description, Integer price, CategoryEntity category) {
         this.title = title;
         this.description = description;
