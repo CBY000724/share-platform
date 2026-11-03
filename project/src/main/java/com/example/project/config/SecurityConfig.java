@@ -1,7 +1,5 @@
 package com.example.project.config;
 
-import com.example.project.member.service.MemberPasswordEncoder;
-import com.example.project.member.service.PasswordHasher;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,7 +7,6 @@ import org.springframework.core.Ordered;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.multipart.support.MultipartFilter;
 
@@ -18,10 +15,9 @@ import org.springframework.web.multipart.support.MultipartFilter;
 public class SecurityConfig {
 
     @Bean
-    public PasswordEncoder passwordEncoder(PasswordHasher legacyPasswords) {
-        // 새 비밀번호는 BCrypt, 기존 PBKDF2 비밀번호는 이전 방식으로 검증합니다.
-        BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder();
-        return new MemberPasswordEncoder(bcrypt, legacyPasswords);
+    public BCryptPasswordEncoder bCryptPasswordEncoder() {
+        // 회원가입과 비밀번호 검증에 같은 BCrypt 인코더를 사용합니다.
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
