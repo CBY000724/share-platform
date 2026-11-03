@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>회원 서비스</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}" href="/css/common.css">
+</head>
+<body>
+    <main class="container container-sm card">
+        <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+        <p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
+        <h1>회원 정보 수정</h1>
+        <p>아이디: <span th:text="${member.username}"></span></p>
+        <form method="post" th:action="@{/member/me/edit}">
+            <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+            <label>이름<input name="name" th:value="${member.name}" required maxlength="50"></label>
+            <label>이메일<input type="email" name="email" th:value="${member.email}" required maxlength="254"></label>
+            <button>저장</button>
+        </form>
+        <nav><a th:href="@{/member/me}">마이페이지</a></nav>
+    </main>
+</body>
+</html>

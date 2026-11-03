@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>마이페이지 | 회원 서비스</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}" href="/css/common.css">
+    <link rel="stylesheet" th:href="@{/css/mypage.css}" href="/css/mypage.css">
+</head>
+<body>
+    <main class="container mypage">
+        <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}"></p>
+
+        <header class="mypage-header">
+            <div>
+                <p class="mypage-eyebrow">MY ACCOUNT</p>
+                <h1>마이페이지</h1>
+            </div>
+            <form method="post" th:action="@{/member/logout}">
+                <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+                <button class="btn-outline" type="submit">로그아웃</button>
+            </form>
+        </header>
+
+        <div class="mypage-layout">
+            <aside class="card mypage-profile" aria-label="회원 프로필">
+                <img class="mypage-avatar mypage-profile-image" th:if="${member.hasProfileImage()}"
+                     th:src="@{/member/me/profile-image}" alt="내 프로필 이미지" width="96" height="96">
+                <div class="mypage-avatar" th:unless="${member.hasProfileImage()}" aria-hidden="true"
+                     th:text="${#strings.substring(member.name, 0, 1)}">이</div>
+                <h2><span th:text="${member.name}">이름</span>님</h2>
+                <p class="text-muted" th:text="${member.username}">아이디</p>
+                <form class="mypage-image-form" method="post" enctype="multipart/form-data"
+                      th:action="@{/member/me/profile-image}">
+                    <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+                    <label for="profile-image">프로필 이미지</label>
+                    <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
+                           required aria-describedby="profile-image-help">
+                    <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
+                    <button class="btn-block" type="submit">이미지 저장</button>
+                </form>
+                <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
+                      th:action="@{/member/me/profile-image/delete}">
+                    <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+                    <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
+                </form>
+                <nav class="mypage-nav" aria-label="마이페이지 메뉴">
+                    <a href="#profile">내 정보</a>
+                    <a href="#activity">내 활동</a>
+                    <a href="#account">계정 관리</a>
+                </nav>
+            </aside>
+
+            <div class="stack">
+                <section class="card" id="profile" aria-labelledby="profile-title">
+                    <div class="mypage-section-header">
+                        <h2 id="profile-title">내 정보</h2>
+                        <a class="btn btn-outline" th:href="@{/member/me/edit}">정보 수정</a>
+                    </div>
+                    <dl class="mypage-info">
+                        <div><dt>아이디</dt><dd th:text="${member.username}">아이디</dd></div>
+                        <div><dt>이름</dt><dd th:text="${member.name}">이름</dd></div>
+                        <div><dt>이메일</dt><dd th:text="${member.email}">이메일</dd></div>
+                        <div>
+                            <dt>가입일</dt>
+                            <dd th:text="${member.joinedAt != null ? #temporals.format(member.joinedAt, 'yyyy.MM.dd') : '기록 없음'}">가입일</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="card" id="activity" aria-labelledby="activity-title">
+                    <h2 id="activity-title">내 활동</h2>
+                    <p class="text-muted">리뷰와 찜 기능이 연결되면 이곳에서 확인할 수 있어요.</p>
+                    <div class="grid">
+                        <article class="mypage-activity">
+                            <span class="mypage-badge">준비 중</span>
+                            <h3>내가 작성한 리뷰</h3>
+                            <p class="text-muted">작성한 리뷰 목록과 개수가 표시될 공간입니다.</p>
+                        </article>
+                        <article class="mypage-activity">
+                            <span class="mypage-badge">준비 중</span>
+                            <h3>찜한 콘텐츠</h3>
+                            <p class="text-muted">찜한 콘텐츠 목록과 개수가 표시될 공간입니다.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="card" id="account" aria-labelledby="account-title">
+                    <h2 id="account-title">계정 관리</h2>
+                    <p class="text-muted">이름과 이메일은 정보 수정에서 변경할 수 있어요.</p>
+                    <a th:href="@{/member/me/edit}">회원 정보 수정하기</a>
+                    <hr>
+                    <details class="mypage-withdrawal" th:open="${error != null}">
+                        <summary>회원 탈퇴</summary>
+                        <p class="text-muted">탈퇴하면 회원 정보가 삭제되고 현재 계정에서 로그아웃됩니다.</p>
+                        <form method="post" th:action="@{/member/me/delete}"
+                              onsubmit="return confirm('회원 정보가 삭제됩니다. 정말 탈퇴하시겠습니까?')">
+                            <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+                            <label for="withdrawal-password">현재 비밀번호 확인</label>
+                            <input id="withdrawal-password" type="password" name="password" required
+                                   maxlength="128" autocomplete="current-password"
+                                   aria-describedby="withdrawal-help">
+                            <p class="help-text" id="withdrawal-help">본인 확인을 위해 현재 비밀번호를 입력하세요.</p>
+                            <button class="btn-danger" type="submit">탈퇴하기</button>
+                        </form>
+                    </details>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
