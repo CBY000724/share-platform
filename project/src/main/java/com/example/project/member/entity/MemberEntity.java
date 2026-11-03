@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "member")
 public class MemberEntity {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false, unique = true, length = 40)
     private String username;
@@ -19,27 +20,54 @@ public class MemberEntity {
     // 기존 회원의 실제 가입일은 알 수 없으므로 null을 허용합니다.
     @Column(updatable = false)
     private LocalDateTime joinedAt;
+    // 이미지 파일 내용을 바이트 배열로 DB에 저장합니다.
     @Lob
     private byte[] profileImage;
 
+    // 새 회원이 처음 저장되기 직전에 가입일을 기록합니다.
     @PrePersist
     protected void recordJoinedAt() {
-        if (joinedAt == null) joinedAt = LocalDateTime.now();
+        if (joinedAt == null) {
+            joinedAt = LocalDateTime.now();
+        }
     }
-    public LocalDateTime getJoinedAt() { return joinedAt; }
-    public boolean hasProfileImage() { return profileImage != null; }
-    public byte[] getProfileImage() { return profileImage; }
-    public void changeProfileImage(byte[] image) { this.profileImage = image; }
-    protected MemberEntity() {}
+    public LocalDateTime getJoinedAt() {
+        return joinedAt;
+    }
+    public boolean hasProfileImage() {
+        return profileImage != null;
+    }
+    public byte[] getProfileImage() {
+        return profileImage;
+    }
+    public void changeProfileImage(byte[] image) {
+        this.profileImage = image;
+    }
+    // JPA가 DB의 회원 데이터를 객체로 만들 때 사용하는 기본 생성자입니다.
+    protected MemberEntity() {
+    }
     public MemberEntity(String username, String passwordHash, String name, String email) {
         this.username = username;
         this.passwordHash = passwordHash;
         update(name, email);
     }
-    public void update(String name, String email) { this.name = name; this.email = email; }
-    public Long getId() { return id; }
-    public String getUsername() { return username; }
-    public String getPasswordHash() { return passwordHash; }
-    public String getName() { return name; }
-    public String getEmail() { return email; }
+    public void update(String name, String email) {
+        this.name = name;
+        this.email = email;
+    }
+    public Long getId() {
+        return id;
+    }
+    public String getUsername() {
+        return username;
+    }
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+    public String getName() {
+        return name;
+    }
+    public String getEmail() {
+        return email;
+    }
 }
