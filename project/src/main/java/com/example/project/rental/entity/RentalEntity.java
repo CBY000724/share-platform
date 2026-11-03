@@ -47,6 +47,4 @@ public class RentalEntity {
     @Column(nullable = false)
     private String rentalStatus;
 
-
-
 }
