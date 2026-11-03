@@ -35,6 +35,9 @@ out/
 
 ### VS Code ###
 .vscode/
+<<<<<<< HEAD
 
 # Local H2 database files
 /data/
+=======
+>>>>>>> origin/main
