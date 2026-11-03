@@ -1,4 +1,5 @@
 package com.example.project.item.entity;
+import com.example.project.member.entity.MemberEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,12 +25,22 @@ public class ItemEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id") // 외래키(FK) 연결
     private CategoryEntity category;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id") // 외래키(FK) 연결
+    private MemberEntity member;
 
     // 아이템 생성
-    public ItemEntity(String title, String description, Integer price, CategoryEntity category) {
+    public ItemEntity(String title, String description, Integer price, CategoryEntity category, MemberEntity member) {
         this.title = title;
         this.description = description;
         this.price = price;
         this.category = category;
+        this.member = member;
+    }
+//    아이템 업데이트
+    public void update(String title, String description, Integer price) {
+        this.title = title;
+        this.description = description;
+        this.price = price;
     }
 }

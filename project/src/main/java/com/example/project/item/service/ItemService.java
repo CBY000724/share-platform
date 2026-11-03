@@ -3,6 +3,8 @@ package com.example.project.item.service;
 import com.example.project.item.entity.CategoryEntity;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
+import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,14 +18,15 @@ public class ItemService {
 
         private final ItemRepository itemRepository;
         private final CategoryService categoryService; // 분리된 카테고리 서비스
+        private final MemberRepository memberRepository;
 //아이템 등록
         @Transactional
-        public Long createItem(String title, String description, Integer price, Long categoryId) {
+        public Long createItem(String title, String description, Integer price, Long categoryId, Long memberId) {
             // 카테고리 조회
             CategoryEntity category = categoryService.findById(categoryId);
-
-            //
-            ItemEntity item = new ItemEntity(title, description, price, category);
+            MemberEntity member = memberRepository.findById(memberId)
+                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다. id=" + memberId));
+            ItemEntity item = new ItemEntity(title, description, price, category,member);
             ItemEntity savedItem = itemRepository.save(item);
 
             return savedItem.getId();
@@ -36,6 +39,30 @@ public class ItemService {
         public List<ItemEntity> findItemsByCategory(Long categoryId) {
             return itemRepository.findByCategoryId(categoryId);
         }
+
+//     물건 상세 조회
+    public ItemEntity findById(Long id) {
+        return itemRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 물건입니다. id=" + id));
     }
+
+// 물건 검색
+    public List<ItemEntity> findItemsByTitle(String title) {
+        return itemRepository.findByTitleContaining(title);
+    }
+// 물건 수정
+    @Transactional
+    public void updateItem(Long id, String title, String description, Integer price) {
+        ItemEntity item = findById(id);
+        item.update(title, description, price);
+    }
+// 물건 삭제 기능
+    @Transactional
+    public void deleteItem(Long id) {
+        ItemEntity item = findById(id);
+        itemRepository.delete(item);
+    }
+}
+
 
 
