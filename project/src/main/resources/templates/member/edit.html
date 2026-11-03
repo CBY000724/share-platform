@@ -13,7 +13,7 @@
         <h1>회원 정보 수정</h1>
         <p>아이디: <span th:text="${member.username}"></span></p>
         <form method="post" th:action="@{/member/me/edit}">
-            <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+
             <label>이름<input name="name" th:value="${member.name}" required maxlength="50"></label>
             <label>이메일<input type="email" name="email" th:value="${member.email}" required maxlength="254"></label>
             <button>저장</button>

@@ -18,7 +18,7 @@
                 <h1>마이페이지</h1>
             </div>
             <form method="post" th:action="@{/member/logout}">
-                <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+
                 <button class="btn-outline" type="submit">로그아웃</button>
             </form>
         </header>
@@ -33,7 +33,7 @@
                 <p class="text-muted" th:text="${member.username}">아이디</p>
                 <form class="mypage-image-form" method="post" enctype="multipart/form-data"
                       th:action="@{/member/me/profile-image}">
-                    <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+
                     <label for="profile-image">프로필 이미지</label>
                     <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
                            required aria-describedby="profile-image-help">
@@ -42,7 +42,7 @@
                 </form>
                 <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
                       th:action="@{/member/me/profile-image/delete}">
-                    <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+
                     <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
                 </form>
                 <nav class="mypage-nav" aria-label="마이페이지 메뉴">
@@ -96,7 +96,7 @@
                         <p class="text-muted">탈퇴하면 회원 정보가 삭제되고 현재 계정에서 로그아웃됩니다.</p>
                         <form method="post" th:action="@{/member/me/delete}"
                               onsubmit="return confirm('회원 정보가 삭제됩니다. 정말 탈퇴하시겠습니까?')">
-                            <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+
                             <label for="withdrawal-password">현재 비밀번호 확인</label>
                             <input id="withdrawal-password" type="password" name="password" required
                                    maxlength="128" autocomplete="current-password"
