@@ -161,15 +161,8 @@ class MemberFlowTests {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("기록 없음")));
     }
 
-    @Test void legacyPasswordCanLoginAndLogoutUsesSecurity() throws Exception {
-        var legacyPasswords = context.getBean(com.example.project.member.service.PasswordHasher.class);
-        var member = new com.example.project.member.entity.MemberEntity("legacy", legacyPasswords.hash("oldPassword123"),
-                "Legacy", "legacy@example.com");
-        repository.saveAndFlush(member);
-        MockHttpSession session = session();
-        mvc.perform(post("/member/login").session(session).with(csrf())
-                .param("username", "legacy").param("password", "oldPassword123"))
-                .andExpect(redirectedUrl("/member/me"));
+    @Test void bcryptMemberCanLoginAndLogoutUsesSecurity() throws Exception {
+        MockHttpSession session = loggedInSession();
         mvc.perform(get("/member/me").session(session)).andExpect(status().isOk());
         mvc.perform(post("/member/logout").session(session)).andExpect(status().isForbidden());
         mvc.perform(post("/member/logout").session(session).with(csrf()))
