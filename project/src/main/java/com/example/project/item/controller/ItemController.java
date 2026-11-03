@@ -1,14 +1,17 @@
 package com.example.project.item.controller;
+import lombok.RequiredArgsConstructor;
+import com.example.project.item.service.ItemService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
+@RequiredArgsConstructor
 @RequestMapping("/items")
 
 public class ItemController {
+
+    private final ItemService itemService;
 
     @GetMapping("/item/{id}")
     public String showItemDetail(@PathVariable("id") Long id, Model model) {
@@ -19,5 +22,16 @@ public class ItemController {
         model.addAttribute("itemDescription", "쉐어 플랫폼의 " + id + "번 아이템입니다.");
 
         return "item/ItemDetail";
+    }
+    @PostMapping("/add")
+    public String createItem(@RequestParam("title") String title,
+                             @RequestParam("description") String description,
+                             @RequestParam("price") Integer price,
+                             @RequestParam("categoryId") Long categoryId) {
+
+        //  서비스의 등록
+        Long itemId = itemService.createItem(title, description, price, categoryId);
+
+        return "redirect:/items/item/" + itemId;
     }
 }
