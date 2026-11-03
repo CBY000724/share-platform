@@ -1,4 +1,4 @@
 package com.example.project.rental.repository;
 
-public class RentalRepository {
+public interface RentalRepository {
 }
