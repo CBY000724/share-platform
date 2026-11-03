@@ -4,16 +4,20 @@ package com.example.project.rental.entity;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.member.entity.MemberEntity;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
+@NoArgsConstructor
 @Table(name="rental")
 public class RentalEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "rental_id")
-    // 대여 PK
+    // 대여 기록 PK
     private Long id;
 
     // 대여하는 회원
@@ -31,6 +35,7 @@ public class RentalEntity {
     private LocalDateTime requestedAt;
 
     // 최초 저장(신청 완료) 시 신청일 자동 생성
+    @PrePersist
     protected void onCreate() {
         requestedAt = LocalDateTime.now();
     }
