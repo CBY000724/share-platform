@@ -33,6 +33,6 @@ public class ReviewController {
 
     @GetMapping("/page")
     public String reviewPage() {
-        return "review";
+        return "review/review.html";
     }
 }
