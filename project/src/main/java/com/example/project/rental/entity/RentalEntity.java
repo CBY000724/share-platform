@@ -72,15 +72,29 @@ public class RentalEntity {
     @Column(nullable = false)
     private String rentalStatus;
 
-    // 신청서 저장용 생성자
+    // 신청서 저장용 생성자(로그인 상태)
+//    public RentalEntity(
+//            MemberEntity member,
+//            ItemEntity item,
+//            LocalDateTime rentalStartDate,
+//            LocalDateTime rentalEndDate,
+//            String requestContent
+//    ) {
+//        this.member = member;
+//        this.item = item;
+//        this.rentalStartDate = rentalStartDate;
+//        this.rentalEndDate = rentalEndDate;
+//        this.requestContent = requestContent;
+//        this.rentalStatus = "대기";
+//    }
+
+    // 신청서 저장용 생성자(미로그인 상태)
     public RentalEntity(
-            MemberEntity member,
             ItemEntity item,
             LocalDateTime rentalStartDate,
             LocalDateTime rentalEndDate,
             String requestContent
     ) {
-        this.member = member;
         this.item = item;
         this.rentalStartDate = rentalStartDate;
         this.rentalEndDate = rentalEndDate;

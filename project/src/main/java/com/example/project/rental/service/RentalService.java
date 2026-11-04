@@ -20,15 +20,32 @@ public class RentalService {
     @Autowired
     private ItemRepository itemRepository;
 
-    public void saveRentalRequest(RentalRequestDto request, String userName) {
-        MemberEntity member=memberRepository.findByUsername(userName).orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
+    // 로그인상태 save
+//    public void saveRentalRequest(RentalRequestDto request, String userName) {
+//        MemberEntity member=memberRepository.findByUsername(userName).orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
+//
+//        Long itemId=request.getItemId();
+//        ItemEntity item=itemRepository.findById(itemId)
+//                        .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
+//
+//        RentalEntity rentalEntity=new RentalEntity(
+//                member,
+//                item,
+//                request.getRentalStartDate(),
+//                request.getRentalEndDate(),
+//                request.getRequestContent()
+//        );
+//        rentalRepository.save(rentalEntity);
+//    }
+
+    // 미로그인상태 save
+    public void saveRentalRequest(RentalRequestDto request) {
 
         Long itemId=request.getItemId();
         ItemEntity item=itemRepository.findById(itemId)
-                        .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
+                .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
 
         RentalEntity rentalEntity=new RentalEntity(
-                member,
                 item,
                 request.getRentalStartDate(),
                 request.getRentalEndDate(),
