@@ -6,52 +6,14 @@
     <title>마이페이지 | 회원 서비스</title>
     <link rel="stylesheet" th:href="@{/css/common.css}" href="/css/common.css">
     <link rel="stylesheet" th:href="@{/css/member/mypage.css}" href="/css/member/mypage.css">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
 </head>
-<body>
+<body class="footer-layout">
     <main class="container mypage">
         <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
         <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}"></p>
 
-        <header class="mypage-header">
-            <div>
-                <p class="mypage-eyebrow">MY ACCOUNT</p>
-                <h1>마이페이지</h1>
-            </div>
-            <form method="post" th:action="@{/member/logout}">
-
-                <button class="btn-outline" type="submit">로그아웃</button>
-            </form>
-        </header>
-
         <div class="mypage-layout">
-            <aside class="card mypage-profile" aria-label="회원 프로필">
-                <img class="mypage-avatar mypage-profile-image" th:if="${member.hasProfileImage()}"
-                     th:src="@{/member/me/profile-image}" alt="내 프로필 이미지" width="96" height="96">
-                <div class="mypage-avatar" th:unless="${member.hasProfileImage()}" aria-hidden="true"
-                     th:text="${#strings.substring(member.name, 0, 1)}">이</div>
-                <h2><span th:text="${member.name}">이름</span>님</h2>
-                <p class="text-muted" th:text="${member.username}">아이디</p>
-                <form class="mypage-image-form" method="post" enctype="multipart/form-data"
-                      th:action="@{/member/me/profile-image}">
-
-                    <label for="profile-image">프로필 이미지</label>
-                    <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
-                           required aria-describedby="profile-image-help">
-                    <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
-                    <button class="btn-block" type="submit">이미지 저장</button>
-                </form>
-                <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
-                      th:action="@{/member/me/profile-image/delete}">
-
-                    <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
-                </form>
-                <nav class="mypage-nav" aria-label="마이페이지 메뉴">
-                    <a href="#profile">내 정보</a>
-                    <a href="#activity">내 활동</a>
-                    <a href="#account">계정 관리</a>
-                </nav>
-            </aside>
-
             <div class="stack">
                 <section class="card" id="profile" aria-labelledby="profile-title">
                     <div class="mypage-section-header">
@@ -115,7 +77,35 @@
                     </details>
                 </section>
             </div>
+            <aside class="card mypage-profile" aria-label="회원 프로필">
+                <img class="mypage-avatar mypage-profile-image" th:if="${member.hasProfileImage()}"
+                     th:src="@{/member/me/profile-image}" alt="내 프로필 이미지" width="96" height="96">
+                <div class="mypage-avatar" th:unless="${member.hasProfileImage()}" aria-hidden="true"
+                     th:text="${#strings.substring(member.name, 0, 1)}">이</div>
+                <h2><span th:text="${member.name}">이름</span>님</h2>
+                <p class="text-muted" th:text="${member.username}">아이디</p>
+                <form class="mypage-image-form" method="post" enctype="multipart/form-data"
+                      th:action="@{/member/me/profile-image}">
+
+                    <label for="profile-image">프로필 이미지</label>
+                    <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
+                           required aria-describedby="profile-image-help">
+                    <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
+                    <button class="btn-block" type="submit">이미지 저장</button>
+                </form>
+                <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
+                      th:action="@{/member/me/profile-image/delete}">
+
+                    <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
+                </form>
+                <nav class="mypage-nav" aria-label="마이페이지 메뉴">
+                    <a href="#profile">내 정보</a>
+                    <a href="#activity">내 활동</a>
+                    <a href="#account">계정 관리</a>
+                </nav>
+            </aside>
         </div>
     </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

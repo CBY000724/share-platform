@@ -1,6 +1,15 @@
 /* 마이페이지 전용 스타일: 팀 공통 CSS에 영향을 주지 않도록 분리 */
-.mypage { max-width: 1040px; }
-.mypage-header, .mypage-section-header {
+/* 화면의 약 70%를 사용하고, 본문 오른쪽에 사이드바를 배치합니다. */
+.mypage {
+    width: 70%;
+    max-width: none;
+}
+/* 마이페이지 바로 아래 푸터의 내용도 본문과 같은 시작선·너비로 맞춥니다. */
+.mypage + .site-footer .site-footer-inner {
+    width: 70%;
+    max-width: none;
+}
+.mypage-section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -8,22 +17,21 @@
     gap: 16px;
     margin-bottom: 24px;
 }
-.mypage-header h1 { margin-bottom: 8px; }
-.mypage-header p, .mypage-section-header h2 { margin-bottom: 0; }
-.mypage .mypage-eyebrow {
-    margin-bottom: 8px;
-    color: var(--color-primary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-}
+.mypage-section-header h2 { margin-bottom: 0; }
 .mypage-layout {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 240px;
     gap: 24px;
     align-items: start;
 }
-.mypage-profile { text-align: center; }
+/* 스크롤하면 화면 위에서 24px 간격을 두고 따라옵니다. */
+.mypage-profile {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    text-align: center;
+}
 .mypage-profile h2 { margin-bottom: 4px; font-size: 20px; }
 .mypage-avatar {
     display: grid;
@@ -60,6 +68,17 @@
 .mypage-withdrawal[open] summary { margin-bottom: 16px; }
 .mypage-withdrawal form { max-width: 400px; }
 @media (max-width: 760px) {
+    .mypage,
+    .mypage + .site-footer .site-footer-inner {
+        width: calc(100% - 32px);
+    }
+    /* 모바일에서는 본문을 가리지 않도록 일반 배치로 표시합니다. */
+    .mypage-profile {
+        position: static;
+        top: auto;
+        max-height: none;
+        overflow-y: visible;
+    }
     .mypage-layout { grid-template-columns: minmax(0, 1fr); }
     .mypage-nav { display: flex; flex-wrap: wrap; justify-content: center; }
     .mypage-info > div { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
