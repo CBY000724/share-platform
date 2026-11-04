@@ -4,6 +4,8 @@ package com.example.project.rental.entity;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.member.entity.MemberEntity;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -11,7 +13,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 @Table(name="rental")
 public class RentalEntity {
     @Id
@@ -68,5 +71,21 @@ public class RentalEntity {
     // 대여 상태
     @Column(nullable = false)
     private String rentalStatus;
+
+    // 신청서 저장용 생성자
+    public RentalEntity(
+            MemberEntity member,
+            ItemEntity item,
+            LocalDateTime rentalStartDate,
+            LocalDateTime rentalEndDate,
+            String requestContent
+    ) {
+        this.member = member;
+        this.item = item;
+        this.rentalStartDate = rentalStartDate;
+        this.rentalEndDate = rentalEndDate;
+        this.requestContent = requestContent;
+        this.rentalStatus = "대기";
+    }
 
 }

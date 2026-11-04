@@ -1,5 +1,6 @@
 package com.example.project.rental.dto;
 
+import com.example.project.rental.entity.RentalEntity;
 import lombok.Getter;
 import lombok.Setter;
 
