@@ -30,10 +30,10 @@ public class RentalController {
         return "redirect:/rental/rental-request";
     }
 
-    // 대여 목록
-    @PostMapping("/rental-list")
+    // 대여 목록 (목록에 보여줄 정보: )
+    @GetMapping("/rental-list")
     public String rentalList(Model model){
-        model.addAttribute("rentalList",rentalService.getAllRentalIds());
+        model.addAttribute("rentalList",rentalService.getAllRentals());
         return "rental/rentalList";
     }
 
