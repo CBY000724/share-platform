@@ -191,4 +191,51 @@ class MemberFlowTests {
                 .andExpect(redirectedUrl("/member/signup")).andExpect(flash().attributeExists("error"));
         assertThat(repository.existsByUsername("longpass")).isFalse();
     }
+
+    @Test
+    void mypageShowsEmptyReviewMessage() throws Exception {
+        MockHttpSession session = loggedInSession();
+        mvc.perform(get("/member/me").session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("myReviews", org.hamcrest.Matchers.empty()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("아직 작성한 리뷰가 없습니다.")));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void mypageJoinsItemAndOnlyShowsLoggedInMembersReviews() throws Exception {
+        MockHttpSession session = loggedInSession();
+        Long myId = repository.findByUsername("tester").orElseThrow().getId();
+        var jdbc = new org.springframework.jdbc.core.JdbcTemplate(context.getBean(javax.sql.DataSource.class));
+        // 연결 조회 검증에 필요한 데이터만 테스트 DB에 준비합니다. 테스트 후 자동 롤백합니다.
+        jdbc.update("insert into member (username, password_hash, name, email) values (?, ?, ?, ?)",
+                "other", "unused-test-hash", "Other", "other@example.com");
+        Long otherId = jdbc.queryForObject("select id from member where username = ?", Long.class, "other");
+        jdbc.update("insert into item (title, description, price, member_id) values (?, ?, ?, ?)",
+                "테스트 대여 물품", "조회용 물품", 1000, otherId);
+        Long itemId = jdbc.queryForObject("select item_id from item where title = ?", Long.class, "테스트 대여 물품");
+        jdbc.update("insert into rental (member_id, item_id, requested_at, return_due_date, rental_status) "
+                + "values (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)", myId, itemId, "RETURNED");
+        Long rentalId = jdbc.queryForObject("select rental_id from rental where item_id = ?", Long.class, itemId);
+        jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
+                myId, itemId, rentalId, "먼저 작성한 내 리뷰", 4);
+        jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
+                otherId, itemId, rentalId, "다른 회원의 비공개 확인용 리뷰", 2);
+        jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
+                myId, itemId, rentalId, "최근 리뷰 <script>alert(1)</script>", 5);
+
+        var result = mvc.perform(get("/member/me").session(session).param("memberId", otherId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("myReviews", org.hamcrest.Matchers.hasSize(2)))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("테스트 대여 물품")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("평점 5 / 5")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/items/item/" + itemId)))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("다른 회원의 비공개 확인용 리뷰"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("<script>alert(1)</script>"))))
+                .andReturn();
+        java.util.List<?> reviews = (java.util.List<?>) result.getModelAndView().getModel().get("myReviews");
+        var first = (com.example.project.member.dto.MemberReviewDto) reviews.get(0);
+        assertThat(first.getContent()).startsWith("최근 리뷰");
+        assertThat(first.getItemTitle()).isEqualTo("테스트 대여 물품");
+    }
 }
