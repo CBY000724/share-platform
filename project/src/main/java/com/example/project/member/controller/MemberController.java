@@ -2,6 +2,8 @@ package com.example.project.member.controller;
 
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.dto.MemberReviewDto;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -67,6 +69,9 @@ public class MemberController {
         }
         MemberEntity member = service.find(id);
         model.addAttribute("member", member);
+        // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
+        List<MemberReviewDto> myReviews = service.findMyReviews(id);
+        model.addAttribute("myReviews", myReviews);
         return "member/me";
     }
 

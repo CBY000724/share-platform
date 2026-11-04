@@ -72,3 +72,11 @@
 .mypage-image-form label { font-size: 14px; }
 .mypage-image-form button, .mypage-image-reset button { font-size: 14px; padding: 10px; }
 .mypage-image-reset { margin-top: 8px; }
+
+/* 회원이 작성한 리뷰 목록 */
+.mypage-reviews { min-width: 0; }
+.mypage-review-list { list-style: none; padding: 0; margin: 16px 0 0; }
+.mypage-review-list li { padding: 16px 0; border-top: 1px solid var(--color-border); }
+.mypage-review-list a { display: block; font-weight: 600; }
+.mypage-review-rating { display: block; margin: 6px 0; color: var(--color-muted); font-size: 13px; }
+.mypage-review-content { white-space: pre-wrap; }

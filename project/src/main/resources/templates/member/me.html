@@ -71,12 +71,20 @@
 
                 <section class="card" id="activity" aria-labelledby="activity-title">
                     <h2 id="activity-title">내 활동</h2>
-                    <p class="text-muted">리뷰와 찜 기능이 연결되면 이곳에서 확인할 수 있어요.</p>
+                    <p class="text-muted">내가 작성한 리뷰를 확인하세요.</p>
                     <div class="grid">
-                        <article class="mypage-activity">
-                            <span class="mypage-badge">준비 중</span>
+                        <article class="mypage-activity mypage-reviews">
+                            <span class="mypage-badge" th:text="${#lists.size(myReviews)} + '개'">0개</span>
                             <h3>내가 작성한 리뷰</h3>
-                            <p class="text-muted">작성한 리뷰 목록과 개수가 표시될 공간입니다.</p>
+                            <p class="text-muted" th:if="${#lists.isEmpty(myReviews)}">아직 작성한 리뷰가 없습니다.</p>
+                            <ul class="mypage-review-list" th:unless="${#lists.isEmpty(myReviews)}">
+                                <li th:each="review : ${myReviews}">
+                                    <a th:href="@{/items/item/{id}(id=${review.itemId})}"
+                                       th:text="${review.itemTitle}">물품명</a>
+                                    <span class="mypage-review-rating" th:text="'평점 ' + ${review.rating} + ' / 5'">평점</span>
+                                    <p class="mypage-review-content" th:text="${review.content}">리뷰 내용</p>
+                                </li>
+                            </ul>
                         </article>
                         <article class="mypage-activity">
                             <span class="mypage-badge">준비 중</span>
