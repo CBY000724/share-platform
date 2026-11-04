@@ -5,10 +5,9 @@ import com.example.project.rental.service.RentalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
 
 @Controller
 @RequestMapping("/rental")
@@ -18,23 +17,28 @@ public class RentalController {
     private RentalService rentalService;
 
     // 대여 신청서
-    @GetMapping("/rental-request")
-    public String rentalRequestForm(){
+    @GetMapping("/rental-request/{itemId}")
+    public String rentalRequestForm(@PathVariable Long itemId,Model model){
+        model.addAttribute("itemId",itemId);
         return "rental/rentalRequest";
     }
 
     // 대여 신청
-    @PostMapping("/rental-request")
-    public String rentalRequest(@ModelAttribute RentalRequestDto request){
-        rentalService.saveRentalRequest(request);
-        return "redirect:/rental/rental-request";
+    @PostMapping("/rental-request/{itemId}")
+    public String rentalRequest(
+            @PathVariable Long itemId,
+            @ModelAttribute RentalRequestDto request,
+            Principal principal){
+        request.setItemId(itemId);
+        rentalService.saveRentalRequest(request,principal.getName());
+        return "redirect:/rental/rentalList";
     }
 
-    // 대여 목록 (목록에 보여줄 정보: )
-    @GetMapping("/rental-list")
-    public String rentalList(Model model){
-        model.addAttribute("rentalList",rentalService.getAllRentals());
-        return "rental/rentalList";
-    }
+    // 대여자의 대여 목록
+//    @GetMapping("/rental-list")
+//    public String rentalList(Model model){
+//        model.addAttribute("rentalList",rentalService.getAllRentals());
+//        return "rental/rentalList";
+//    }
 
 }
