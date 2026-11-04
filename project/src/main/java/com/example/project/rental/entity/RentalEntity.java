@@ -30,23 +30,40 @@ public class RentalEntity {
     @JoinColumn(name = "item_id", nullable = false)
     private ItemEntity item;
 
-    // 대여 신청일
+    // (신청 관련)
+    // 대여 신청일 (신청서 최초 저장 시 신청일 자동 생성)
     @Column(nullable = false)
     private LocalDateTime requestedAt;
-
-    // 최초 저장(신청 완료) 시 신청일 자동 생성
-    @PrePersist
+    @PrePersist // insert 전 자동입력
     protected void onCreate() {
         requestedAt = LocalDateTime.now();
     }
 
-    // 대여 승인일
+    // 신청 내용 수정일(승인 전 가능)
+    @Column
+    private LocalDateTime updatedAt;
+
+    // 대여 신청 내용
+    @Column(length = 500)
+    private String requestContent;
+
+    // (대여기간 관련)
+    // 대여 시작 희망일(대여 시작일자)
+    @Column(nullable = false)
+    private LocalDateTime rentalStartDate;
+
+    // 대여 종료 예정일(대여 종료일자)
+    @Column(nullable = false)
+    private LocalDateTime rentalEndDate;
+
+    // 소유자 대여 승인일
     @Column
     private LocalDateTime approvedAt;
 
-    // 반납 예정일
-    @Column(nullable = false)
-    private LocalDateTime returnDueDate;
+    // (반납 관련)
+    // 실제 반납일
+    @Column
+    private LocalDateTime returnedAt;
 
     // 대여 상태
     @Column(nullable = false)
