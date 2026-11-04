@@ -9,9 +9,11 @@ import java.util.List;
 @Repository
 public interface ItemRepository  extends JpaRepository<ItemEntity, Long> {
     //특정 카테고리의 아이템들만 조회
-    java.util.List<ItemEntity> findByCategoryId(Long categoryId);
+    List<ItemEntity> findByCategoryId(Long categoryId);
+
+    // 제목으로 아이템 검색
     List<ItemEntity> findByTitleContaining(String title);
-
-
-
 }
+
+
+

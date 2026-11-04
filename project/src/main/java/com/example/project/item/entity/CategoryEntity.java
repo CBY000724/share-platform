@@ -21,4 +21,7 @@ public class CategoryEntity {
     public CategoryEntity(String name) {
         this.name = name;
     }
+    public void updateName(String name) {
+        this.name = name;
+    }
 }

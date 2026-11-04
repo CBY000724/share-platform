@@ -1,18 +1,28 @@
 package com.example.project.item.controller;
 import com.example.project.item.entity.CategoryEntity;
+import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.CategoryService;
+import com.example.project.item.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
-@RestController
+@Controller
 @RequestMapping("/categories")
 @RequiredArgsConstructor
 public class CategoryController {
+
     private final CategoryService categoryService;
+    private final ItemService itemService;
+
+    @GetMapping("/category-page")
+    public String showCategoryPage() {
+        return "item/Category";
+    }
 
     // 카테고리 등록
     @PostMapping
@@ -26,6 +36,28 @@ public class CategoryController {
     public ResponseEntity<List<CategoryEntity>> getAllCategories() {
         List<CategoryEntity> categories = categoryService.findAllCategories();
         return ResponseEntity.ok(categories);
+    }
+    @GetMapping("/{categoryId}/items")
+    public ResponseEntity<List<ItemEntity>> getItemsByCategory(@PathVariable("categoryId") Long categoryId) {
+        List<ItemEntity> items = itemService.findItemsByCategory(categoryId);
+        return ResponseEntity.ok(items);
+    }
+    // 카테고리 수정
+    @PutMapping("/{categoryId}")
+    public ResponseEntity<Void> updateCategory(
+            @PathVariable("categoryId") Long categoryId,
+            @RequestBody Map<String, String> request) {
+
+        String newName = request.get("name");
+        categoryService.updateCategory(categoryId, newName);
+        return ResponseEntity.ok().build();
+    }
+
+    // 카테고리 삭제
+    @DeleteMapping("/{categoryId}")
+    public ResponseEntity<Void> deleteCategory(@PathVariable("categoryId") Long categoryId) {
+        categoryService.deleteCategory(categoryId);
+        return ResponseEntity.ok().build();
     }
 }
 
