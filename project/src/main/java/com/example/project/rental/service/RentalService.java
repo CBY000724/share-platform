@@ -17,6 +17,7 @@ public class RentalService {
     public void saveRentalRequest(RentalRequestDto request) {
     }
 
+    // return 수정
     public List<RentalEntity> getAllRentals() {
         return rentalRepository.findAll();
     }
