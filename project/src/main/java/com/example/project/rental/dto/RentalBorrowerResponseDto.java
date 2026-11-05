@@ -11,7 +11,9 @@ public class RentalBorrowerResponseDto {
     // 대여 물건 목록,신청 상세 내용 >> 화면에 보여줄 데이터
     private Long rentalId;
     private Long itemId;
+    private Long memberId;
 
+    private String borrowerName;
     private String lenderName; // member
     private String itemTitle; // item
     private LocalDateTime requestedAt;
@@ -28,7 +30,9 @@ public class RentalBorrowerResponseDto {
     public RentalBorrowerResponseDto(RentalEntity rental){
         this.rentalId=rental.getId();
         this.itemId=rental.getItem().getId();
+        this.memberId=rental.getMember().getId();
 
+        this.borrowerName=rental.getMember().getUsername();
         this.lenderName=rental.getItem().getMember().getUsername();
         this.itemTitle=rental.getItem().getTitle();
         this.requestedAt=rental.getRequestedAt();
