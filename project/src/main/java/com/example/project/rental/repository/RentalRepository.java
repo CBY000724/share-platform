@@ -19,4 +19,7 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
     // 특정 회원이 등록한 특정 물품들의 대기 신청 목록 조회 (승인 전/후)
     List<RentalEntity> findByItem_Member_IdAndRentalStatus(Long memberId,String rentalStatus);
     List<RentalEntity> findByItem_Member_IdAndRentalStatusIn(Long memberId, List<String> rentalStatus);
+
+    // 같은 물건에 들어온 대기 신청 목록 조회
+    List<RentalEntity> findByItem_IdAndRentalStatus(Long itemId, String rentalStatus);
 }
