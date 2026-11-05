@@ -32,6 +32,6 @@ public class ReviewViewController {
         model.addAttribute("itemId", itemId);
         model.addAttribute("reviews", reviews);
 
-        return "review/review-list"; // templates/review/review-list.html 파일
+        return "review/reviewList"; // templates/review/reviewList.html 파일
     }
 }
