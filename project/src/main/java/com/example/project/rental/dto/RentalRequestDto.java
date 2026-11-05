@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 public class RentalRequestDto {
     // 사용자가 대여 신청서에 입력,수정하는 데이터
     private Long itemId; // item
+    private String itemTitle;
 
     private LocalDateTime rentalStartDate;
     private LocalDateTime rentalEndDate;
