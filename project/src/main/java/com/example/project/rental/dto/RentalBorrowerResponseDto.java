@@ -13,7 +13,6 @@ public class RentalBorrowerResponseDto {
     private Long itemId;
     private Long memberId;
 
-    private String borrowerName;
     private String lenderName; // member
     private String itemTitle; // item
     private LocalDateTime requestedAt;
@@ -32,7 +31,6 @@ public class RentalBorrowerResponseDto {
         this.itemId=rental.getItem().getId();
         this.memberId=rental.getMember().getId();
 
-        this.borrowerName=rental.getMember().getUsername();
         this.lenderName=rental.getItem().getMember().getUsername();
         this.itemTitle=rental.getItem().getTitle();
         this.requestedAt=rental.getRequestedAt();

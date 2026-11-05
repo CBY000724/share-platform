@@ -43,11 +43,11 @@ public class RentalController {
             @PathVariable Long itemId,
             @ModelAttribute RentalRequestDto request,
             Principal principal){
+
         request.setItemId(itemId);
         rentalService.saveRentalRequest(request,principal.getName());
         return "redirect:/rental/borrower-list";
     }
-
 
     // NO TAP ver
     // 대여하는 회원의 대여 목록(내역)-신청목록/대여중목록
@@ -80,7 +80,21 @@ public class RentalController {
         // 승인 후 대여신청 목록
         model.addAttribute("rentalList",rentalService.getAllRentalList(username));
 
-        return "rental/rentalTapList";
+        return "rental/rentalListTap";
+    }
+
+    @GetMapping("/lender-list")
+    public String lenderList(Principal principal,Model model){
+
+        // 로그인한 사용자 정보 가져오기
+        String username=principal.getName();
+
+        // 승인 전 대여신청 목록
+        model.addAttribute("lenderRequestList",rentalService.getAllLenderRequestList(username));
+        // 승인 후 대여신청 목록
+        model.addAttribute("lenderRentalList",rentalService.getAllLenderRentalList(username));
+
+        return "rental/lenderList";
     }
 
 }
