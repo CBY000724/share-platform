@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 대여 신청 내역</title>
+    <link rel="stylesheet" th:href="@{/css/rental/rentalList.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <h1>내 대여 신청 내역</h1>
+        <p>내가 다른 사람에게 신청한 대여 내역입니다.</p>
+    </header>
+
+    <main class="list-card">
+
+        <!-- 탭 버튼 -->
+        <div class="tab-menu">
+            <button type="button"
+                    class="tab-button active"
+                    onclick="showTab('request', this)">
+                승인 전 신청 내역
+            </button>
+
+            <button type="button"
+                    class="tab-button"
+                    onclick="showTab('rental', this)">
+                승인 후 대여 내역
+            </button>
+        </div>
+
+        <!-- 승인 전 목록 -->
+        <section id="request" class="tab-content active">
+
+            <h2>승인 전 신청 내역</h2>
+
+            <div th:if="${#lists.isEmpty(requestList)}"
+                 class="empty-message">
+                승인 대기 중인 신청 내역이 없습니다.
+            </div>
+
+            <div th:each="rental : ${requestList}"
+                 class="rental-item">
+
+                <div class="rental-top">
+                    <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    <span class="status waiting"
+                          th:text="${rental.rentalStatus}">대기</span>
+                </div>
+
+                <p>
+                    <strong>물품 소유자</strong>
+                    <span th:text="${rental.lenderName}">소유자</span>
+                </p>
+
+                <p>
+                    <strong>신청일</strong>
+                    <span th:text="${rental.requestedAt}">신청일</span>
+                </p>
+
+                <p>
+                    <strong>대여 기간</strong>
+                    <span th:text="${rental.rentalStartDate}"></span>
+                    ~
+                    <span th:text="${rental.rentalEndDate}"></span>
+                </p>
+
+                <div class="request-content">
+                    <strong>신청 내용</strong>
+                    <p th:text="${rental.requestContent}"></p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- 승인 후 목록 -->
+        <section id="rental" class="tab-content">
+
+            <h2>승인 후 대여 내역</h2>
+
+            <div th:if="${#lists.isEmpty(rentalList)}"
+                 class="empty-message">
+                대여 내역이 없습니다.
+            </div>
+
+            <div th:each="rental : ${rentalList}"
+                 class="rental-item">
+
+                <div class="rental-top">
+                    <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    <span class="status"
+                          th:text="${rental.rentalStatus}">상태</span>
+                </div>
+
+                <p>
+                    <strong>물품 소유자</strong>
+                    <span th:text="${rental.lenderName}">소유자</span>
+                </p>
+
+                <p>
+                    <strong>신청일</strong>
+                    <span th:text="${rental.requestedAt}">신청일</span>
+                </p>
+
+                <p>
+                    <strong>대여 기간</strong>
+                    <span th:text="${rental.rentalStartDate}"></span>
+                    ~
+                    <span th:text="${rental.rentalEndDate}"></span>
+                </p>
+
+                <div class="request-content">
+                    <strong>신청 내용</strong>
+                    <p th:text="${rental.requestContent}"></p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    function showTab(tabId, button) {
+
+        // 모든 목록 숨기기
+        document.querySelectorAll('.tab-content')
+            .forEach(tab => tab.classList.remove('active'));
+
+        // 모든 탭 버튼 비활성화
+        document.querySelectorAll('.tab-button')
+            .forEach(btn => btn.classList.remove('active'));
+
+        // 선택한 목록과 버튼 활성화
+        document.getElementById(tabId).classList.add('active');
+        button.classList.add('active');
+    }
+</script>
+
+</body>
+</html>

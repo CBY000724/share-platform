@@ -4,11 +4,17 @@ import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
+import com.example.project.rental.dto.RentalBorrowerResponseDto;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class RentalService {
@@ -52,5 +58,34 @@ public class RentalService {
                 request.getRequestContent()
         );
         rentalRepository.save(rentalEntity);
+    }
+
+    // 승인 전 대여신청 목록
+    @Transactional(readOnly = true)
+    public List<RentalBorrowerResponseDto> getAllRequestList(Long memberId) {
+
+        List<RentalEntity> rentalEntityList= rentalRepository.findByMemberIdAndRentalStatus(memberId,"대기");
+
+        List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
+
+        for(RentalEntity rental:rentalEntityList){
+            rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
+        }
+
+        return rentalBorrowerResponseDtoList;
+    }
+    // 승인 후 대여신청 목록
+    @Transactional(readOnly = true)
+    public List<RentalBorrowerResponseDto> getAllRentalList(Long memberId) {
+
+        List<RentalEntity> rentalEntityList= rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여중","반납","대여불가","취소"));
+
+        List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
+
+        for(RentalEntity rental:rentalEntityList){
+            rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
+        }
+
+        return rentalBorrowerResponseDtoList;
     }
 }

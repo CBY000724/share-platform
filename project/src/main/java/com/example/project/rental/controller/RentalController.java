@@ -41,14 +41,31 @@ public class RentalController {
             @ModelAttribute RentalRequestDto request){
         request.setItemId(itemId);
         rentalService.saveRentalRequest(request);
+        return "redirect:/{memberId}/rental-list";
+    }
+
+    // NO TAP ver
+    // 대여하는 회원의 대여 목록(내역)-신청목록/대여중목록
+    @GetMapping("/{memberId}/rental-list")
+    public String rentalList(@PathVariable Long memberId,Model model){
+        // 승인 전 대여신청 목록
+        model.addAttribute("requestList",rentalService.getAllRequestList(memberId));
+        // 승인 후 대여신청 목록
+        model.addAttribute("rentalList",rentalService.getAllRentalList(memberId));
+
         return "rental/rentalList";
     }
 
-    // 대여자의 대여 목록
-//    @GetMapping("/rental-list")
-//    public String rentalList(Model model){
-//        model.addAttribute("rentalList",rentalService.getAllRentals());
-//        return "rental/rentalList";
-//    }
+    // TAP ver
+    // 대여하는 회원의 대여 목록(내역)-신청목록/대여중목록
+    @GetMapping("/{memberId}/rental-list-tap")
+    public String rentalListTap(@PathVariable Long memberId,Model model){
+        // 승인 전 대여신청 목록
+        model.addAttribute("requestList",rentalService.getAllRequestList(memberId));
+        // 승인 후 대여신청 목록
+        model.addAttribute("rentalList",rentalService.getAllRentalList(memberId));
+
+        return "rental/rentalListTap";
+    }
 
 }
