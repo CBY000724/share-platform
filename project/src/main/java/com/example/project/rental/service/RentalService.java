@@ -60,6 +60,7 @@ public class RentalService {
         // 회원 고유 ID 가져오기
         Long memberId=member.getId();
 
+        // Entity → DTO 변환
         List<RentalEntity> rentalEntityList = rentalRepository.findByMemberIdAndRentalStatus(memberId,"대기");
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
         for(RentalEntity rental:rentalEntityList){
@@ -77,6 +78,7 @@ public class RentalService {
         // 회원 고유 ID 가져오기
         Long memberId=member.getId();
 
+        // Entity → DTO 변환
         List<RentalEntity> rentalEntityList = rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여중","반납","대여불가","취소"));
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
         for(RentalEntity rental:rentalEntityList){
@@ -137,7 +139,6 @@ public class RentalService {
 
         return rentalLenderResponseDtoList;
     }
-
 
     // 승인 처리
     @Transactional
