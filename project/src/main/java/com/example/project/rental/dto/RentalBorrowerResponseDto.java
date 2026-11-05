@@ -1,5 +1,6 @@
 package com.example.project.rental.dto;
 
+import com.example.project.rental.entity.RentalEntity;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -22,5 +23,23 @@ public class RentalBorrowerResponseDto {
 
     private String rentalStatus;
     private LocalDateTime returnedAt;
+
+    // Entity 데이터를 DTO로 변환하는 생성자
+    public RentalBorrowerResponseDto(RentalEntity rental){
+        this.rentalId=rental.getId();
+        this.itemId=rental.getItem().getId();
+
+        this.lenderName=rental.getItem().getMember().getUsername();
+        this.itemTitle=rental.getItem().getTitle();
+        this.requestedAt=rental.getRequestedAt();
+        this.rentalStartDate=rental.getRentalStartDate();
+        this.rentalEndDate=rental.getRentalEndDate();
+
+        this.requestContent=rental.getRequestContent();
+        this.updatedAt=rental.getUpdatedAt();
+
+        this.rentalStatus=rental.getRentalStatus();
+        this.returnedAt=rental.getReturnedAt();
+    }
 
 }

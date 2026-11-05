@@ -1,10 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 대여 신청 내역</title>
+    <link rel="stylesheet" th:href="@{/css/rental/rentalList.css}">
 </head>
 <body>
-<h1>빌리는 사람이 보는 화면</h1>
+
+<div class="container">
+
+    <header class="header">
+        <h1>내 대여 신청 내역</h1>
+        <p>내가 다른 사람에게 신청한 대여 내역입니다.</p>
+    </header>
+
+    <main class="list-card">
+
+        <!-- 승인 전 목록 -->
+        <section class="list-section">
+
+            <h2>승인 전 신청 내역</h2>
+
+            <div th:if="${#lists.isEmpty(requestList)}"
+                 class="empty-message">
+                승인 대기 중인 신청 내역이 없습니다.
+            </div>
+
+            <div th:each="rental : ${requestList}"
+                 class="rental-item">
+
+                <div class="rental-top">
+                    <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    <span class="status waiting"
+                          th:text="${rental.rentalStatus}">대기</span>
+                </div>
+
+                <p>
+                    <strong>물품 소유자</strong>
+                    <span th:text="${rental.lenderName}"></span>
+                </p>
+
+                <p>
+                    <strong>신청일</strong>
+                    <span th:text="${rental.requestedAt}"></span>
+                </p>
+
+                <p>
+                    <strong>대여 기간</strong>
+                    <span th:text="${rental.rentalStartDate}"></span>
+                    ~
+                    <span th:text="${rental.rentalEndDate}"></span>
+                </p>
+
+                <div class="request-content">
+                    <strong>신청 내용</strong>
+                    <p th:text="${rental.requestContent}"></p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- 승인 후 목록 -->
+        <section class="list-section">
+
+            <h2>승인 후 대여 내역</h2>
+
+            <div th:if="${#lists.isEmpty(rentalList)}"
+                 class="empty-message">
+                대여 내역이 없습니다.
+            </div>
+
+            <div th:each="rental : ${rentalList}"
+                 class="rental-item">
+
+                <div class="rental-top">
+                    <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    <span class="status"
+                          th:text="${rental.rentalStatus}">상태</span>
+                </div>
+
+                <p>
+                    <strong>물품 소유자</strong>
+                    <span th:text="${rental.lenderName}"></span>
+                </p>
+
+                <p>
+                    <strong>신청일</strong>
+                    <span th:text="${rental.requestedAt}"></span>
+                </p>
+
+                <p>
+                    <strong>대여 기간</strong>
+                    <span th:text="${rental.rentalStartDate}"></span>
+                    ~
+                    <span th:text="${rental.rentalEndDate}"></span>
+                </p>
+
+                <div class="request-content">
+                    <strong>신청 내용</strong>
+                    <p th:text="${rental.requestContent}"></p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
 </body>
 </html>
