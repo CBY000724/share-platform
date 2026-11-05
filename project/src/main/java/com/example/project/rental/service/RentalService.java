@@ -27,31 +27,15 @@ public class RentalService {
     private ItemRepository itemRepository;
 
     // 로그인상태 save
-//    public void saveRentalRequest(RentalRequestDto request, String userName) {
-//        MemberEntity member=memberRepository.findByUsername(userName).orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
-//
-//        Long itemId=request.getItemId();
-//        ItemEntity item=itemRepository.findById(itemId)
-//                        .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
-//
-//        RentalEntity rentalEntity=new RentalEntity(
-//                member,
-//                item,
-//                request.getRentalStartDate(),
-//                request.getRentalEndDate(),
-//                request.getRequestContent()
-//        );
-//        rentalRepository.save(rentalEntity);
-//    }
-
-    // 미로그인상태 save
-    public void saveRentalRequest(RentalRequestDto request) {
+    public void saveRentalRequest(RentalRequestDto request, String userName) {
+        MemberEntity member=memberRepository.findByUsername(userName).orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
         Long itemId=request.getItemId();
         ItemEntity item=itemRepository.findById(itemId)
-                .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
+                        .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
 
         RentalEntity rentalEntity=new RentalEntity(
+                member,
                 item,
                 request.getRentalStartDate(),
                 request.getRentalEndDate(),
@@ -60,14 +44,62 @@ public class RentalService {
         rentalRepository.save(rentalEntity);
     }
 
+    // 미로그인상태 save
+//    public void saveRentalRequest(RentalRequestDto request) {
+//
+//        Long itemId=request.getItemId();
+//        ItemEntity item=itemRepository.findById(itemId)
+//                .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
+//
+//        RentalEntity rentalEntity=new RentalEntity(
+//                item,
+//                request.getRentalStartDate(),
+//                request.getRentalEndDate(),
+//                request.getRequestContent()
+//        );
+//        rentalRepository.save(rentalEntity);
+//    }
+
+    // 승인 전 대여신청 목록
+//    @Transactional(readOnly = true)
+//    public List<RentalBorrowerResponseDto> getAllRequestList(Long memberId) {
+//
+//        List<RentalEntity> rentalEntityList= rentalRepository.findByMemberIdAndRentalStatus(memberId,"대기");
+//
+//        List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
+//
+//        for(RentalEntity rental:rentalEntityList){
+//            rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
+//        }
+//
+//        return rentalBorrowerResponseDtoList;
+//    }
+//    // 승인 후 대여신청 목록
+//    @Transactional(readOnly = true)
+//    public List<RentalBorrowerResponseDto> getAllRentalList(Long memberId) {
+//
+//        List<RentalEntity> rentalEntityList= rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여중","반납","대여불가","취소"));
+//
+//        List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
+//
+//        for(RentalEntity rental:rentalEntityList){
+//            rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
+//        }
+//
+//        return rentalBorrowerResponseDtoList;
+//    }
+
     // 승인 전 대여신청 목록
     @Transactional(readOnly = true)
-    public List<RentalBorrowerResponseDto> getAllRequestList(Long memberId) {
+    public List<RentalBorrowerResponseDto> getAllRequestList(String username) {
+        // 로그인 ID로 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
+        // 회원 고유 ID 가져오기
+        Long memberId=member.getId();
 
-        List<RentalEntity> rentalEntityList= rentalRepository.findByMemberIdAndRentalStatus(memberId,"대기");
-
+        List<RentalEntity> rentalEntityList = rentalRepository.findByMemberIdAndRentalStatus(memberId,"대기");
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
-
         for(RentalEntity rental:rentalEntityList){
             rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
         }
@@ -76,12 +108,15 @@ public class RentalService {
     }
     // 승인 후 대여신청 목록
     @Transactional(readOnly = true)
-    public List<RentalBorrowerResponseDto> getAllRentalList(Long memberId) {
+    public List<RentalBorrowerResponseDto> getAllRentalList(String username) {
+        // 로그인 ID로 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
+        // 회원 고유 ID 가져오기
+        Long memberId=member.getId();
 
-        List<RentalEntity> rentalEntityList= rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여중","반납","대여불가","취소"));
-
+        List<RentalEntity> rentalEntityList = rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여중","반납","대여불가","취소"));
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
-
         for(RentalEntity rental:rentalEntityList){
             rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
         }

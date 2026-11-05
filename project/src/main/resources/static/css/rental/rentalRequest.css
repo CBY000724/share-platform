@@ -60,6 +60,11 @@ body {
     color: #4b65d1;
 }
 
+.item-title {
+    font-weight: bold;
+    color: #4b65d1;
+}
+
 .form-group {
     margin-bottom: 25px;
 }
