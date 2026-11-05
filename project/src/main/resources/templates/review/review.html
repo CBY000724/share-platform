@@ -74,9 +74,8 @@
         };
 
         try {
-            // 수정 전: const response = await fetch(`/?memberId=${memberId}`, { ...
-            // 수정 후:
-            const response = await fetch(`/reviews?memberId=${memberId}`, {
+            // ✅ 수정 1: /reviews -> /api/reviews 로 변경 (ReviewController 주소와 일치시킴)
+            const response = await fetch(`/api/reviews?memberId=${memberId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -92,7 +91,8 @@
                 alertBox.style.display = 'block';
 
                 setTimeout(() => {
-                    window.location.href = '/'; // 등록 성공 후 이동할 경로 (필요시 변경)
+                    // ✅ 수정 2: 홈(/) 대신 전체 리뷰 목록 페이지(/reviews)로 이동하도록 수정
+                    window.location.href = '/reviews';
                 }, 1500);
             } else {
                 throw new Error(result.message || '후기 등록에 실패했습니다.');

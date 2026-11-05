@@ -85,4 +85,12 @@ public class ReviewService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
         reviewRepository.delete(review);
     }
+
+    // 6. 전체 조회 추가 (AllList)
+    // 모든 리뷰 목록 조회
+    public List<ReviewResponse> getAllReviews() {
+        return reviewRepository.findAll().stream()
+                .map(ReviewResponse::new)
+                .collect(Collectors.toList());
+    }
 }
