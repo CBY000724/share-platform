@@ -80,7 +80,7 @@ public class RentalController {
         // 승인 후 대여신청 목록
         model.addAttribute("rentalList",rentalService.getAllRentalList(username));
 
-        return "rental/rentalTapList";
+        return "rental/rentalListTap";
     }
 
     @GetMapping("/lender-list")
