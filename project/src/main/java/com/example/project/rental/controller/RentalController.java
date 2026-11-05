@@ -82,7 +82,8 @@ public class RentalController {
 
         return "rental/rentalListTap";
     }
-
+    // NO TAP ver
+    // 대여하는 회원의 대여 목록(내역)-신청목록/대여중목록
     @GetMapping("/lender-list")
     public String lenderList(Principal principal,Model model){
 
