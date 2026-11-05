@@ -14,8 +14,10 @@
 <body>
 <main class="container container-sm">
     <div class="card">
-        <h1>물품 후기 목록</h1>
-        <p class="text-muted">물품 ID: <span th:text="${itemId}">1</span>번에 작성된 소중한 후기들입니다.</p>
+        <!-- 상단 문구 부분 수정 -->
+        <h1 th:text="${itemId != null} ? '물품별 후기 목록' : '전체 후기 목록'">전체 후기 목록</h1>
+        <p class="text-muted" th:if="${itemId != null}">물품 ID: <span th:text="${itemId}">1</span>번에 작성된 소중한 후기들입니다.</p>
+        <p class="text-muted" th:if="${itemId == null}">등록된 모든 후기 내역입니다.</p>
 
         <hr style="margin: 16px 0; border: 0; border-top: 1px solid #eee;">
 
