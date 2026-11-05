@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>물품 후기 목록</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <style>
+        .review-card { border: 1px solid #e1e4e8; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: #fff; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .rating { color: #f59e0b; font-weight: bold; }
+        .text-muted { color: #6b7280; font-size: 0.875rem; }
+    </style>
+</head>
+<body>
+<main class="container container-sm">
+    <div class="card">
+        <h1>물품 후기 목록</h1>
+        <p class="text-muted">물품 ID: <span th:text="${itemId}">1</span>번에 작성된 소중한 후기들입니다.</p>
+
+        <hr style="margin: 16px 0; border: 0; border-top: 1px solid #eee;">
+
+        <!-- 리뷰가 없을 때 -->
+        <div th:if="${#lists.isEmpty(reviews)}" style="text-align: center; padding: 24px;" class="text-muted">
+            아직 등록된 후기가 없습니다. 첫 번째 후기를 남겨보세요!
+        </div>
+
+        <!-- 리뷰 목록 반복 출력 -->
+        <div th:if="${not #lists.isEmpty(reviews)}">
+            <div th:each="review : ${reviews}" class="review-card">
+                <div class="review-header">
+                    <div>
+                        <strong th:text="${review.memberName}">작성자명</strong>
+                        <span class="text-muted" th:text="'(ID: ' + ${review.memberId} + ')'"></span>
+                    </div>
+                    <div class="rating">
+                        <!-- 평점에 따른 별점 표시 예시 -->
+                        <span th:text="${'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}">★★★★★</span>
+                        <span th:text="'(' + ${review.rating} + '점)'" style="font-size: 0.8rem; color: #555;"></span>
+                    </div>
+                </div>
+                <p th:text="${review.content}" style="white-space: pre-line; margin: 8px 0 0 0;">후기 내용이 들어갑니다.</p>
+            </div>
+        </div>
+
+        <div class="actions" style="margin-top: 20px; display: flex; justify-content: space-between;">
+            <a th:href="@{/}" class="btn btn-secondary">홈으로</a>
+            <a th:href="@{/reviews/page}" class="btn">후기 작성하러 가기</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>
