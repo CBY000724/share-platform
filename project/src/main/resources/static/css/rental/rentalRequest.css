@@ -1,0 +1,131 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f5f6fa;
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    margin: 80px auto;
+    padding: 20px;
+}
+
+.header {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.header h1 {
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.header p {
+    color: #888;
+    font-size: 14px;
+}
+
+.form-card {
+    padding: 35px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.item-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    margin-bottom: 30px;
+    background-color: #f5f7ff;
+    border-radius: 8px;
+}
+
+.info-label {
+    font-size: 14px;
+    color: #666;
+}
+
+.item-id {
+    font-weight: bold;
+    color: #4b65d1;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #647ce5;
+}
+
+.form-group textarea {
+    resize: vertical;
+    font-family: inherit;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 35px;
+}
+
+.button-group button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.cancel-button {
+    background-color: #eee;
+    color: #555;
+}
+
+.submit-button {
+    background-color: #536de5;
+    color: white;
+}
+
+.submit-button:hover {
+    background-color: #4059ca;
+}
+
+@media (max-width: 480px) {
+    .container {
+        margin: 30px auto;
+    }
+
+    .form-card {
+        padding: 22px;
+    }
+}

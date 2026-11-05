@@ -1,10 +1,75 @@
+
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>대여 신청서</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대여 신청</title>
+
+    <link rel="stylesheet" th:href="@{/css/rental/rentalRequest.css}">
 </head>
 <body>
-<h1>대여 신청서</h1>
+
+<div class="container">
+
+    <header class="header">
+        <h1>대여 신청</h1>
+        <p>대여할 기간과 신청 내용을 입력해 주세요.</p>
+    </header>
+
+    <main class="form-card">
+
+        <div class="item-info">
+            <span class="info-label">신청 물품 번호</span>
+            <span class="item-id" th:text="${itemId}">1</span>
+        </div>
+
+        <form th:action="@{/rental/rental-request/{itemId}(itemId=${itemId})}"
+              method="post">
+
+            <div class="form-group">
+                <label for="rentalStartDate">대여 시작일</label>
+                <input type="datetime-local"
+                       id="rentalStartDate"
+                       name="rentalStartDate"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="rentalEndDate">대여 종료일</label>
+                <input type="datetime-local"
+                       id="rentalEndDate"
+                       name="rentalEndDate"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="requestContent">신청 내용</label>
+                <textarea id="requestContent"
+                          name="requestContent"
+                          placeholder="대여 목적이나 전달할 내용을 입력해 주세요."
+                          rows="5"
+                          maxlength="500"
+                          required></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="button"
+                        class="cancel-button"
+                        onclick="history.back()">
+                    취소
+                </button>
+
+                <button type="submit" class="submit-button">
+                    대여 신청하기
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
 </body>
 </html>

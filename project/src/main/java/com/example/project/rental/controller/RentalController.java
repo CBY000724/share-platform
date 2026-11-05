@@ -23,15 +23,25 @@ public class RentalController {
         return "rental/rentalRequest";
     }
 
-    // 대여 신청
+    // 대여 신청(로그인 상태로 진입)
+//    @PostMapping("/rental-request/{itemId}")
+//    public String rentalRequest(
+//            @PathVariable Long itemId,
+//            @ModelAttribute RentalRequestDto request,
+//            Principal principal){
+//        request.setItemId(itemId);
+//        rentalService.saveRentalRequest(request,principal.getName());
+//        return "rental/rentalList";
+//    }
+
+    // 대여 신청(미로그인 상태로 진입)
     @PostMapping("/rental-request/{itemId}")
     public String rentalRequest(
             @PathVariable Long itemId,
-            @ModelAttribute RentalRequestDto request,
-            Principal principal){
+            @ModelAttribute RentalRequestDto request){
         request.setItemId(itemId);
-        rentalService.saveRentalRequest(request,principal.getName());
-        return "redirect:/rental/rentalList";
+        rentalService.saveRentalRequest(request);
+        return "rental/rentalList";
     }
 
     // 대여자의 대여 목록
