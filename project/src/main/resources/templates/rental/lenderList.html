@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>받은 대여 신청 내역</title>
+    <link rel="stylesheet" th:href="@{/css/rental/rentalList.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 페이지 제목 -->
+    <div class="header">
+        <h1>
+            <span th:text="${username}"></span>님의 대여 신청 내역
+        </h1>
+        <p>다른 회원이 내 물품에 신청한 대여 내역입니다.</p>
+    </div>
+
+    <div class="list-card">
+
+        <!-- 승인 전 신청 목록 -->
+        <section class="list-section">
+
+            <h2>승인 전 신청 목록</h2>
+
+            <div th:if="${#lists.isEmpty(lenderRequestList)}"
+                 class="empty-message">
+                대기 중인 대여 신청이 없습니다.
+            </div>
+
+            <div th:each="rental : ${lenderRequestList}"
+                 class="rental-item">
+
+                <div class="rental-top">
+                    <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    <span class="status waiting"
+                          th:text="${rental.rentalStatus}">대기</span>
+                </div>
+
+                <p>
+                    <strong>신청 회원</strong>
+                    <span th:text="${rental.borrowerName}"></span>
+                </p>
+
+                <p>
+                    <strong>신청 일시</strong>
+                    <span th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+
+                <p>
+                    <strong>대여 시작일</strong>
+                    <span th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+
+                <p>
+                    <strong>대여 종료일</strong>
+                    <span th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+
+                <div class="request-content">
+                    <strong>대여 신청 내용</strong>
+                    <p th:text="${rental.requestContent}"></p>
+                </div>
+
+                <!-- 대여 승인 버튼 -->
+                <form th:action="@{/rental/approve/{rentalId}(rentalId=${rental.rentalId})}"
+                      method="post">
+                    <button type="submit" class="approve-button">대여 승인</button>
+                </form>
+
+            </div>
+        </section>
+
+
+        <!-- 승인 후 대여 내역 -->
+        <section class="list-section">
+
+            <h2>승인 후 대여 내역</h2>
+
+            <div th:if="${#lists.isEmpty(lenderRentalList)}"
+                 class="empty-message">
+                승인 후 대여 내역이 없습니다.
+            </div>
+
+            <div th:each="rental : ${lenderRentalList}"
+                 class="rental-item">
+
+                <div class="rental-top">
+                    <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    <span class="status"
+                          th:text="${rental.rentalStatus}">승인</span>
+                </div>
+
+                <p>
+                    <strong>신청 회원</strong>
+                    <span th:text="${rental.borrowerName}"></span>
+                </p>
+
+                <p>
+                    <strong>대여 시작일</strong>
+                    <span th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+
+                <p>
+                    <strong>대여 종료일</strong>
+                    <span th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+
+                <p th:if="${rental.returnedAt != null}">
+                    <strong>반납 일시</strong>
+                    <span th:text="${#temporals.format(rental.returnedAt, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+
+                <div class="request-content">
+                    <strong>대여 신청 내용</strong>
+                    <p th:text="${rental.requestContent}"></p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+</div>
+
+</body>
+</html>

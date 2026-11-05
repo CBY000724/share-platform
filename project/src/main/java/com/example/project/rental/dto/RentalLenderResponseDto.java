@@ -1,5 +1,6 @@
 package com.example.project.rental.dto;
 
+import com.example.project.rental.entity.RentalEntity;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,7 @@ public class RentalLenderResponseDto {
     // 대여 신청 목록,신청 상세 내용 >> 화면에 보여줄 데이터
     private Long rentalId;
     private Long itemId;
+    private Long memberId;
 
     private String borrowerName; // member
     private String itemTitle; // item
@@ -21,5 +23,24 @@ public class RentalLenderResponseDto {
 
     private String rentalStatus;
     private LocalDateTime returnedAt;
+
+    public RentalLenderResponseDto(RentalEntity rental) {
+        this.rentalId = rental.getId();
+        this.itemId = rental.getItem().getId();
+        this.memberId = rental.getMember().getId();
+
+        this.borrowerName = rental.getMember().getUsername();
+        this.itemTitle = rental.getItem().getTitle();
+
+        this.requestedAt = rental.getRequestedAt();
+        this.rentalStartDate = rental.getRentalStartDate();
+        this.rentalEndDate = rental.getRentalEndDate();
+
+        this.requestContent = rental.getRequestContent();
+
+        this.rentalStatus = rental.getRentalStatus();
+        this.returnedAt = rental.getReturnedAt();
+    }
+
 
 }

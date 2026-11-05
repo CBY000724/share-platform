@@ -62,6 +62,11 @@ public class RentalEntity {
     // 소유자 대여 승인일
     @Column
     private LocalDateTime approvedAt;
+    //승인일 설정
+    public void approve(){
+        this.rentalStatus="승인";
+        this.approvedAt=LocalDateTime.now();
+    }
 
     // (반납 관련)
     // 실제 반납일
@@ -71,6 +76,10 @@ public class RentalEntity {
     // 대여 상태
     @Column(nullable = false)
     private String rentalStatus;
+    // 대여 상태 변경
+    public void updateRentalStatus(String rentalStatus){
+        this.rentalStatus=rentalStatus;
+    };
 
     // 신청서 저장용 생성자(로그인 상태)
     public RentalEntity(
@@ -87,19 +96,5 @@ public class RentalEntity {
         this.requestContent = requestContent;
         this.rentalStatus = "대기";
     }
-
-    // 신청서 저장용 생성자(미로그인 상태)
-//    public RentalEntity(
-//            ItemEntity item,
-//            LocalDateTime rentalStartDate,
-//            LocalDateTime rentalEndDate,
-//            String requestContent
-//    ) {
-//        this.item = item;
-//        this.rentalStartDate = rentalStartDate;
-//        this.rentalEndDate = rentalEndDate;
-//        this.requestContent = requestContent;
-//        this.rentalStatus = "대기";
-//    }
 
 }
