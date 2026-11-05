@@ -74,8 +74,9 @@
         };
 
         try {
-            // ReviewController의 @PostMapping 매핑 주소와 memberId 파라미터 반영
-            const response = await fetch(`/?memberId=${memberId}`, {
+            // 수정 전: const response = await fetch(`/?memberId=${memberId}`, { ...
+            // 수정 후:
+            const response = await fetch(`/reviews?memberId=${memberId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

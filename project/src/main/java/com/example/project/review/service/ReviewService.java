@@ -1,6 +1,5 @@
 package com.example.project.review.service;
 
-
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
 import com.example.project.item.entity.ItemEntity;
@@ -9,11 +8,15 @@ import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import com.example.project.review.dto.ReviewCreateRequest;
 import com.example.project.review.dto.ReviewResponse;
+import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,23 +28,18 @@ public class ReviewService {
     private final ItemRepository itemRepository;
     private final RentalRepository rentalRepository;
 
+    // 1. 생성 (Create)
     @Transactional
     public ReviewResponse createReview(Long memberId, ReviewCreateRequest request) {
-        // 1. 회원 조회
         MemberEntity member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다."));
 
-        // 2. 물품 조회
         ItemEntity item = itemRepository.findById(request.getItemId())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 물품입니다."));
 
-        // 3. 대여 정보 조회
         RentalEntity rental = rentalRepository.findById(request.getRentalId())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 대여 정보입니다."));
 
-        // (선택) 대여 완료 상태 검증 등 추가 가능
-
-        // 4. 리뷰 엔티티 생성 및 저장
         ReviewEntity review = ReviewEntity.builder()
                 .member(member)
                 .item(item)
@@ -54,4 +52,37 @@ public class ReviewService {
         return new ReviewResponse(savedReview);
     }
 
+    // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
+    public List<ReviewResponse> getReviewsByItem(Long itemId) {
+        return reviewRepository.findByItemId(itemId).stream()
+                .map(ReviewResponse::new)
+                .collect(Collectors.toList());
+    }
+
+    // 3. 단건 조회 (Read - Detail)
+    public ReviewResponse getReview(Long id) {
+        ReviewEntity review = reviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
+        return new ReviewResponse(review);
+    }
+
+    // 4. 수정 (Update)
+    @Transactional
+    public ReviewResponse updateReview(Long id, ReviewUpdateRequest request) {
+        ReviewEntity review = reviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
+
+        // JPA Dirty Checking(변경 감지)을 통한 수정
+        review.updateContentAndRating(request.getContent(), request.getRating());
+
+        return new ReviewResponse(review);
+    }
+
+    // 5. 삭제 (Delete)
+    @Transactional
+    public void deleteReview(Long id) {
+        ReviewEntity review = reviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
+        reviewRepository.delete(review);
+    }
 }

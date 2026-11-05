@@ -42,5 +42,11 @@ public class ReviewEntity {
     @Column(nullable = false)
     private int rating; // 1 ~ 5점
 
+    // 필드 변경 메서드
+    public void updateContentAndRating(String content, int rating) {
+        this.content = content;
+        this.rating = rating;
+    }
 
 }
+

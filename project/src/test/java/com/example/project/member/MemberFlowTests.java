@@ -214,8 +214,8 @@ class MemberFlowTests {
         jdbc.update("insert into item (title, description, price, member_id) values (?, ?, ?, ?)",
                 "테스트 대여 물품", "조회용 물품", 1000, otherId);
         Long itemId = jdbc.queryForObject("select item_id from item where title = ?", Long.class, "테스트 대여 물품");
-        jdbc.update("insert into rental (member_id, item_id, requested_at, return_due_date, rental_status) "
-                + "values (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)", myId, itemId, "RETURNED");
+        jdbc.update("insert into rental (member_id, item_id, requested_at, rental_start_date, rental_end_date, rental_status) "
+                + "values (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)", myId, itemId, "RETURNED");
         Long rentalId = jdbc.queryForObject("select rental_id from rental where item_id = ?", Long.class, itemId);
         jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
                 myId, itemId, rentalId, "먼저 작성한 내 리뷰", 4);
