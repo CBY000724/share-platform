@@ -58,6 +58,26 @@
                     <p th:text="${rental.requestContent}"></p>
                 </div>
 
+                <div class="rental-actions">
+                    <!-- 수정 폼 화면을 여는 GET 요청 -->
+                    <form th:action="@{/rental/request-edit/{rentalId}(rentalId=${rental.rentalId})}"
+                          method="get">
+                        <button type="submit" class="edit-button">
+                            신청 내역 수정
+                        </button>
+                    </form>
+
+                    <!-- 신청 취소 POST 요청 -->
+                    <form th:action="@{/rental/request-cancel}"
+                          method="post"
+                          onsubmit="return confirm('이 대여 신청을 취소할까요?');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button type="submit" class="cancel-button">
+                            대여 신청 취소
+                        </button>
+                    </form>
+                </div>
+
             </div>
         </section>
 

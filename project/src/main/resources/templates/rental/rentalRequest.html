@@ -13,18 +13,18 @@
 <div class="container">
 
     <header class="header">
-        <h1>대여 신청</h1>
+        <h1><span th:text="${itemTitle}"></span> 대여 신청</h1>
         <p>대여할 기간과 신청 내용을 입력해 주세요.</p>
     </header>
 
     <main class="form-card">
 
         <div class="item-info">
-            <span class="info-label">신청 물품 번호</span>
+            <span class="info-label">대여 물품 번호</span>
             <span class="item-id" th:text="${itemId}">1</span>
         </div>
         <div class="item-info">
-            <span class="info-label">신청 물품 이름</span>
+            <span class="info-label">대여 물품 이름</span>
             <span class="item-title" th:text="${itemTitle}">1</span>
         </div>
 

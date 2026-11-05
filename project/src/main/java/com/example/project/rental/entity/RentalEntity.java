@@ -97,4 +97,16 @@ public class RentalEntity {
         this.rentalStatus = "대기";
     }
 
+    // 신청서 수정용 생성자
+    public void updateRequest(
+            LocalDateTime rentalStartDate,
+            LocalDateTime  rentalEndDate,
+            String requestContent
+    ){
+        this.rentalStartDate=rentalStartDate;
+        this.rentalEndDate=rentalEndDate;
+        this.requestContent=requestContent;
+        this.updatedAt=LocalDateTime.now();
+    }
+
 }

@@ -9,7 +9,6 @@ import com.example.project.rental.dto.RentalLenderResponseDto;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +27,9 @@ public class RentalService {
     private ItemRepository itemRepository;
 
     // 로그인상태 save
-    public void saveRentalRequest(RentalRequestDto request, String userName) {
-        MemberEntity member=memberRepository.findByUsername(userName).orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
+    public void saveRentalRequest(RentalRequestDto request, String username) {
+        MemberEntity member=memberRepository.findByUsername(username)
+                .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
         Long itemId=request.getItemId();
         ItemEntity item=itemRepository.findById(itemId)
@@ -145,4 +145,55 @@ public class RentalService {
     public void approveRental(Long rentalId) {
 
     }
+
+    // 기존 신청서 내용 전달
+    @Transactional(readOnly = true)
+    public RentalRequestDto getRequestEdit(Long rentalId, String username) {
+        // 1. 로그인 ID로 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+
+        // 2. 수정할 대여 신청 조회
+        RentalEntity rental = rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException("대여 신청을 찾을 수 없습니다."));
+
+        // 3. 본인의 신청인지 확인
+        if (!rental.getMember().getId().equals(member.getId())) {
+            throw new IllegalArgumentException("본인의 대여 신청만 수정할 수 있습니다.");
+        }
+
+        // 4. 대기 상태인지 확인
+        if (!"대기".equals(rental.getRentalStatus())) {
+            throw new IllegalArgumentException("대기 중인 신청만 수정할 수 있습니다.");
+        }
+
+        return new RentalRequestDto(rental);
+    }
+
+    // 대여 신청서 수정
+    @Transactional
+    public void updateRquestEdit(Long rentalId, RentalRequestDto request, String username) {
+
+        // 로그인 ID로 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+
+        RentalEntity rental = rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException("대여 신청을 찾을 수 없습니다."));
+
+        if (!rental.getMember().getId().equals(member.getId())){
+            throw new IllegalArgumentException("본인의 대여 신청만 수정할 수 있습니다.");
+        }
+        if(!"대기".equals(rental.getRentalStatus())) {
+            throw new IllegalArgumentException("대기 중인 신청만 수정할 수 있습니다.");
+        }
+
+        rental.updateRequest(
+                request.getRentalStartDate(),
+                request.getRentalEndDate(),
+                request.getRequestContent()
+        );
+    }
+
+
 }

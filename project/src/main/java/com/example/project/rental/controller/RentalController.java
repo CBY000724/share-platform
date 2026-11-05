@@ -23,6 +23,7 @@ public class RentalController {
     @Autowired
     private MemberService memberService;
 
+    // INSERT FORM
     // 대여 신청서
     @GetMapping("/request/{itemId}")
     public String rentalRequestForm(
@@ -37,6 +38,7 @@ public class RentalController {
         return "rental/rentalRequest";
     }
 
+    // INSERT
     // 대여 신청(로그인 상태로 진입)
     @PostMapping("/request/{itemId}")
     public String rentalRequest(
@@ -46,6 +48,33 @@ public class RentalController {
 
         request.setItemId(itemId);
         rentalService.saveRentalRequest(request,principal.getName());
+        return "redirect:/rental/borrower-list";
+    }
+
+    // UPDATE FORM
+    // 대여 신청서 수정
+    @GetMapping("/request-edit/{rentalId}")
+    public String requestEditForm(
+            @PathVariable Long rentalId,
+            Principal principal,
+            Model model){
+
+        // 기존 대여 신청 정보 조회
+        RentalRequestDto request=rentalService.getRequestEdit(rentalId,principal.getName());
+        // HTML에 전달
+        model.addAttribute("request",request);
+        return "rental/requestEdit";
+    }
+
+    // UPDATE
+    // 대여 신청서 수정
+    @PostMapping("/request-edit/{rentalId}")
+    public String requestEdit(
+            @PathVariable Long rentalId,
+            @ModelAttribute RentalRequestDto request,
+            Principal principal){
+
+        rentalService.updateRquestEdit(rentalId,request,principal.getName());
         return "redirect:/rental/borrower-list";
     }
 
