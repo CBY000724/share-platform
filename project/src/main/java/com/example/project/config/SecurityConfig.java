@@ -22,12 +22,13 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // 회원 기능과 개발용 콘솔에만 적용하여 다른 팀원의 접근 규칙은 바꾸지 않습니다.
-        http.securityMatcher("/member/**", "/h2-console/**", "/css/**");
+
+        http.securityMatcher("/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**");
 
         http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers("/member/signup", "/member/login", "/css/**", "/h2-console/**").permitAll()
-                .requestMatchers("/member/me/**").authenticated()
+                .requestMatchers("/member/me/**", "/rental/**").authenticated()
                 .anyRequest().permitAll());
 
         // 일반 회원 요청은 CSRF 보호를 유지합니다. 개발용 H2 콘솔만 제외합니다.

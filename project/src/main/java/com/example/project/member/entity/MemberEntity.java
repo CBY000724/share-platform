@@ -17,6 +17,18 @@ public class MemberEntity {
     private String name;
     @Column(nullable = false, length = 254)
     private String email;
+    // 가입할 때는 항상 일반 회원입니다. 관리자 지정은 DB에서 별도로 합니다.
+    @Column(name = "member_role", length = 20)
+    private String role = "MEMBER";
+
+    // 역할 컬럼이 없던 시절의 회원도 일반 회원으로 처리합니다.
+    public String getRole() {
+        if ("ADMIN".equals(role)) {
+            return "ADMIN";
+        }
+        return "MEMBER";
+    }
+
     // 기존 회원의 실제 가입일은 알 수 없으므로 null을 허용합니다.
     @Column(updatable = false)
     private LocalDateTime joinedAt;

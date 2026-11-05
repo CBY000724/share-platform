@@ -1,0 +1,15 @@
+/* 임시 관리자 화면 전용 스타일 */
+.admin-page { max-width: 1280px; }
+.admin-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.admin-label { color: var(--color-primary); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.admin-header h1 { margin-bottom: 8px; }
+.admin-summary { margin: 24px 0; }
+.admin-summary h2 { font-size: 16px; color: var(--color-muted); }
+.admin-summary .admin-count { margin: 0; font-size: 30px; font-weight: 700; }
+.admin-search { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
+.admin-search > div { flex: 1; min-width: 180px; max-width: 420px; }
+.admin-search label { margin-top: 0; margin-bottom: 0; }
+.admin-search > a { padding: 10px 0; }
+.admin-page table { min-width: 680px; }
+.admin-page small { color: var(--color-muted); }
+.admin-page section { scroll-margin-top: 24px; }
