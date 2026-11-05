@@ -3,6 +3,7 @@ package com.example.project.member.service;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,8 +32,9 @@ public class MemberUserDetailsService implements UserDetailsService {
         }
         MemberEntity member = result.get();
 
-        // 역할 구분 없이 로그인 여부만 검사하므로 권한 목록은 비워 둡니다.
+        // DB 역할을 Security가 사용하는 ROLE_MEMBER 또는 ROLE_ADMIN 권한으로 전달합니다.
         List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + member.getRole()));
         return new User(member.getUsername(), member.getPasswordHash(), authorities);
     }
 }
