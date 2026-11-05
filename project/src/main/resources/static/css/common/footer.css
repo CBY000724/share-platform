@@ -1,0 +1,57 @@
+/* 공통 푸터를 사용하는 페이지의 body에 footer-layout 클래스를 붙입니다. */
+.footer-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+/* 내용이 짧으면 화면 하단, 길면 본문 아래에 표시합니다. */
+.footer-layout > .site-footer {
+    margin-top: auto;
+}
+
+.site-footer {
+    width: 100%;
+    padding: 36px 0;
+    border-top: 1px solid var(--color-border, #cbd5e1);
+    background: #f1f5f9;
+    color: var(--color-muted, #64748b);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.site-footer-inner {
+    width: calc(100% - 32px);
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.site-footer-brand {
+    margin: 0 0 8px;
+    color: var(--color-text, #1f2937);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.site-footer-description {
+    margin: 0;
+}
+
+.site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer-copyright {
+    margin: 0;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .site-footer { padding: 28px 0; }
+    .site-footer-links { gap: 8px 16px; }
+}

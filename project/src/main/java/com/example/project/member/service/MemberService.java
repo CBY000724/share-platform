@@ -1,6 +1,11 @@
 package com.example.project.member.service;
 
 import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.dto.MemberReviewDto;
+import com.example.project.review.entity.ReviewEntity;
+import com.example.project.review.repository.ReviewRepository;
+import java.util.List;
+import java.util.ArrayList;
 import com.example.project.member.repository.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,14 +21,33 @@ public class MemberService {
     private final MemberRepository repository;
     private final PasswordEncoder passwords;
     private final ProfileImageProcessor imageProcessor;
+    private final ReviewRepository reviewRepository;
 
     // Spring이 회원 저장소, 비밀번호 처리기, 이미지 처리기를 전달합니다.
     public MemberService(MemberRepository repository, PasswordEncoder passwords,
-                         ProfileImageProcessor imageProcessor) {
+                         ProfileImageProcessor imageProcessor, ReviewRepository reviewRepository) {
         this.repository = repository;
         this.passwords = passwords;
         this.imageProcessor = imageProcessor;
+        this.reviewRepository = reviewRepository;
     }
+    @Transactional(readOnly = true)
+    public List<MemberReviewDto> findMyReviews(Long memberId) {
+        List<ReviewEntity> reviews = reviewRepository.findMyReviews(memberId);
+        List<MemberReviewDto> result = new ArrayList<>();
+
+        // 조회한 리뷰를 하나씩 읽어 화면에서 사용할 정보로 옮깁니다.
+        for (ReviewEntity review : reviews) {
+            Long itemId = review.getItem().getId();
+            String itemTitle = review.getItem().getTitle();
+            String content = review.getContent();
+            int rating = review.getRating();
+            MemberReviewDto dto = new MemberReviewDto(itemId, itemTitle, content, rating);
+            result.add(dto);
+        }
+        return result;
+    }
+
     public void signup(String username, String password, String name, String email) {
         if (username == null || !username.matches("[A-Za-z0-9_]{4,40}")) {
             throw new IllegalArgumentException("아이디는 영문, 숫자, 밑줄로 4~40자 입력하세요.");

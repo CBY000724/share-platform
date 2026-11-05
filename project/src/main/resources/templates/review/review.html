@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>후기 작성</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+<body>
+<main class="container container-sm">
+    <div class="card">
+        <h1>후기 작성하기</h1>
+        <p class="text-muted">대여하신 물품에 대한 소중한 후기를 남겨주세요.</p>
+
+        <div id="alertBox" style="display: none;" class="alert"></div>
+
+        <form id="reviewForm" class="stack">
+            <div>
+                <label for="memberId">회원 ID</label>
+                <input type="number" id="memberId" name="memberId" placeholder="회원 ID를 입력하세요" required>
+            </div>
+
+            <div>
+                <label for="itemId">물품 ID (Item ID)</label>
+                <input type="number" id="itemId" name="itemId" placeholder="물품 ID를 입력하세요" required>
+            </div>
+
+            <div>
+                <label for="rentalId">대여 ID (Rental ID)</label>
+                <input type="number" id="rentalId" name="rentalId" placeholder="대여 ID를 입력하세요" required>
+            </div>
+
+            <div>
+                <label for="rating">평점</label>
+                <select id="rating" name="rating" required>
+                    <option value="" disabled selected>평점을 선택하세요 (1 ~ 5점)</option>
+                    <option value="5">★★★★★ (5점)</option>
+                    <option value="4">★★★★☆ (4점)</option>
+                    <option value="3">★★★☆☆ (3점)</option>
+                    <option value="2">★★☆☆☆ (2점)</option>
+                    <option value="1">★☆☆☆☆ (1점)</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="content">후기 내용</label>
+                <textarea id="content" name="content" placeholder="물품 사용 경험과 소감을 자유롭게 남겨주세요." required></textarea>
+            </div>
+
+            <div class="actions" style="justify-content: flex-end; margin-top: 8px;">
+                <a th:href="@{/}" class="btn btn-secondary">취소</a>
+                <button type="submit" class="btn">후기 등록</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    document.getElementById('reviewForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const memberId = document.getElementById('memberId').value;
+        const itemId = Number(document.getElementById('itemId').value);
+        const rentalId = Number(document.getElementById('rentalId').value);
+        const rating = Number(document.getElementById('rating').value);
+        const content = document.getElementById('content').value;
+
+        const alertBox = document.getElementById('alertBox');
+
+        const requestData = {
+            itemId: itemId,
+            rentalId: rentalId,
+            content: content,
+            rating: rating
+        };
+
+        try {
+            // ReviewController의 @PostMapping 매핑 주소와 memberId 파라미터 반영
+            const response = await fetch(`/?memberId=${memberId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                alertBox.className = 'alert alert-success';
+                alertBox.textContent = result.message || '후기가 성공적으로 등록되었습니다.';
+                alertBox.style.display = 'block';
+
+                setTimeout(() => {
+                    window.location.href = '/'; // 등록 성공 후 이동할 경로 (필요시 변경)
+                }, 1500);
+            } else {
+                throw new Error(result.message || '후기 등록에 실패했습니다.');
+            }
+        } catch (error) {
+            alertBox.className = 'alert alert-error';
+            alertBox.textContent = error.message;
+            alertBox.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

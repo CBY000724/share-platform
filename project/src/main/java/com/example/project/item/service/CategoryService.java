@@ -1,6 +1,8 @@
 package com.example.project.item.service;
 import com.example.project.item.entity.CategoryEntity;
+import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.CategoryRepository;
+import com.example.project.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,7 +13,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class CategoryService {
    private final CategoryRepository categoryRepository;
-
+    private final ItemRepository itemRepository;
 //    카테고리 등록
     @Transactional
     public Long createCategory(String name) {
@@ -28,5 +30,22 @@ public class CategoryService {
 // 카테고리 전체 목록 조회
     public List<CategoryEntity> findAllCategories() {
         return categoryRepository.findAll();
+    }
+
+    @Transactional
+    public void updateCategory(Long categoryId, String newName) {
+        CategoryEntity category = findById(categoryId);
+        category.updateName(newName);
+    }
+
+    @Transactional
+    public void deleteCategory(Long categoryId) {
+        CategoryEntity category = findById(categoryId);
+        List<ItemEntity> items = itemRepository.findByCategoryId(categoryId);
+
+        if (!items.isEmpty()) {
+            throw new IllegalStateException("해당 카테고리에 등록된 상품이 존재하여 삭제할 수 없습니다.");
+        }
+        categoryRepository.delete(category);
     }
 }
