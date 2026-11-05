@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대여 신청 수정</title>
+    <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
+</head>
+<body>
+<div class="page-shell narrow-shell">
+    <header class="page-header">
+        <a class="brand" th:href="@{/rental/borrower-list}">SHARE <span>대여</span></a>
+        <nav class="header-nav" aria-label="대여 메뉴">
+            <a th:href="@{/rental/borrower-list}">내 신청</a>
+            <a th:href="@{/rental/lender-list}">내 물품 관리</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-heading">
+            <p class="eyebrow">EDIT REQUEST</p>
+            <h1>대여 신청 수정</h1>
+            <p class="muted">대기 중인 신청의 희망 기간과 내용을 수정합니다.</p>
+        </div>
+
+        <section class="panel form-panel">
+            <div class="item-summary">
+                <span class="summary-label">신청할 물품</span>
+                <strong th:text="${request.itemTitle}">물품 이름</strong>
+            </div>
+
+            <form class="rental-form"
+                  th:action="@{/rental/request-edit/{rentalId}(rentalId=${request.rentalId})}"
+                  method="post">
+                <div class="form-grid">
+                    <label class="field">
+                        <span>대여 시작일</span>
+                        <input type="datetime-local" name="rentalStartDate" required
+                               th:value="${#temporals.format(request.rentalStartDate, 'yyyy-MM-dd''T''HH:mm')}">
+                    </label>
+                    <label class="field">
+                        <span>대여 종료일</span>
+                        <input type="datetime-local" name="rentalEndDate" required
+                               th:value="${#temporals.format(request.rentalEndDate, 'yyyy-MM-dd''T''HH:mm')}">
+                    </label>
+                </div>
+                <label class="field">
+                    <span>신청 내용</span>
+                    <textarea name="requestContent" rows="5" maxlength="500" required
+                              th:text="${request.requestContent}"></textarea>
+                    <span class="field-hint">최대 500자</span>
+                </label>
+                <div class="form-actions">
+                    <a class="button button-secondary" th:href="@{/rental/borrower-list}">취소</a>
+                    <button class="button button-primary" type="submit">수정 내용 저장</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

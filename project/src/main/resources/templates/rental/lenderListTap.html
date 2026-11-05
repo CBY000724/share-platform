@@ -1,179 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>내 물품 대여 관리</title>
-    <link rel="stylesheet" th:href="@{/css/rental/lenderList.css}">
+    <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
 </head>
 <body>
-
-<div class="container">
-
-    <header class="header">
-        <h1><span th:text="${username}"></span>님의 대여 관리</h1>
-        <p>내가 등록한 물품의 대여 신청 및 내역입니다.</p>
+<div class="page-shell">
+    <header class="page-header">
+        <a class="brand" th:href="@{/rental/borrower-list}">SHARE <span>대여</span></a>
+        <nav class="header-nav" aria-label="대여 메뉴">
+            <a th:href="@{/rental/borrower-list}">내 신청</a>
+            <a class="active" th:href="@{/rental/lender-list}">내 물품 관리</a>
+        </nav>
     </header>
 
-    <main class="list-card">
-
-        <!-- 탭 메뉴 -->
-        <div class="tab-menu">
-            <button type="button"
-                    class="tab-button active"
-                    onclick="openTab('requestTab', this)">
-                승인 전 신청
-            </button>
-
-            <button type="button"
-                    class="tab-button"
-                    onclick="openTab('rentalTab', this)">
-                승인 후 내역
-            </button>
+    <main>
+        <div class="page-heading">
+            <p class="eyebrow">LENDING DESK</p>
+            <h1>내 물품 대여 관리</h1>
+            <p class="muted">내 물품에 들어온 신청을 확인하고 대여 상태를 관리합니다.</p>
         </div>
 
-
-        <!-- 승인 전 신청 -->
-        <section id="requestTab" class="tab-content active">
-
-            <h2>승인 대기 신청</h2>
-
-            <div th:if="${#lists.isEmpty(lenderRequestGroups)}"
-                 class="empty-message">
-                대기 중인 대여 신청이 없습니다.
+        <section class="list-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">NEW REQUESTS</p>
+                    <h2>승인 대기 신청</h2>
+                </div>
+                <span class="count-badge" th:text="|${#lists.size(lenderRequestList)}건|">0건</span>
             </div>
 
-            <!-- 물품별 그룹 -->
-            <div th:each="group : ${lenderRequestGroups}"
-                 class="item-group">
+            <div class="empty-state" th:if="${#lists.isEmpty(lenderRequestList)}">
+                <span class="empty-icon">○</span>
+                <strong>새로운 신청이 없어요</strong>
+                <p>내 물품에 들어온 대기 신청이 여기에 표시됩니다.</p>
+            </div>
 
-                <div class="item-group-header">
-                    <h3 th:text="${group.itemTitle}">물품명</h3>
-                    <span class="item-label">대여 신청 목록</span>
+            <article class="rental-card" th:each="rental : ${lenderRequestList}">
+                <div class="card-topline">
+                    <div>
+                        <p class="card-kicker">대여 신청</p>
+                        <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    </div>
+                    <span class="status-pill status-waiting" th:text="${rental.rentalStatus}">대기</span>
                 </div>
-
-                <!-- 해당 물품에 들어온 신청 -->
-                <div th:each="rental : ${group.rentals}"
-                     class="rental-item">
-
-                    <div class="rental-top">
-                        <strong th:text="${rental.borrowerName}">
-                            신청자 ID
-                        </strong>
-
-                        <span class="status waiting"
-                              th:text="${rental.rentalStatus}">
-                            대기
-                        </span>
-                    </div>
-
-                    <p>
-                        <strong>신청일</strong>
-                        <span th:text="${rental.requestedAt}"></span>
-                    </p>
-
-                    <p>
-                        <strong>대여 기간</strong>
-                        <span th:text="${rental.rentalStartDate}"></span>
-                        ~
-                        <span th:text="${rental.rentalEndDate}"></span>
-                    </p>
-
-                    <div class="request-content">
-                        <strong>신청 내용</strong>
-                        <p th:text="${rental.requestContent}"></p>
-                    </div>
-
-                    <!-- 승인 버튼 -->
-                    <form th:action="@{/rental/approve/{rentalId}(rentalId=${rental.rentalId})}"
-                          method="post">
-
-                        <button type="submit" class="approve-button">
-                            대여 승인
-                        </button>
-
+                <div class="detail-grid">
+                    <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                </div>
+                <div class="message-box">
+                    <span>신청 내용</span>
+                    <p th:text="${rental.requestContent}">신청 내용</p>
+                </div>
+                <div class="card-actions">
+                    <form th:action="@{/rental/pending/approve}" method="post"
+                          onsubmit="return confirm('이 신청을 승인할까요? 겹치는 대기 신청은 대여불가 처리됩니다.');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="button button-primary button-small" type="submit">승인</button>
                     </form>
-
+                    <form th:action="@{/rental/pending/reject}" method="post"
+                          onsubmit="return confirm('이 신청을 대여불가 처리할까요?');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="button button-secondary button-small" type="submit">대여불가</button>
+                    </form>
                 </div>
-            </div>
+            </article>
         </section>
 
-
-        <!-- 승인 후 내역 -->
-        <section id="rentalTab" class="tab-content">
-
-            <h2>승인 후 대여 내역</h2>
-
-            <div th:if="${#lists.isEmpty(lenderRentalGroups)}"
-                 class="empty-message">
-                대여 내역이 없습니다.
+        <section class="list-section history-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">LENDING HISTORY</p>
+                    <h2>대여 처리 내역</h2>
+                </div>
+                <span class="count-badge" th:text="|${#lists.size(lenderRentalList)}건|">0건</span>
             </div>
 
-            <!-- 물품별 그룹 -->
-            <div th:each="group : ${lenderRentalGroups}"
-                 class="item-group">
-
-                <div class="item-group-header">
-                    <h3 th:text="${group.itemTitle}">물품명</h3>
-                    <span class="item-label">대여 기록</span>
-                </div>
-
-                <div th:each="rental : ${group.rentals}"
-                     class="rental-item">
-
-                    <div class="rental-top">
-                        <strong th:text="${rental.borrowerName}">
-                            신청자 ID
-                        </strong>
-
-                        <span class="status"
-                              th:text="${rental.rentalStatus}">
-                            상태
-                        </span>
-                    </div>
-
-                    <p>
-                        <strong>신청일</strong>
-                        <span th:text="${rental.requestedAt}"></span>
-                    </p>
-
-                    <p>
-                        <strong>대여 기간</strong>
-                        <span th:text="${rental.rentalStartDate}"></span>
-                        ~
-                        <span th:text="${rental.rentalEndDate}"></span>
-                    </p>
-
-                    <div class="request-content">
-                        <strong>신청 내용</strong>
-                        <p th:text="${rental.requestContent}"></p>
-                    </div>
-
-                </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(lenderRentalList)}">
+                <span class="empty-icon">◇</span>
+                <strong>처리된 대여 내역이 없어요</strong>
+                <p>승인되거나 처리된 신청이 여기에 표시됩니다.</p>
             </div>
+
+            <article class="rental-card" th:each="rental : ${lenderRentalList}">
+                <div class="card-topline">
+                    <div>
+                        <p class="card-kicker">대여 신청</p>
+                        <h3 th:text="${rental.itemTitle}">물품명</h3>
+                    </div>
+                    <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail" th:if="${rental.returnedAt != null}">
+                        <span>반납 완료</span>
+                        <strong th:text="${#temporals.format(rental.returnedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong>
+                    </div>
+                </div>
+                <div class="message-box">
+                    <span>신청 내용</span>
+                    <p th:text="${rental.requestContent}">신청 내용</p>
+                </div>
+                <div class="card-actions" th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대여중'}">
+                    <form th:if="${rental.rentalStatus == '승인'}"
+                          th:action="@{/rental/approved/start-rental}" method="post"
+                          onsubmit="return confirm('대여 시작으로 처리할까요?');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="button button-primary button-small" type="submit">대여 시작</button>
+                    </form>
+                    <form th:if="${rental.rentalStatus == '대여중'}"
+                          th:action="@{/rental/approved/return-rental}" method="post"
+                          onsubmit="return confirm('반납 완료로 처리할까요?');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="button button-primary button-small" type="submit">반납 완료</button>
+                    </form>
+                </div>
+            </article>
         </section>
-
     </main>
+    <footer class="page-footer">SHARE · 함께 쓰는 물건</footer>
 </div>
-
-
-<script>
-    function openTab(tabId, button) {
-
-        // 모든 탭 콘텐츠 숨기기
-        document.querySelectorAll('.tab-content')
-            .forEach(tab => tab.classList.remove('active'));
-
-        // 모든 탭 버튼 비활성화
-        document.querySelectorAll('.tab-button')
-            .forEach(btn => btn.classList.remove('active'));
-
-        // 선택한 탭 활성화
-        document.getElementById(tabId).classList.add('active');
-        button.classList.add('active');
-    }
-</script>
-
 </body>
 </html>
