@@ -2,12 +2,14 @@ package com.example.project.rental.dto;
 
 import com.example.project.rental.entity.RentalEntity;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Getter // 입력된 데이터 조회
 @Setter // HTML에서 전달된 데이터를 DTO에 담음
+@NoArgsConstructor // 매개변수가 없는 기본 생성자를 자동으로 만들어 줌
 public class RentalRequestDto {
     // 사용자가 대여 신청서에 입력,수정하는 데이터
     private Long itemId; // item
