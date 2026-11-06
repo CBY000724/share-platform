@@ -3,7 +3,9 @@ package com.example.project.rental.controller;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.ItemService;
 import com.example.project.rental.dto.RentalRequestDto;
-import com.example.project.rental.service.RentalService;
+import com.example.project.rental.service.RentalRequestService;
+import com.example.project.rental.service.RentalSelectService;
+import com.example.project.rental.service.RentalStatusService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,8 +17,13 @@ import java.security.Principal;
 @RequestMapping("/rental")
 public class RentalController {
 
+    // RentalService 기능별로 분리
     @Autowired
-    private RentalService rentalService;
+    private RentalRequestService rentalRequestService;
+    @Autowired
+    private RentalSelectService rentalSelectService;
+    @Autowired
+    private RentalStatusService rentalStatusService;
     @Autowired
     private ItemService itemService;
     // INSERT FORM
@@ -44,7 +51,7 @@ public class RentalController {
 
         request.setItemId(itemId);
 
-        rentalService.saveRentalRequest(request,principal.getName());
+        rentalRequestService.saveRentalRequest(request,principal.getName());
         return "redirect:/rental/borrower-list";
     }
 
@@ -57,7 +64,7 @@ public class RentalController {
             Model model){
 
         // 기존 대여 신청 정보 조회
-        RentalRequestDto request=rentalService.requestEditForm(rentalId,principal.getName());
+        RentalRequestDto request=rentalRequestService.requestEditForm(rentalId,principal.getName());
         // HTML에 전달
         model.addAttribute("request",request);
         return "rental/requestEdit";
@@ -71,7 +78,7 @@ public class RentalController {
             @ModelAttribute RentalRequestDto request,
             Principal principal){
 
-        rentalService.updateRequestEdit(rentalId,request,principal.getName());
+        rentalRequestService.updateRequestEdit(rentalId,request,principal.getName());
 
         return "redirect:/rental/borrower-list";
     }
@@ -88,9 +95,9 @@ public class RentalController {
         model.addAttribute("username",username);
 
         // 승인 전 대여신청 목록
-        model.addAttribute("requestList",rentalService.getAllRequestList(username));
+        model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
         // 승인 후 대여신청 목록
-        model.addAttribute("rentalList",rentalService.getAllRentalList(username));
+        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
 
         return "rental/rentalList";
     }
@@ -103,9 +110,9 @@ public class RentalController {
         String username=principal.getName();
 
         // 승인 전 대여신청 목록
-        model.addAttribute("requestList",rentalService.getAllRequestList(username));
+        model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
         // 승인 후 대여신청 목록
-        model.addAttribute("rentalList",rentalService.getAllRentalList(username));
+        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
 
         return "rental/rentalListTap";
     }
@@ -117,7 +124,7 @@ public class RentalController {
             @RequestParam Long rentalId,
             Principal principal) {
 
-        rentalService.cancelRequest(
+        rentalRequestService.cancelRequest(
                 rentalId,
                 principal.getName()
         );
@@ -135,9 +142,9 @@ public class RentalController {
         String username=principal.getName();
 
         // 승인 전 대여신청 목록
-        model.addAttribute("lenderRequestList",rentalService.getAllLenderRequestList(username));
+        model.addAttribute("lenderRequestList",rentalSelectService.getAllLenderRequestList(username));
         // 승인 후 대여신청 목록
-        model.addAttribute("lenderRentalList",rentalService.getAllLenderRentalList(username));
+        model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username));
 
         return "rental/lenderList";
     }
@@ -150,7 +157,7 @@ public class RentalController {
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalService.approveRental(rentalId,principal.getName());
+        rentalStatusService.approveRental(rentalId,principal.getName());
 
         return "redirect:/rental/lender-list";
     }
@@ -160,7 +167,7 @@ public class RentalController {
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalService.rejectRental(rentalId,principal.getName());
+        rentalStatusService.rejectRental(rentalId,principal.getName());
 
         return "redirect:/rental/lender-list";
     }
@@ -173,7 +180,7 @@ public class RentalController {
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalService.startRental(rentalId,principal.getName());
+        rentalStatusService.startRental(rentalId,principal.getName());
 
         return "redirect:/rental/lender-list";
     }
@@ -183,7 +190,7 @@ public class RentalController {
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalService.returnRental(rentalId,principal.getName());
+        rentalStatusService.returnRental(rentalId,principal.getName());
 
         return "redirect:/rental/lender-list";
     }
