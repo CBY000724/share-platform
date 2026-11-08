@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 // (신청 서비스) 대여 신청 저장/수정/취소 관련 서비스
 @Service
@@ -32,6 +33,7 @@ public class RentalRequestService {
      * 중간에 오류가 나면 그 메서드에서 한 DB변경을 취소함
      */
     public void saveRentalRequest(RentalRequestDto request, String username) {
+
         MemberEntity member=memberRepository.findByUsername(username)
                 .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
@@ -69,6 +71,17 @@ public class RentalRequestService {
              * 시작 날짜의 날짜부분만 꺼내서 그 날짜가 오늘보다 뒤인지 확인
              */
             throw new IllegalArgumentException("대여 시작일은 신청일 이후여야 합니다.");
+        }
+
+        // 이미 승인,대여중인 기간과 겹치지않게 함
+        List<RentalEntity> overlappingRentals= rentalRepository.findOverlappingRentals(
+                itemId,
+                List.of("승인","대여시작","대여중"),
+                startDate,
+                endDate
+        );
+        if (!overlappingRentals.isEmpty()){
+            throw new IllegalArgumentException("선택한 기간은 이미 대여가 예약되어 있습니다.");
         }
 
         RentalEntity rentalEntity=new RentalEntity(
@@ -148,6 +161,18 @@ public class RentalRequestService {
              * 시작 날짜의 날짜부분만 꺼내서 그 날짜가 오늘보다 뒤인지 확인
              */
             throw new IllegalArgumentException("대여 시작일은 신청일 이후여야 합니다.");
+        }
+
+        // 이미 승인,대여중인 기간과 겹치지않게 함
+        Long itemId = rental.getItem().getId();
+        List<RentalEntity> overlappingRentals= rentalRepository.findOverlappingRentals(
+                itemId,
+                List.of("승인","대여시작","대여중"),
+                startDate,
+                endDate
+        );
+        if (!overlappingRentals.isEmpty()){
+            throw new IllegalArgumentException("선택한 기간은 이미 대여가 예약되어 있습니다.");
         }
 
         rental.updateRequest(
