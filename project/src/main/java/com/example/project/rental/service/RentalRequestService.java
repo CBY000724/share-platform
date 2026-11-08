@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 // (신청 서비스) 대여 신청 저장/수정/취소 관련 서비스
@@ -24,6 +25,12 @@ public class RentalRequestService {
     private ItemRepository itemRepository;
 
     // 대여 신청 내역 저장
+    @Transactional
+    /* @@Transactional:
+     * 해당 메서드의 데이터베이스 작업을 하나의 트랜잭션으로 묶는 Spring 기능
+     * 메서드가 잘 끝나면 DB 내용을 바꿔줌
+     * 중간에 오류가 나면 그 메서드에서 한 DB변경을 취소함
+     */
     public void saveRentalRequest(RentalRequestDto request, String username) {
         MemberEntity member=memberRepository.findByUsername(username)
                 .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
@@ -41,8 +48,27 @@ public class RentalRequestService {
         LocalDateTime startDate = request.getRentalStartDate();
         LocalDateTime endDate = request.getRentalEndDate();
 
-        if (endDate.isBefore(startDate)) {
-            throw new IllegalArgumentException("대여 종료일은 시작일보다 빠를 수 없습니다.");
+        // 대여기간이 누락될 수 없음
+        if (startDate == null || endDate == null){
+            throw new IllegalArgumentException("대여 시작일과 종료일을 입력해 주세요.");
+        }
+
+        // 시작일과 종료일 순서가 섞이지 않고 같지 않도록 함
+        if (endDate.toLocalDate().isBefore(startDate.toLocalDate())
+                || endDate.toLocalDate().isEqual(startDate.toLocalDate())) {
+            throw new IllegalArgumentException("대여 종료일은 시작일과 같거나 빠를 수 없습니다.");
+        }
+
+        // 신청 당일과 이전 날짜를 막음
+        if (!startDate.toLocalDate().isAfter(LocalDate.now())){
+            // 시작일이 오늘 이후가 아니면 선택할 수 없다
+            /*
+             * startDate.toLocalDate() → 시작 날짜의 날짜 부분만 꺼냄
+             * .isAfter(LocalDate.now()) → 그 날짜가 오늘보다 뒤인지 확인
+             * 앞의 ! → 확인 결과를 반대로 바꿈
+             * 시작 날짜의 날짜부분만 꺼내서 그 날짜가 오늘보다 뒤인지 확인
+             */
+            throw new IllegalArgumentException("대여 시작일은 신청일 이후여야 합니다.");
         }
 
         RentalEntity rentalEntity=new RentalEntity(
@@ -101,8 +127,27 @@ public class RentalRequestService {
         LocalDateTime startDate = request.getRentalStartDate();
         LocalDateTime endDate = request.getRentalEndDate();
 
-        if (endDate.isBefore(startDate)) {
-            throw new IllegalArgumentException("대여 종료일은 시작일보다 빠를 수 없습니다.");
+        // 대여기간이 누락될 수 없음
+        if (startDate == null || endDate == null){
+            throw new IllegalArgumentException("대여 시작일과 종료일을 입력해 주세요.");
+        }
+
+        // 시작일과 종료일 순서가 섞이지 않고 같지 않도록 함
+        if (endDate.toLocalDate().isBefore(startDate.toLocalDate())
+                || endDate.toLocalDate().isEqual(startDate.toLocalDate())) {
+            throw new IllegalArgumentException("대여 종료일은 시작일과 같거나 빠를 수 없습니다.");
+        }
+
+        // 신청 당일과 이전 날짜를 막음
+        if (!startDate.toLocalDate().isAfter(LocalDate.now())){
+            // 시작일이 오늘 이후가 아니면 선택할 수 없다
+            /*
+             * startDate.toLocalDate() → 시작 날짜의 날짜 부분만 꺼냄
+             * .isAfter(LocalDate.now()) → 그 날짜가 오늘보다 뒤인지 확인
+             * 앞의 ! → 확인 결과를 반대로 바꿈
+             * 시작 날짜의 날짜부분만 꺼내서 그 날짜가 오늘보다 뒤인지 확인
+             */
+            throw new IllegalArgumentException("대여 시작일은 신청일 이후여야 합니다.");
         }
 
         rental.updateRequest(
