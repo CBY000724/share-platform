@@ -100,7 +100,7 @@ public class RentalStatusService {
         rental.updateRentalStatus("대여불가");
     }
 
-    // 승인 후 대여중 처리
+    // 승인 후 대여시작 처리 (대여 신청자 대여신청 취소 가능)
     @Transactional
     public void startRental(Long rentalId,String username){
         // 1. 로그인한 회원 조회
@@ -122,6 +122,33 @@ public class RentalStatusService {
         // 4. 승인 상태인지 확인
         if(!"승인".equals(rental.getRentalStatus())){
             throw new IllegalArgumentException("승인 상태인 신청만 변경할 수 있습니다.");
+        }
+
+        // 5. 대여시작 처리
+        rental.updateRentalStatus("대여시작");
+    }
+    // 승인 후 대여중 처리 (대여 신청자 대여신청 취소 불가능)
+    @Transactional
+    public void renting(Long rentalId,String username){
+        // 1. 로그인한 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+
+        // 2. 대여 신청 내역 조회
+        RentalEntity rental = rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
+
+        // 3. 물품 소유자와 로그인 회원 비교
+        // 물품 소유자의 고유번호
+        Long lenderId=rental.getItem().getMember().getId();
+        // 로그인 회원의 고유번호와 비교
+        if(!member.getId().equals(lenderId)){
+            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 변경할 수 있습니다.");
+        }
+
+        // 4. 승인 상태인지 확인
+        if(!"대여시작".equals(rental.getRentalStatus())){
+            throw new IllegalArgumentException("대여시작 상태인 신청만 변경할 수 있습니다.");
         }
 
         // 5. 대여중 처리

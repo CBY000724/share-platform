@@ -112,9 +112,38 @@ public class RentalRequestService {
         );
     }
 
-    // 대여하는 회원이 대여 신청 후 대기 상태일 때 신청 취소 시 기록 삭제
+    // 대여하는 회원이 대여 신청 후 승인 상태일 때 신청 취소 시 상태변경
     @Transactional
     public void cancelRequest(Long rentalId,String username){
+
+        // 1. 로그인한 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+
+        // 2. 대여 신청 내역 조회
+        RentalEntity rental = rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
+
+        // 3. 로그인 회원과 신청자 비교
+        if (!rental.getMember().getId().equals(member.getId())) {
+            throw new IllegalArgumentException("본인의 대여 신청만 취소할 수 있습니다.");
+        }
+
+        // 4. 승인,대여 시작 상태인지 확인
+        String status = rental.getRentalStatus();
+
+        if (!"승인".equals(status) && !"대여시작".equals(status)) {
+            throw new IllegalArgumentException("대여시작 상태의 신청만 취소로 변경할 수 있습니다.");
+        }
+
+        // 5. 취소 처리
+        rental.updateRentalStatus("취소");
+
+    }
+
+    // 대여하는 회원이 대여 신청 후 대기 상태일 때 신청 취소 시 기록 삭제
+    @Transactional
+    public void deleteRequest(Long rentalId,String username){
 
         // 1. 로그인한 회원 조회
         MemberEntity member = memberRepository.findByUsername(username)
@@ -135,7 +164,7 @@ public class RentalRequestService {
         }
 
         // 5. 취소 처리
-        rental.updateRentalStatus("취소");
+        rentalRepository.deleteById(rentalId);
 
     }
 }

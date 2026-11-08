@@ -1,10 +1,12 @@
 package com.example.project.rental.repository;
 
+import com.example.project.rental.dto.RentalLenderResponseDto;
 import com.example.project.rental.entity.RentalEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
 

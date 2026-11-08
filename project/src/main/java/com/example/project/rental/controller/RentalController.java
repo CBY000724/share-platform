@@ -26,6 +26,7 @@ public class RentalController {
     private RentalStatusService rentalStatusService;
     @Autowired
     private ItemService itemService;
+
     // INSERT FORM
     // 대여 신청서
     @GetMapping("/request/{itemId}")
@@ -117,9 +118,41 @@ public class RentalController {
         return "rental/rentalListTap";
     }
 
+    // SELECT(대여하는 회원)
+    // 대여하는 회원의 대여 신청 상세페이지(상세 내역)
+    @GetMapping("/borrower-list/detail")
+    public String borrowerDetail(
+            @RequestParam Long rentalId,
+            Principal principal,
+            Model model){
+        // 로그인한 사용자 정보 가져오기
+        String username=principal.getName();
+
+        // 신청서 하나의 상세페이지 (있으면 보여주기)
+        rentalSelectService.borrowerRequestSelectOne(rentalId,username)
+                .ifPresent(requestDetail->{ model.addAttribute("detail",requestDetail);});
+
+        return "rental/borrowerRequestDetail";
+    }
+
     // DELETE
-    // 대여 신청 취소 (대기 상태)
-    @PostMapping("/pending/cancel")
+    // 대여 신청 삭제 (대기 상태)
+    @PostMapping("/borrower-list/delete")
+    public String delete(
+            @RequestParam Long rentalId,
+            Principal principal) {
+
+        rentalRequestService.deleteRequest(
+                rentalId,
+                principal.getName()
+        );
+
+        return "redirect:/rental/borrower-list";
+    }
+
+    // UPDATE
+    // 대여 신청 취소 (승인,대여시작 상태)
+    @PostMapping("/borrower-list/cancel")
     public String cancel(
             @RequestParam Long rentalId,
             Principal principal) {
@@ -149,9 +182,27 @@ public class RentalController {
         return "rental/lenderList";
     }
 
+    // SELECT(물건을 소유한 회원)
+    // 물건을 소유한 회원의 대여 신청 상세페이지(상세 내역)
+    @GetMapping("/lender-list/detail")
+    public String lenderDetail(
+            @RequestParam Long rentalId,
+            Principal principal,
+            Model model){
+        // 로그인한 사용자 정보 가져오기
+        String username=principal.getName();
+
+        // 신청서 하나의 상세페이지 (있으면 보여주기)
+        rentalSelectService.lenderRequestSelectOne(rentalId,username)
+                .ifPresent(requestDetail->{ model.addAttribute("detail",requestDetail);});
+
+          return "rental/lenderRequestDetail";
+    }
+
     // UPDATE(물건을 소유한 회원)-대기 상태의 신청
+    // 승인
     // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
-    @PostMapping("/pending/approve")
+    @PostMapping("/lender-pending/approve")
     public String approve(
             @RequestParam Long rentalId,
             Principal principal){
@@ -161,7 +212,10 @@ public class RentalController {
 
         return "redirect:/rental/lender-list";
     }
-    @PostMapping("/pending/reject")
+    // UPDATE(물건을 소유한 회원)-대기 상태의 신청
+    // 대여불가
+    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
+    @PostMapping("/lender-pending/reject")
     public String reject(
             @RequestParam Long rentalId,
             Principal principal){
@@ -171,10 +225,10 @@ public class RentalController {
 
         return "redirect:/rental/lender-list";
     }
-
     // UPDATE(물건을 소유한 회원)-승인 상태의 신청
+    // 대여시작
     // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
-    @PostMapping("/approved/start-rental")
+    @PostMapping("/lender-pending/approved/start-rental")
     public String startRental(
             @RequestParam Long rentalId,
             Principal principal){
@@ -184,7 +238,22 @@ public class RentalController {
 
         return "redirect:/rental/lender-list";
     }
-    @PostMapping("/approved/return-rental")
+    // UPDATE(물건을 소유한 회원)-승인 상태의 신청
+    // 대여시작
+    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
+    @PostMapping("/lender-pending/approved/renting")
+    public String renting(
+            @RequestParam Long rentalId,
+            Principal principal){
+
+        // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
+        rentalStatusService.renting(rentalId,principal.getName());
+
+        return "redirect:/rental/lender-list";
+    }
+    // UPDATE(물건을 소유한 회원)-승인 상태의 신청
+    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
+    @PostMapping("/lender-pending/approved/return-rental")
     public String returnRental(
             @RequestParam Long rentalId,
             Principal principal){
@@ -194,7 +263,4 @@ public class RentalController {
 
         return "redirect:/rental/lender-list";
     }
-
-
-
 }
