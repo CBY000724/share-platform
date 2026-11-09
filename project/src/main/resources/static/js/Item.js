@@ -1,3 +1,49 @@
+// 화면 출력에 사용할 문자열을 HTML로 해석하지 않도록 바꿉니다.
+function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+    });
+}
+
+function showItemError(error) {
+    const target = document.getElementById("itemError");
+    if (target) target.textContent = error.message || "요청을 처리하지 못했습니다.";
+}
+
+// 읽기 요청은 그대로 보내고, 등록·삭제 요청에는 CSRF 헤더를 함께 보냅니다.
+async function itemRequest(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (options.method && options.method !== "GET") {
+        headers.set(document.querySelector('meta[name="_csrf_header"]').content,
+                    document.querySelector('meta[name="_csrf"]').content);
+    }
+    options.headers = headers;
+    const response = await fetch(url, options);
+    if (response.redirected && new URL(response.url).pathname === "/member/login") {
+        window.location.href = response.url;
+        throw new Error("로그인이 필요합니다.");
+    }
+    if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("로그인과 접근 권한을 확인해 주세요. 화면을 새로고침한 뒤 다시 시도하세요.");
+        }
+        if (response.status === 400 || response.status === 409) {
+            throw new Error(await response.text());
+        }
+        if (response.status === 413) throw new Error("이미지는 최대 2MB까지 업로드할 수 있습니다.");
+        throw new Error("요청에 실패했습니다. 오류 코드: " + response.status);
+    }
+    return response;
+}
+
+const currentMemberId = document.querySelector('meta[name="current-member-id"]').content;
+const isAdmin = document.querySelector('meta[name="is-admin"]').content === "true";
+
+function hh() {
+    const keyword = document.getElementById("itemSearch").value.trim();
+    window.location.href = "/items?keyword=" + encodeURIComponent(keyword);
+}
+
 let currentCategoryId = 1;
 let isManagementMode = false;
 
@@ -9,11 +55,17 @@ document.addEventListener("DOMContentLoaded", function () {
     loadCategoriesFromServer();
 });
 
-function openModal() { document.getElementById("productModal").style.display = "flex"; }
+function openModal() {
+    if (!currentMemberId) {
+        window.location.href = "/member/login";
+        return;
+    }
+    document.getElementById("productModal").style.display = "flex";
+}
 function closeModal() { document.getElementById("productModal").style.display = "none"; }
 
 function loadCategoriesFromServer() {
-    fetch("/categories")
+    itemRequest("/categories")
         .then(response => response.json())
         .then(categories => {
             const sidebar = document.querySelector(".sidebar-menu");
@@ -21,13 +73,17 @@ function loadCategoriesFromServer() {
 
             sidebar.innerHTML = "";
             selectBox.innerHTML = "";
-            if (categories.length === 0) return;
+            if (categories.length === 0) {
+                document.getElementById("itemList").textContent = "카테고리를 먼저 등록해 주세요.";
+                document.getElementById("loadMore").hidden = true;
+                return;
+            }
 
             categories.forEach((category, index) => {
                 const menuRow = document.createElement("div");
 
                 if (isManagementMode) {
-                    menuRow.innerHTML = `<input type="checkbox" class="category-check" value="${category.id}" data-name="${category.name}" style="cursor:pointer; width:16px; height:16px;">`;
+                    menuRow.innerHTML = `<input type="checkbox" class="category-check" value="${category.id}" data-name="${escapeHtml(category.name)}" style="cursor:pointer; width:16px; height:16px;">`;
                 }
 
                 const pTag = document.createElement("p");
@@ -48,7 +104,7 @@ function loadCategoriesFromServer() {
 
                 menuRow.appendChild(pTag);
                 sidebar.appendChild(menuRow);
-                selectBox.innerHTML += `<option value="${category.id}">${category.name}</option>`;
+                selectBox.innerHTML += `<option value="${category.id}">${escapeHtml(category.name)}</option>`;
             });
 
             const modeButton = document.createElement("button");
@@ -75,10 +131,17 @@ function loadCategoriesFromServer() {
 
                 let count = 0;
                 checkedBoxes.forEach(box => {
-                    fetch("/categories/" + box.value, { method: "DELETE" })
+                    itemRequest("/categories/" + box.value, { method: "DELETE" })
                         .then(response => {
                             count++;
-                            if (!response.ok) alert(`⚠️ [${box.dataset.name}] 삭제 실패: 내부에 물건이 들어있습니다.`);
+
+                            if (count === checkedBoxes.length) {
+                                isManagementMode = false;
+                                loadCategoriesFromServer();
+                            }
+                        }).catch(error => {
+                            count++;
+                            showItemError(error);
                             if (count === checkedBoxes.length) {
                                 isManagementMode = false;
                                 loadCategoriesFromServer();
@@ -86,8 +149,8 @@ function loadCategoriesFromServer() {
                         });
                 });
             });
-            sidebar.appendChild(modeButton);
-        });
+            if (currentMemberId) sidebar.appendChild(modeButton);
+        }).catch(showItemError);
 }
 
 function loadItemList(categoryId) {
@@ -98,10 +161,12 @@ function loadItemList(categoryId) {
     hasMoreItems = true;
     isPageLoading = false;
 
-    fetch("/categories/" + categoryId + "/items?page=0")
+    itemRequest("/categories/" + categoryId + "/items?page=0")
         .then(response => response.json())
         .then(items => {
             displayArea.innerHTML = "";
+            hasMoreItems = items.length === 6;
+            document.getElementById("loadMore").hidden = !hasMoreItems;
             if (items.length === 0) {
                 displayArea.innerHTML = `<div style="width:100%; text-align:center; padding:60px 0; color:#888;">현재 등록된 물건이 없습니다.</div>`;
                 return;
@@ -110,19 +175,21 @@ function loadItemList(categoryId) {
             items.forEach(item => {
                 displayArea.innerHTML += createCardHtml(item);
             });
-        });
+        }).catch(showItemError);
 }
 
 function appendNextItemList(categoryId, page) {
+    if (isPageLoading || !hasMoreItems) return;
     isPageLoading = true;
 
-    fetch("/categories/" + categoryId + "/items?page=" + page)
+    itemRequest("/categories/" + categoryId + "/items?page=" + page)
         .then(response => response.json())
         .then(items => {
             const displayArea = document.getElementById("itemList");
 
             if (items.length === 0) {
                 hasMoreItems = false;
+                document.getElementById("loadMore").hidden = true;
                 isPageLoading = false;
                 return;
             }
@@ -131,21 +198,24 @@ function appendNextItemList(categoryId, page) {
                 displayArea.innerHTML += createCardHtml(item);
             });
 
+            currentPage = page;
+            hasMoreItems = items.length === 6;
+            document.getElementById("loadMore").hidden = !hasMoreItems;
             isPageLoading = false;
         })
-        .catch(() => { isPageLoading = false; });
+        .catch(error => { isPageLoading = false; showItemError(error); });
 }
 function createCardHtml(item) {
+    const canManage = currentMemberId && (isAdmin || String(item.ownerId) === currentMemberId);
+    const imageUrl = item.imageUrl || "/images/item-placeholder.svg";
     return `
         <div class="item-card-box">
-            <img src="${item.description ? item.description : 'https://placehold.co'}" class="item-card-image">
+            <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" class="item-card-image">
             <div class="item-card-content">
-                <p class="item-card-title">${item.title}</p>
+                <a href="/items/item/${item.id}" class="item-card-title">${escapeHtml(item.title)}</a>
                 <p class="item-card-price">${Number(item.price).toLocaleString()}원</p>
             </div>
-            <div class="item-card-btn-area">
-                <button class="item-delete-btn" onclick="deleteItem(${item.id})">삭제하기</button>
-            </div>
+            ${canManage ? `<div class="item-card-btn-area"><button class="item-delete-btn" onclick="deleteItem(${item.id})">삭제하기</button></div>` : ""}
         </div>`;
 }
 
@@ -164,31 +234,33 @@ function createNewItem() {
     dataBucket.append("title", titleInput.value);
     dataBucket.append("price", priceInput.value);
     dataBucket.append("categoryId", categorySelect.value);
-    dataBucket.append("file", fileInput.files[0]);
+    dataBucket.append("description", document.getElementById("inputDescription").value);
+    if (fileInput.files.length > 0) dataBucket.append("file", fileInput.files[0]);
 
-    fetch("/categories/items", { method: "POST", body: dataBucket })
+    itemRequest("/categories/items", { method: "POST", body: dataBucket })
         .then(response => {
             if (response.ok) {
                 alert("DB에 상품 등록 성공!");
                 titleInput.value = ""; priceInput.value = ""; fileInput.value = "";
+                document.getElementById("inputDescription").value = "";
                 closeModal();
                 loadItemList(Number(categorySelect.value));
             }
-        });
+        }).catch(showItemError);
 }
 
 function deleteItem(itemId) {
     if (confirm("정말 삭제하시겠습니까?") === false) return;
-    fetch("/categories/items/" + itemId, { method: "DELETE" }).then(response => {
+    itemRequest("/categories/items/" + itemId, { method: "DELETE" }).then(response => {
         if (response.ok) { alert("삭제 완료!"); loadItemList(currentCategoryId); }
-    });
+    }).catch(showItemError);
 }
 
 function addNewCategoryInModal() {
     const newName = prompt("새로 추가할 카테고리 이름을 입력해 주세요:");
     if (!newName || newName.trim() === "") return;
 
-    fetch("/categories", {
+    itemRequest("/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: newName.trim() })
@@ -197,5 +269,5 @@ function addNewCategoryInModal() {
             alert(`DB에 [${newName}] 등록 성공!`);
             loadCategoriesFromServer();
         }
-    });
+    }).catch(showItemError);
 }

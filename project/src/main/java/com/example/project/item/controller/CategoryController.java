@@ -1,18 +1,20 @@
 package com.example.project.item.controller;
 import com.example.project.item.entity.CategoryEntity;
-import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.CategoryService;
 import com.example.project.item.service.ItemService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.security.Principal;
+import org.springframework.ui.Model;
+import com.example.project.item.dto.ItemViewDto;
+import com.example.project.member.service.MemberService;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Controller
 @RequestMapping("/categories")
@@ -21,9 +23,19 @@ public class CategoryController {
 
     private final CategoryService categoryService;
     private final ItemService itemService;
+    private final MemberService memberService;
 
     @GetMapping("/category-page")
-    public String showCategoryPage() {
+    public String showCategoryPage(Principal principal, Model model) {
+        Long memberId = null;
+        boolean admin = false;
+        if (principal != null) {
+            com.example.project.member.entity.MemberEntity member = memberService.findByUsername(principal.getName());
+            memberId = member.getId();
+            admin = "ADMIN".equals(member.getRole());
+        }
+        model.addAttribute("currentMemberId", memberId);
+        model.addAttribute("isAdmin", admin);
         return "item/Category";
     }
 
@@ -41,37 +53,23 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
     @GetMapping("/{categoryId}/items")
-    public ResponseEntity<List<ItemEntity>> getItemsByCategory(
-            @PathVariable("categoryId") Long categoryId,
-            @RequestParam(value = "page", defaultValue = "0") int page) {
-
-        Pageable pageable = PageRequest.of(page, 6, Sort.by("id").descending());
-        List<ItemEntity> items = itemService.findItemsByCategoryWithPaging(categoryId, pageable);
-
-        return ResponseEntity.ok(items);
+    public ResponseEntity<List<ItemViewDto>> getItemsByCategory(@PathVariable Long categoryId,
+            @RequestParam(defaultValue = "0") int page) {
+        return ResponseEntity.ok(itemService.findItemsByCategoryForView(categoryId, page));
     }
 
     @PostMapping("/items")
-    public ResponseEntity<Void> createItem(
-            @RequestParam("title") String title,
-            @RequestParam("price") int price,
-            @RequestParam("categoryId") Long categoryId,
-            @RequestParam(value = "file", required = false) org.springframework.web.multipart.MultipartFile file) {
+    public ResponseEntity<Long> createItem(@RequestParam String title, @RequestParam Integer price,
+            @RequestParam Long categoryId, @RequestParam(defaultValue = "") String description,
+            @RequestParam(required = false) MultipartFile file, Principal principal) {
+        Long id = itemService.createItemWithImage(title, description, price, categoryId, principal.getName(), file);
+        return ResponseEntity.ok(id);
+    }
 
-        try {
-            String description = "https://placehold.co";
-            if (file != null && !file.isEmpty()) {
-                description = "https://placehold.co" + file.getOriginalFilename();
-            }
-
-            Long memberId = 1L; // 테스트용 임시 회원 고정 식별 번호
-            itemService.createItem(title, description, price, categoryId, memberId);
-
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().build();
-        }
+    @DeleteMapping("/items/{itemId}")
+    public ResponseEntity<Void> deleteItem(@PathVariable Long itemId, Principal principal) {
+        itemService.deleteOwnedItem(itemId, principal.getName());
+        return ResponseEntity.noContent().build();
     }
 
     // 카테고리 수정
@@ -91,5 +89,14 @@ public class CategoryController {
         categoryService.deleteCategory(categoryId);
         return ResponseEntity.ok().build();
     }
-}
 
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    public ResponseEntity<String> invalidInput(RuntimeException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<String> linkedData() {
+        return ResponseEntity.status(409).body("대여·리뷰 등 연결된 데이터가 있어 삭제할 수 없습니다.");
+    }
+}

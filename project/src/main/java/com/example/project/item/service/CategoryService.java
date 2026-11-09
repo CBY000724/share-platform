@@ -17,7 +17,8 @@ public class CategoryService {
 //    카테고리 등록
     @Transactional
     public Long createCategory(String name) {
-        CategoryEntity category = new CategoryEntity(name);
+        validateName(name);
+        CategoryEntity category = new CategoryEntity(name.trim());
         CategoryEntity savedCategory = categoryRepository.save(category);
         return savedCategory.getId();
     }
@@ -34,7 +35,8 @@ public class CategoryService {
     @Transactional
     public void updateCategory(Long categoryId, String newName) {
         CategoryEntity category = findById(categoryId);
-        category.updateName(newName);
+        validateName(newName);
+        category.updateName(newName.trim());
     }
 
     @Transactional
@@ -48,5 +50,11 @@ public class CategoryService {
             throw new IllegalStateException("해당 카테고리에 등록된 상품이 존재하여 삭제할 수 없습니다.");
         }
         categoryRepository.delete(category);
+    }
+
+    private void validateName(String name) {
+        if (name == null || name.isBlank() || name.length() > 255) {
+            throw new IllegalArgumentException("카테고리명은 1~255자로 입력하세요.");
+        }
     }
 }

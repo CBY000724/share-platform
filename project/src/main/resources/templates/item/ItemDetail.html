@@ -1,17 +1,33 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>아이템 상세페이지</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
 </head>
-<body>
+<body class="footer-layout">
+<main class="container container-sm card">
 <h1> 아이템 상세 보기</h1>
 <hr>
-<h3>아이템 번호: [[${itemId}]]</h3>
-<h2>상품명: [[${itemTitle}]]</h2>
-<p>가격: [[${itemPrice}]]원</p>
-<p>설명: [[${itemDescription}]]</p>
+<p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+<p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
+<img th:src="${item.imageUrl}" th:alt="${item.title}" width="400" style="max-height:300px;object-fit:contain">
+<h3>아이템 번호: [[${item.id}]]</h3>
+<h2>상품명: [[${item.title}]]</h2>
+<p>가격: [[${item.price}]]원</p>
+<p>설명: [[${item.description}]]</p>
+<p>카테고리: <span th:text="${item.categoryName}"></span></p>
+<nav class="actions"><a th:href="@{/items}">물품 목록</a><a th:href="@{/categories/category-page}">카테고리 탐색</a></nav>
+<div th:if="${canManage}" class="actions">
+    <a class="btn btn-outline" th:href="@{/items/item/{id}/edit(id=${item.id})}">수정</a>
+    <form method="post" th:action="@{/items/item/{id}/delete(id=${item.id})}" onsubmit="return confirm('삭제하시겠습니까?')">
+        <button class="btn-danger" type="submit">삭제</button>
+    </form>
+</div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
 

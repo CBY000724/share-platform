@@ -24,6 +24,14 @@ public class ItemEntity {
     @Column(name = "image_url")
     private String imageUrl;
 
+    // 업로드 이미지는 검증한 PNG 내용으로 저장합니다.
+    @Lob
+    private byte[] imageBytes;
+
+    public void changeImage(byte[] imageBytes) {
+        this.imageBytes = imageBytes;
+    }
+
     //여러 아이템 하나의 카테고리
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id") // 외래키(FK) 연결
@@ -47,7 +55,13 @@ public class ItemEntity {
         this.price = price;
     }
     public String getImageUrl() {
-        return this.description != null ? this.description : "https://placehold.co";
+        if (imageBytes != null) {
+            return "/items/item/" + id + "/image";
+        }
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            return imageUrl;
+        }
+        return "/images/item-placeholder.svg";
     }
 
 }

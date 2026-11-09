@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>물품 목록</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+</head>
+<body class="footer-layout">
+    <main class="container">
+        <h1>물품 목록</h1>
+        <nav class="actions"><a th:href="@{/categories/category-page}">카테고리 탐색·물품 등록</a><a th:href="@{/member/me}">마이페이지</a></nav>
+        <form method="get" th:action="@{/items}">
+            <label for="keyword">물품명 검색</label>
+            <input id="keyword" name="keyword" th:value="${keyword}">
+            <div class="actions" style="margin:16px 0"><button type="submit">검색</button><a th:href="@{/items}">전체 보기</a></div>
+        </form>
+        <p th:if="${#lists.isEmpty(items)}">조회된 물품이 없습니다.</p>
+        <div class="grid">
+            <article class="card" th:each="item : ${items}">
+                <img th:src="${item.imageUrl}" th:alt="${item.title}" width="240" height="180" style="object-fit:contain">
+                <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}"></a></h2>
+                <p th:text="${item.price} + '원'"></p>
+                <p th:text="${item.categoryName}"></p>
+                <p th:text="${item.description}"></p>
+            </article>
+        </div>
+    </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
