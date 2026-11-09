@@ -21,10 +21,7 @@ public class ItemEntity {
 
     private Integer price;      // 가격
 
-    @Column(name = "image_url")
-    private String imageUrl;
-
-    //여러 아이템 하나의 카테고리
+    //여러 아이템(Many)은 하나의 카테고리(One)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id") // 외래키(FK) 연결
     private CategoryEntity category;
@@ -46,8 +43,4 @@ public class ItemEntity {
         this.description = description;
         this.price = price;
     }
-    public String getImageUrl() {
-        return this.description != null ? this.description : "https://placehold.co";
-    }
-
 }
