@@ -8,94 +8,40 @@
 <body>
 <main class="container container-sm">
     <div class="card">
-        <h1>후기 작성하기</h1>
-        <p class="text-muted">대여하신 물품에 대한 소중한 후기를 남겨주세요.</p>
+        <h1 th:text="${reviewId != null ? '후기 수정하기' : '후기 작성하기'}">후기 작성하기</h1>
 
-        <div id="alertBox" style="display: none;" class="alert"></div>
+        <div th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></div>
 
-        <p th:text="${itemTitle}">대여한 물품명</p>
-        <!-- Thymeleaf가 만든 등록 API 주소와 성공 후 이동할 목록 주소를 JavaScript에서 읽습니다. -->
-        <form id="reviewForm" class="stack" th:data-api-url="@{/api/reviews}" th:data-list-url="@{/reviews}">
-            <input type="hidden" id="rentalId" th:value="${rentalId}">
-            <!-- Spring Security가 발급한 토큰을 fetch 요청 헤더에 전달합니다. -->
-            <input type="hidden" id="csrfToken" th:value="${_csrf.token}" th:data-header="${_csrf.headerName}">
+        <p th:if="${itemTitle != null}" th:text="${itemTitle}">대여한 물품명</p>
+        <!-- Thymeleaf의 POST 폼에 Spring Security가 CSRF 토큰을 추가합니다. -->
+        <form class="stack" method="post"
+              th:action="${reviewId != null} ? @{/reviews/{id}/edit(id=${reviewId})} : @{/reviews}">
+            <input th:if="${reviewId == null}" type="hidden" name="rentalId" th:value="${rentalId}">
 
             <div>
                 <label for="rating">평점</label>
                 <select id="rating" name="rating" required>
-                    <option value="" disabled selected>평점을 선택하세요 (1 ~ 5점)</option>
-                    <option value="5">★★★★★ (5점)</option>
-                    <option value="4">★★★★☆ (4점)</option>
-                    <option value="3">★★★☆☆ (3점)</option>
-                    <option value="2">★★☆☆☆ (2점)</option>
-                    <option value="1">★☆☆☆☆ (1점)</option>
+                    <option value="" disabled th:selected="${rating == null or rating < 1 or rating > 5}">평점을 선택하세요 (1 ~ 5점)</option>
+                    <option th:each="score : ${#numbers.sequence(5, 1, -1)}" th:value="${score}"
+                            th:selected="${score == rating}"
+                            th:text="${'★'.repeat(score) + '☆'.repeat(5 - score) + ' (' + score + '점)'}">5점</option>
                 </select>
             </div>
 
             <div>
                 <label for="content">후기 내용</label>
-                <textarea id="content" name="content" placeholder="물품 사용 경험과 소감을 자유롭게 남겨주세요." required></textarea>
+                <textarea id="content" name="content" th:text="${content}"
+                          placeholder="물품 사용 경험과 소감을 자유롭게 남겨주세요." required></textarea>
             </div>
 
             <div class="actions" style="justify-content: flex-end; margin-top: 8px;">
-                <a th:href="@{/rental/borrower-list/detail(rentalId=${rentalId})}" class="btn btn-secondary">취소</a>
-                <button type="submit" class="btn">후기 등록</button>
+                <a th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
+                   class="btn btn-secondary">취소</a>
+                <button type="submit" class="btn" th:text="${reviewId != null ? '후기 수정' : '후기 등록'}">후기 등록</button>
             </div>
         </form>
     </div>
 </main>
 
-<script>
-    document.getElementById('reviewForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const csrfToken = document.getElementById('csrfToken');
-        const rentalId = Number(document.getElementById('rentalId').value);
-        const rating = Number(document.getElementById('rating').value);
-        const content = document.getElementById('content').value;
-
-        const alertBox = document.getElementById('alertBox');
-
-        // 서버는 로그인 정보로 작성자를 찾고 대여 내역에서 물품을 가져옵니다.
-        const requestData = {
-            rentalId: rentalId,
-            content: content,
-            rating: rating
-        };
-
-        try {
-            const response = await fetch(this.dataset.apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    [csrfToken.dataset.header]: csrfToken.value
-                },
-                body: JSON.stringify(requestData)
-            });
-
-            // 세션이 만료되어 로그인 화면 HTML이 돌아오면 JSON으로 읽기 전에 안내합니다.
-            if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
-                throw new Error('후기를 등록하지 못했습니다. 로그인 상태를 확인하고 페이지를 새로고침해 주세요.');
-            }
-            const result = await response.json();
-
-            if (response.ok && result.success) {
-                alertBox.className = 'alert alert-success';
-                alertBox.textContent = result.message || '후기가 성공적으로 등록되었습니다.';
-                alertBox.style.display = 'block';
-
-                setTimeout(() => {
-                    window.location.href = this.dataset.listUrl;
-                }, 1500);
-            } else {
-                throw new Error(result.message || '후기 등록에 실패했습니다.');
-            }
-        } catch (error) {
-            alertBox.className = 'alert alert-error';
-            alertBox.textContent = error.message;
-            alertBox.style.display = 'block';
-        }
-    });
-</script>
 </body>
 </html>

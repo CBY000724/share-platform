@@ -2,11 +2,15 @@ package com.example.project.review.controller;
 
 import com.example.project.review.dto.ReviewCreateRequest;
 import com.example.project.review.dto.ReviewResponse;
+import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.util.List;
@@ -33,35 +37,85 @@ public class ReviewViewController {
         return "review/review"; // templates/review/review.html 을 찾아감 (.html 제외)
     }
 
-    // [추가] 전체 리뷰 목록 페이지 (/reviews 또는 /reviews/all)
-    @GetMapping
-    public String allReviews(Model model) {
-        List<ReviewResponse> reviews = reviewService.getAllReviews();
-        model.addAttribute("reviews", reviews);
-        model.addAttribute("isAll", true); // 전체 목록인지 구분용 (선택사항)
-
-        return "review/reviewList"; // templates/review/reviewList.html 재사용
-    }
-
-    // [추가] 폼 제출(POST)을 받아 처리하고 전체 목록으로 리다이렉트하는 메서드
-    @PostMapping("/form")
-    public String createReviewFromForm(Principal principal,
-                                       @ModelAttribute ReviewCreateRequest request) {
-        // 폼 제출도 로그인한 사용자 이름으로 같은 등록 검증을 거칩니다.
-        reviewService.createReview(principal.getName(), request);
-
-        // 등록 성공 후 전체 리뷰 목록 페이지로 이동
+    // 일반 폼으로 등록하고 새로고침 시 중복 제출을 피하도록 목록으로 이동합니다.
+    @PostMapping
+    public String createReview(@ModelAttribute ReviewCreateRequest request, Principal principal,
+                               RedirectAttributes flash) {
+        try {
+            reviewService.createReview(principal.getName(), request);
+        } catch (ResponseStatusException error) {
+            if (error.getStatusCode() != HttpStatus.BAD_REQUEST || request.getRentalId() == null) {
+                throw error;
+            }
+            flash.addAttribute("rentalId", request.getRentalId());
+            flash.addFlashAttribute("error", error.getReason());
+            flash.addFlashAttribute("content", request.getContent());
+            flash.addFlashAttribute("rating", request.getRating());
+            return "redirect:/reviews/page";
+        }
+        flash.addFlashAttribute("message", "후기가 등록되었습니다.");
         return "redirect:/reviews";
     }
 
-    // 2. [추가] 특정 물품의 리뷰 목록 페이지 렌더링 (예: /reviews/items/1)
+    @GetMapping("/{id}/edit")
+    public String editPage(@PathVariable Long id, Principal principal, Model model) {
+        ReviewResponse review = reviewService.getReviewForEdit(id, principal.getName());
+        model.addAttribute("reviewId", id);
+        if (!model.containsAttribute("content")) {
+            model.addAttribute("content", review.getContent());
+            model.addAttribute("rating", review.getRating());
+        }
+        return "review/review";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateReview(@PathVariable Long id, @ModelAttribute ReviewUpdateRequest request,
+                               Principal principal, RedirectAttributes flash) {
+        try {
+            reviewService.updateReview(id, principal.getName(), request);
+        } catch (ResponseStatusException error) {
+            if (error.getStatusCode() != HttpStatus.BAD_REQUEST) {
+                throw error;
+            }
+            flash.addFlashAttribute("error", error.getReason());
+            flash.addFlashAttribute("content", request.getContent());
+            flash.addFlashAttribute("rating", request.getRating());
+            return "redirect:/reviews/" + id + "/edit";
+        }
+        flash.addFlashAttribute("message", "후기가 수정되었습니다.");
+        return "redirect:/reviews/" + id;
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteReview(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        reviewService.deleteReview(id, principal.getName());
+        flash.addFlashAttribute("message", "후기가 삭제되었습니다.");
+        return "redirect:/reviews";
+    }
+
+    // 전체 후기 목록과 단건 화면에서 같은 후기 카드를 사용합니다.
+    @GetMapping
+    public String allReviews(Principal principal, Model model) {
+        return showReviews(reviewService.getAllReviews(), principal, model);
+    }
+
+    @GetMapping("/{id}")
+    public String reviewDetail(@PathVariable Long id, Principal principal, Model model) {
+        model.addAttribute("detail", true);
+        return showReviews(List.of(reviewService.getReview(id)), principal, model);
+    }
+
     @GetMapping("/items/{itemId}")
-    public String reviewListByItem(@PathVariable Long itemId, Model model) {
-        List<ReviewResponse> reviews = reviewService.getReviewsByItem(itemId);
-
+    public String reviewListByItem(@PathVariable Long itemId, Principal principal, Model model) {
         model.addAttribute("itemId", itemId);
-        model.addAttribute("reviews", reviews);
+        return showReviews(reviewService.getReviewsByItem(itemId), principal, model);
+    }
 
-        return "review/reviewList"; // templates/review/reviewList.html 파일
+    private String showReviews(List<ReviewResponse> reviews, Principal principal, Model model) {
+        model.addAttribute("reviews", reviews);
+        if (principal != null) {
+            model.addAttribute("currentMemberId", reviewService.getCurrentMemberId(principal.getName()));
+        }
+        return "review/reviewList";
     }
 }
