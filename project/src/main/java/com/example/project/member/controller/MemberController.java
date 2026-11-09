@@ -1,7 +1,6 @@
 package com.example.project.member.controller;
 
 import lombok.RequiredArgsConstructor;
-
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.dto.MemberReviewDto;
@@ -62,11 +61,12 @@ public class MemberController {
     // 로그인 회원의 마이페이지 조회
     @GetMapping("/me")
     public String me(Principal principal, Model model) {
-        Long id = memberId(principal);
-        if (id == null) {
+        if (principal == null) {
             return "redirect:/member/login";
         }
-        MemberEntity member = service.find(id);
+        // 로그인 아이디로 회원을 한 번만 조회합니다.
+        MemberEntity member = service.findByUsername(principal.getName());
+        Long id = member.getId();
         model.addAttribute("member", member);
         // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
         List<MemberReviewDto> myReviews = service.findMyReviews(id);
@@ -77,11 +77,11 @@ public class MemberController {
     // 회원 정보 수정 화면
     @GetMapping("/me/edit")
     public String editForm(Principal principal, Model model) {
-        Long id = memberId(principal);
-        if (id == null) {
+        if (principal == null) {
             return "redirect:/member/login";
         }
-        MemberEntity member = service.find(id);
+        // 로그인 아이디로 회원을 한 번만 조회합니다.
+        MemberEntity member = service.findByUsername(principal.getName());
         model.addAttribute("member", member);
         return "member/edit";
     }
@@ -129,7 +129,6 @@ public class MemberController {
 
     // 로그인 회원의 이미지를 PNG 응답으로 전달
     @GetMapping("/me/profile-image")
-    @ResponseBody
     public ResponseEntity<byte[]> profileImage(Principal principal) {
         Long id = memberId(principal);
         if (id == null) {

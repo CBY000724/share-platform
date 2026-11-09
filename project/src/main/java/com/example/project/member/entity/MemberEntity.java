@@ -1,9 +1,11 @@
 package com.example.project.member.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
 @Table(name = "member")
 public class MemberEntity {
     @Id
@@ -43,14 +45,8 @@ public class MemberEntity {
             joinedAt = LocalDateTime.now();
         }
     }
-    public LocalDateTime getJoinedAt() {
-        return joinedAt;
-    }
     public boolean hasProfileImage() {
         return profileImage != null;
-    }
-    public byte[] getProfileImage() {
-        return profileImage;
     }
     public void changeProfileImage(byte[] image) {
         this.profileImage = image;
@@ -66,20 +62,5 @@ public class MemberEntity {
     public void update(String name, String email) {
         this.name = name;
         this.email = email;
-    }
-    public Long getId() {
-        return id;
-    }
-    public String getUsername() {
-        return username;
-    }
-    public String getPasswordHash() {
-        return passwordHash;
-    }
-    public String getName() {
-        return name;
-    }
-    public String getEmail() {
-        return email;
     }
 }

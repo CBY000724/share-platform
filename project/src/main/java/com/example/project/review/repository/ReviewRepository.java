@@ -11,6 +11,9 @@ public interface ReviewRepository extends JpaRepository<ReviewEntity, Long> {
 
     List<ReviewEntity> findByItemId(Long itemId);
 
+    // Spring Data JPA가 rental.id로 조회해 연결된 후기가 있는지 반환합니다.
+    boolean existsByRentalId(Long rentalId);
+
     // 마이페이지: 회원 ID로 리뷰를 찾고 연결된 물품도 함께 가져옵니다.
     // JPQL은 테이블명 대신 Entity와 필드명(r.item, r.member.id)을 사용합니다.
     // FETCH는 Service가 DTO를 만들 때 추가 조회 없이 물품명을 읽게 합니다.
