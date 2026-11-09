@@ -5,6 +5,7 @@ import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,13 +14,13 @@ import java.util.List;
 
 // (대여 상태 서비스) 승인/거절/대여 시작/반납 중복처리 관련 서비스
 @Service
+// 의존성 주입 방식 통일화 Autowired -> RequiredArgsConstructor (생성자를 통해 주입)
+@RequiredArgsConstructor
 public class RentalStatusService {
-    @Autowired
-    private RentalRepository rentalRepository;
-    @Autowired
-    private MemberRepository memberRepository;
-    @Autowired
-    private ItemRepository itemRepository;
+
+    private final ItemRepository itemRepository;
+    private final RentalRepository rentalRepository;
+    private final MemberRepository memberRepository;
 
     // 승인 처리
     @Transactional

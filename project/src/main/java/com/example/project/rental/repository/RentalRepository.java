@@ -1,6 +1,5 @@
 package com.example.project.rental.repository;
 
-import com.example.project.rental.dto.RentalLenderResponseDto;
 import com.example.project.rental.entity.RentalEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -8,7 +7,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
 
@@ -33,7 +31,7 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
 //    findByItem_IdAndRentalStatusAndRentalStartDateLessThanEqualAndRentalEndDateGreaterThanEqual(
 //            Long item_id, String rentalStatus,
 //            LocalDateTime rentalStartDate, LocalDateTime rentalEndDate);
-    // 이렇게 메서드명이 길 때 @Query 사용
+    // 메서드명이 길 때 @Query 사용해서 직접 SQL문을 작성
     @Query("""
         SELECT r FROM RentalEntity r
         WHERE r.item.id=:itemId

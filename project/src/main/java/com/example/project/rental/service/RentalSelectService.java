@@ -7,6 +7,7 @@ import com.example.project.rental.dto.RentalBorrowerResponseDto;
 import com.example.project.rental.dto.RentalLenderResponseDto;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +18,13 @@ import java.util.Optional;
 
 // (조회 서비스) 대여 목록 조회 관련 서비스
 @Service
+// 의존성 주입 방식 통일화 Autowired -> RequiredArgsConstructor (생성자를 통해 주입)
+@RequiredArgsConstructor
 public class RentalSelectService {
-    @Autowired
-    private RentalRepository rentalRepository;
-    @Autowired
-    private MemberRepository memberRepository;
-    @Autowired
-    private ItemRepository itemRepository;
+
+    private final ItemRepository itemRepository;
+    private final RentalRepository rentalRepository;
+    private final MemberRepository memberRepository;
 
     // (물건을 대여하는 사람)
     // 승인 전 대여신청 목록

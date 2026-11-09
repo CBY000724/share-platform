@@ -6,6 +6,7 @@ import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.service.RentalRequestService;
 import com.example.project.rental.service.RentalSelectService;
 import com.example.project.rental.service.RentalStatusService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,18 +15,16 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 
 @Controller
+// 의존성 주입 방식 통일화 Autowired -> RequiredArgsConstructor (생성자를 통해 주입)
+@RequiredArgsConstructor
 @RequestMapping("/rental")
 public class RentalController {
 
     // RentalService 기능별로 분리
-    @Autowired
-    private RentalRequestService rentalRequestService;
-    @Autowired
-    private RentalSelectService rentalSelectService;
-    @Autowired
-    private RentalStatusService rentalStatusService;
-    @Autowired
-    private ItemService itemService;
+    private final RentalRequestService rentalRequestService;
+    private final RentalSelectService rentalSelectService;
+    private final RentalStatusService rentalStatusService;
+    private final ItemService itemService;
 
     // INSERT FORM
     // 대여 신청서
