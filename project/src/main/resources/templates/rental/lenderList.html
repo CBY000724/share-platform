@@ -111,8 +111,6 @@
                 </div>
                 <div class="card-actions">
                     <a class="button button-secondary button-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
-                </div>
-                <div class="card-actions" th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대여시작' or rental.rentalStatus == '대여중'}">
                     <form th:if="${rental.rentalStatus == '승인'}"
                           th:action="@{/rental/lender-pending/approved/start-rental}" method="post"
                           onsubmit="return confirm('대여를 시작할까요?');">
