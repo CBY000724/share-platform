@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1220" viewBox="0 0 1400 1220">
+<defs><style>.bg{fill:#17191d}.card{fill:#292c32;stroke:#778393;stroke-width:2}.accent{fill:#9b70d6}.title{font:700 40px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#f5f6f8}.sub{font:400 18px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#aeb5c0}.head{font:600 17px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#aeb5c0}.name{font:700 23px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#f4f5f7}.desc{font:400 18px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#c5cad2}.tag{font:600 14px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#dac7fa}.num{font:700 16px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#c5a8f1}</style></defs>
+<rect class="bg" width="1400" height="1220" rx="28"/><rect x="44" y="45" width="8" height="72" rx="4" class="accent"/>
+<text x="78" y="80" class="title">공통 · 멤버 · 관리자 페이지</text><text x="78" y="112" class="sub">서비스 어디서나 접근하는 계정 메뉴와 관리자 기능</text>
+<text x="80" y="171" class="head">페이지</text><text x="410" y="171" class="head">역할과 주요 동작</text><text x="1120" y="171" class="head">영역</text>
+<g transform="translate(0,190)">
+<rect x="64" y="0" width="1272" height="128" rx="18" class="card"/><text x="87" y="39" class="num">01</text><text x="140" y="48" class="name">공통 헤더</text><text x="410" y="43" class="desc"><tspan x="410">물품 탐색, 로그인·회원가입 또는 마이페이지로 이동합니다.</tspan><tspan x="410" dy="28">로그인 후에는 찜 목록, 내 대여 신청, 내 물품 대여 관리에 접근합니다.</tspan></text><text x="1120" y="50" class="tag">공통</text>
+<rect x="64" y="146" width="1272" height="128" rx="18" class="card"/><text x="87" y="185" class="num">02</text><text x="140" y="194" class="name">회원가입</text><text x="410" y="189" class="desc"><tspan x="410">새 계정을 만듭니다.</tspan><tspan x="410" dy="28">가입 완료 후 로그인 화면으로 이동합니다.</tspan></text><text x="1120" y="196" class="tag">멤버</text>
+<rect x="64" y="292" width="1272" height="128" rx="18" class="card"/><text x="87" y="331" class="num">03</text><text x="140" y="340" class="name">로그인</text><text x="410" y="335" class="desc"><tspan x="410">회원 계정으로 인증합니다.</tspan><tspan x="410" dy="28">로그인 후 마이페이지로 이동합니다.</tspan></text><text x="1120" y="342" class="tag">멤버</text>
+<rect x="64" y="438" width="1272" height="128" rx="18" class="card"/><text x="87" y="477" class="num">04</text><text x="140" y="486" class="name">마이페이지</text><text x="410" y="481" class="desc"><tspan x="410">내 계정과 개인 메뉴의 중심 화면입니다.</tspan><tspan x="410" dy="28">정보·프로필, 찜, 내가 쓴 후기, 등록 물건, 대여 메뉴로 이동합니다.</tspan></text><text x="1120" y="488" class="tag">멤버</text>
+<rect x="64" y="584" width="1272" height="128" rx="18" class="card"/><text x="87" y="623" class="num">05</text><text x="140" y="632" class="name">내 정보 · 프로필 관리</text><text x="410" y="627" class="desc"><tspan x="410">회원 정보와 프로필을 확인하고 수정합니다.</tspan></text><text x="1120" y="634" class="tag">멤버</text>
+<rect x="64" y="730" width="1272" height="128" rx="18" class="card"/><text x="87" y="769" class="num">06</text><text x="140" y="778" class="name">관리자 로그인</text><text x="410" y="773" class="desc"><tspan x="410">관리자 권한으로 인증한 뒤 관리 화면으로 이동합니다.</tspan></text><text x="1120" y="780" class="tag">관리자</text>
+<rect x="64" y="876" width="1272" height="128" rx="18" class="card"/><text x="87" y="915" class="num">07</text><text x="140" y="924" class="name">회원 · 대여 현황</text><text x="410" y="919" class="desc"><tspan x="410">회원 검색과 전체 대여 현황을 확인합니다.</tspan></text><text x="1120" y="926" class="tag">관리자</text>
+</g></svg>
+
+
+
