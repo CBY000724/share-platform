@@ -2,8 +2,6 @@ package com.example.project.review.service;
 
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
-import com.example.project.item.entity.ItemEntity;
-import com.example.project.item.repository.ItemRepository;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import com.example.project.review.dto.ReviewCreateRequest;
@@ -12,8 +10,11 @@ import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,31 +26,72 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final MemberRepository memberRepository;
-    private final ItemRepository itemRepository;
     private final RentalRepository rentalRepository;
 
-    // 1. 생성 (Create)
+    // 작성 화면에는 서버가 대여 내역에서 조회한 물품명을 보여줍니다.
+    public String getReviewableItemTitle(Long rentalId, String username) {
+        return findReviewableRental(rentalId, findCurrentMember(username)).getItem().getTitle();
+    }
+
     @Transactional
-    public ReviewResponse createReview(Long memberId, ReviewCreateRequest request) {
-        MemberEntity member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다."));
+    public ReviewResponse createReview(String username, ReviewCreateRequest request) {
+        // 저장 전에 후기 입력값을 확인합니다.
+        validateReviewInput(request.getContent(), request.getRating());
+        MemberEntity member = findCurrentMember(username);
+        // 작성 화면을 연 뒤 대여 상태나 리뷰 존재 여부가 바뀌었을 수 있어 등록 시 다시 검사합니다.
+        RentalEntity rental = findReviewableRental(request.getRentalId(), member);
 
-        ItemEntity item = itemRepository.findById(request.getItemId())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 물품입니다."));
-
-        RentalEntity rental = rentalRepository.findById(request.getRentalId())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 대여 정보입니다."));
-
+        // 물품은 대여 내역의 JPA 연관관계에서 가져옵니다.
         ReviewEntity review = ReviewEntity.builder()
                 .member(member)
-                .item(item)
+                .item(rental.getItem())
                 .rental(rental)
                 .content(request.getContent())
                 .rating(request.getRating())
                 .build();
 
-        ReviewEntity savedReview = reviewRepository.save(review);
-        return new ReviewResponse(savedReview);
+        try {
+            // DB 유일 제약 위반을 요청 처리 중 확인할 수 있게 즉시 반영합니다.
+            return new ReviewResponse(reviewRepository.saveAndFlush(review));
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이 대여 건에는 이미 후기가 있습니다.", exception);
+        }
+    }
+
+    private RentalEntity findReviewableRental(Long rentalId, MemberEntity member) {
+        if (rentalId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "대여 ID가 필요합니다.");
+        }
+        RentalEntity rental = rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 대여 정보입니다."));
+
+        // 직접 URL이나 요청 값을 바꿔도 본인이 반납한 대여 건만 작성할 수 있습니다.
+        if (!rental.getMember().getId().equals(member.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 대여 건에만 후기를 작성할 수 있습니다.");
+        }
+        if (!"반납".equals(rental.getRentalStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "반납이 완료된 대여 건에만 후기를 작성할 수 있습니다.");
+        }
+        if (reviewRepository.existsByRentalId(rentalId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이 대여 건에는 이미 후기가 있습니다.");
+        }
+        return rental;
+    }
+
+    // 로그인 이름으로 회원을 조회해 대여자나 작성자와 비교할 회원 ID를 얻습니다.
+    private MemberEntity findCurrentMember(String username) {
+        return memberRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "로그인한 회원을 찾을 수 없습니다."));
+    }
+
+    // 화면의 입력 제한과 별개로 작성과 수정에 같은 서버 검증을 적용합니다.
+    private void validateReviewInput(String content, int rating) {
+        if (rating < 1 || rating > 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "평점은 1점부터 5점까지 입력해 주세요.");
+        }
+        if (content == null || content.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "후기 내용을 입력해 주세요.");
+        }
     }
 
     // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
@@ -62,15 +104,19 @@ public class ReviewService {
     // 3. 단건 조회 (Read - Detail)
     public ReviewResponse getReview(Long id) {
         ReviewEntity review = reviewRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
         return new ReviewResponse(review);
     }
 
     // 4. 수정 (Update)
     @Transactional
-    public ReviewResponse updateReview(Long id, ReviewUpdateRequest request) {
+    public ReviewResponse updateReview(Long id, String username, ReviewUpdateRequest request) {
         ReviewEntity review = reviewRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
+
+        checkReviewOwner(review, username);
+        // 저장 전에 후기 입력값을 확인합니다.
+        validateReviewInput(request.getContent(), request.getRating());
 
         // JPA Dirty Checking(변경 감지)을 통한 수정
         review.updateContentAndRating(request.getContent(), request.getRating());
@@ -80,10 +126,18 @@ public class ReviewService {
 
     // 5. 삭제 (Delete)
     @Transactional
-    public void deleteReview(Long id) {
+    public void deleteReview(Long id, String username) {
         ReviewEntity review = reviewRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 후기입니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
+        checkReviewOwner(review, username);
         reviewRepository.delete(review);
+    }
+
+    // 수정과 삭제 전에 저장된 작성자와 로그인한 회원을 비교합니다.
+    private void checkReviewOwner(ReviewEntity review, String username) {
+        if (!review.getMember().getId().equals(findCurrentMember(username).getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인이 작성한 후기만 수정하거나 삭제할 수 있습니다.");
+        }
     }
 
     // 6. 전체 조회 추가 (AllList)

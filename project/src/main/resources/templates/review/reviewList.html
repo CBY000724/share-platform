@@ -36,7 +36,8 @@
                     </div>
                     <div class="rating">
                         <!-- 평점에 따른 별점 표시 예시 -->
-                        <span th:text="${'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}">★★★★★</span>
+                        <!-- 기존 데이터의 평점이 범위를 벗어나도 목록은 표시합니다. -->
+                        <span th:text="${review.rating >= 1 and review.rating <= 5 ? '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) : '평점 표시 불가'}">★★★★★</span>
                         <span th:text="'(' + ${review.rating} + '점)'" style="font-size: 0.8rem; color: #555;"></span>
                     </div>
                 </div>
@@ -46,7 +47,8 @@
 
         <div class="actions" style="margin-top: 20px; display: flex; justify-content: space-between;">
             <a th:href="@{/}" class="btn btn-secondary">홈으로</a>
-            <a th:href="@{/reviews/page}" class="btn">후기 작성하러 가기</a>
+            <!-- 작성 화면에 전달할 대여 ID를 선택할 수 있도록 대여 목록으로 이동합니다. -->
+            <a th:href="@{/rental/borrower-list}" class="btn">내 대여 내역에서 후기 작성</a>
         </div>
     </div>
 </main>

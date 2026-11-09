@@ -13,21 +13,12 @@
 
         <div id="alertBox" style="display: none;" class="alert"></div>
 
-        <form id="reviewForm" class="stack">
-            <div>
-                <label for="memberId">회원 ID</label>
-                <input type="number" id="memberId" name="memberId" placeholder="회원 ID를 입력하세요" required>
-            </div>
-
-            <div>
-                <label for="itemId">물품 ID (Item ID)</label>
-                <input type="number" id="itemId" name="itemId" placeholder="물품 ID를 입력하세요" required>
-            </div>
-
-            <div>
-                <label for="rentalId">대여 ID (Rental ID)</label>
-                <input type="number" id="rentalId" name="rentalId" placeholder="대여 ID를 입력하세요" required>
-            </div>
+        <p th:text="${itemTitle}">대여한 물품명</p>
+        <!-- Thymeleaf가 만든 등록 API 주소와 성공 후 이동할 목록 주소를 JavaScript에서 읽습니다. -->
+        <form id="reviewForm" class="stack" th:data-api-url="@{/api/reviews}" th:data-list-url="@{/reviews}">
+            <input type="hidden" id="rentalId" th:value="${rentalId}">
+            <!-- Spring Security가 발급한 토큰을 fetch 요청 헤더에 전달합니다. -->
+            <input type="hidden" id="csrfToken" th:value="${_csrf.token}" th:data-header="${_csrf.headerName}">
 
             <div>
                 <label for="rating">평점</label>
@@ -47,7 +38,7 @@
             </div>
 
             <div class="actions" style="justify-content: flex-end; margin-top: 8px;">
-                <a th:href="@{/}" class="btn btn-secondary">취소</a>
+                <a th:href="@{/rental/borrower-list/detail(rentalId=${rentalId})}" class="btn btn-secondary">취소</a>
                 <button type="submit" class="btn">후기 등록</button>
             </div>
         </form>
@@ -58,31 +49,34 @@
     document.getElementById('reviewForm').addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const memberId = document.getElementById('memberId').value;
-        const itemId = Number(document.getElementById('itemId').value);
+        const csrfToken = document.getElementById('csrfToken');
         const rentalId = Number(document.getElementById('rentalId').value);
         const rating = Number(document.getElementById('rating').value);
         const content = document.getElementById('content').value;
 
         const alertBox = document.getElementById('alertBox');
 
+        // 서버는 로그인 정보로 작성자를 찾고 대여 내역에서 물품을 가져옵니다.
         const requestData = {
-            itemId: itemId,
             rentalId: rentalId,
             content: content,
             rating: rating
         };
 
         try {
-            // ✅ 수정 1: /reviews -> /api/reviews 로 변경 (ReviewController 주소와 일치시킴)
-            const response = await fetch(`/api/reviews?memberId=${memberId}`, {
+            const response = await fetch(this.dataset.apiUrl, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    [csrfToken.dataset.header]: csrfToken.value
                 },
                 body: JSON.stringify(requestData)
             });
 
+            // 세션이 만료되어 로그인 화면 HTML이 돌아오면 JSON으로 읽기 전에 안내합니다.
+            if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+                throw new Error('후기를 등록하지 못했습니다. 로그인 상태를 확인하고 페이지를 새로고침해 주세요.');
+            }
             const result = await response.json();
 
             if (response.ok && result.success) {
@@ -91,8 +85,7 @@
                 alertBox.style.display = 'block';
 
                 setTimeout(() => {
-                    // ✅ 수정 2: 홈(/) 대신 전체 리뷰 목록 페이지(/reviews)로 이동하도록 수정
-                    window.location.href = '/reviews';
+                    window.location.href = this.dataset.listUrl;
                 }, 1500);
             } else {
                 throw new Error(result.message || '후기 등록에 실패했습니다.');
