@@ -5,7 +5,6 @@ import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
 import com.example.project.rental.dto.RentalBorrowerResponseDto;
 import com.example.project.rental.dto.RentalLenderResponseDto;
-import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 // (조회 서비스) 대여 목록 조회 관련 서비스
 @Service
@@ -54,13 +54,35 @@ public class RentalSelectService {
         Long memberId=member.getId();
 
         // Entity → DTO 변환
-        List<RentalEntity> rentalEntityList = rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여중","반납","대여불가","취소"));
+        List<RentalEntity> rentalEntityList = rentalRepository.findByMemberIdAndRentalStatusIn(memberId,List.of("승인","대여시작","대여중","반납","대여불가","취소"));
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
         for(RentalEntity rental:rentalEntityList){
             rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
         }
 
         return rentalBorrowerResponseDtoList;
+    }
+    // (물건을 대여하는 사람)
+    // 대여신청 상세 화면
+    @Transactional(readOnly = true)
+    public Optional<RentalBorrowerResponseDto> borrowerRequestSelectOne(Long rentalId, String username) {
+        // 로그인 ID로 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+
+        // 회원 고유 ID
+        Long memberId = member.getId();
+
+        // rentalId로 신청이 있는지 확인
+        RentalEntity rental = rentalRepository.findById(rentalId).orElse(null);
+        if (rental == null){
+            return Optional.empty();
+        }
+        if (!rental.getMember().getId().equals(memberId)){
+            throw new IllegalArgumentException("본인의 대여 신청만 조회할 수 있습니다.");
+        }
+
+        return Optional.of(new RentalBorrowerResponseDto(rental));
     }
 
     // (물건을 빌려주는 사람)
@@ -102,7 +124,7 @@ public class RentalSelectService {
         List<RentalEntity> rentalEntityList =
                 rentalRepository.findByItem_Member_IdAndRentalStatusIn(
                         memberId,
-                        List.of("승인", "대여중", "반납", "대여불가", "취소")
+                        List.of("승인", "대여시작","대여중", "반납", "대여불가", "취소")
                 );
 
         // Entity → DTO 변환
@@ -114,6 +136,27 @@ public class RentalSelectService {
 
         return rentalLenderResponseDtoList;
     }
+    // (물건을 빌려주는 사람)
+    // 대여신청 상세 화면
+    @Transactional(readOnly = true)
+    public Optional<RentalLenderResponseDto> lenderRequestSelectOne(Long rentalId, String username) {
 
+        // 로그인 ID로 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
+        // 회원 고유 ID
+        Long memberId = member.getId();
+
+        // rentalId로 신청이 있는지 확인
+        RentalEntity rental = rentalRepository.findById(rentalId).orElse(null);
+        if (rental == null){
+            return Optional.empty();
+        }
+        if (!rental.getItem().getMember().getId().equals(memberId)){
+            throw new IllegalArgumentException("본인 물품의 대여 신청만 조회할 수 있습니다.");
+        }
+
+        return Optional.of(new RentalLenderResponseDto(rental));
+    }
 }

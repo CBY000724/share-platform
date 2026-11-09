@@ -42,7 +42,7 @@
                 <div class="card-topline">
                     <div>
                         <p class="card-kicker">대여 신청</p>
-                        <h3 th:text="${rental.itemTitle}">물품명</h3>
+                        <h3><a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}" th:text="${rental.itemTitle}">물품명</a></h3>
                     </div>
                     <span class="status-pill status-waiting" th:text="${rental.rentalStatus}">대기</span>
                 </div>
@@ -57,12 +57,13 @@
                     <p th:text="${rental.requestContent}">신청 내용</p>
                 </div>
                 <div class="card-actions">
-                    <form th:action="@{/rental/pending/approve}" method="post"
-                          onsubmit="return confirm('이 신청을 승인할까요? 겹치는 대기 신청은 대여불가 처리됩니다.');">
+                    <a class="button button-secondary button-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
+                    <form th:action="@{/rental/lender-pending/approve}" method="post"
+                          onsubmit="return confirm('이 신청을 승인할까요?. 겹치는 대기 신청은 대여불가 처리됩니다.');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="button button-primary button-small" type="submit">승인</button>
                     </form>
-                    <form th:action="@{/rental/pending/reject}" method="post"
+                    <form th:action="@{/rental/lender-pending/reject}" method="post"
                           onsubmit="return confirm('이 신청을 대여불가 처리할까요?');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="button button-secondary button-small" type="submit">대여불가</button>
@@ -90,7 +91,7 @@
                 <div class="card-topline">
                     <div>
                         <p class="card-kicker">대여 신청</p>
-                        <h3 th:text="${rental.itemTitle}">물품명</h3>
+                        <h3><a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}" th:text="${rental.itemTitle}">물품명</a></h3>
                     </div>
                     <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
                 </div>
@@ -108,18 +109,27 @@
                     <span>신청 내용</span>
                     <p th:text="${rental.requestContent}">신청 내용</p>
                 </div>
-                <div class="card-actions" th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대여중'}">
+                <div class="card-actions">
+                    <a class="button button-secondary button-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
+                </div>
+                <div class="card-actions" th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대여시작' or rental.rentalStatus == '대여중'}">
                     <form th:if="${rental.rentalStatus == '승인'}"
-                          th:action="@{/rental/approved/start-rental}" method="post"
-                          onsubmit="return confirm('대여 시작으로 처리할까요?');">
+                          th:action="@{/rental/lender-pending/approved/start-rental}" method="post"
+                          onsubmit="return confirm('대여를 시작할까요?');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="button button-primary button-small" type="submit">대여 시작</button>
                     </form>
-                    <form th:if="${rental.rentalStatus == '대여중'}"
-                          th:action="@{/rental/approved/return-rental}" method="post"
-                          onsubmit="return confirm('반납 완료로 처리할까요?');">
+                    <form th:if="${rental.rentalStatus == '대여시작'}"
+                          th:action="@{/rental/lender-pending/approved/renting}" method="post"
+                          onsubmit="return confirm('대여를 확정할까요?');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
-                        <button class="button button-primary button-small" type="submit">반납 완료</button>
+                        <button class="button button-primary button-small" type="submit">대여 확정</button>
+                    </form>
+                    <form th:if="${rental.rentalStatus == '대여중'}"
+                          th:action="@{/rental/lender-pending/approved/return-rental}" method="post"
+                          onsubmit="return confirm('반납 처리할까요??');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="button button-primary button-small" type="submit">반납</button>
                     </form>
                 </div>
             </article>
