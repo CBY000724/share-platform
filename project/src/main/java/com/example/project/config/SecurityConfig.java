@@ -26,13 +26,10 @@ public class SecurityConfig {
 
         // 리뷰 화면과 API 요청에도 이 필터의 로그인 및 CSRF 검사를 적용합니다.
         http.securityMatcher("/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
-                "/reviews", "/reviews/**", "/api/reviews", "/api/reviews/**", "/items", "/items/**", "/categories", "/categories/**", "/js/**", "/images/**");
+                "/reviews", "/reviews/**", "/api/reviews", "/api/reviews/**");
 
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
-                .requestMatchers("/items/item/*/edit").authenticated()
-                .requestMatchers(HttpMethod.GET, "/items", "/items/**", "/categories", "/categories/**", "/js/**", "/images/**").permitAll()
-                .requestMatchers("/items", "/items/**", "/categories", "/categories/**").authenticated()
                 .requestMatchers("/member/signup", "/member/login", "/css/**", "/h2-console/**").permitAll()
                 .requestMatchers("/member/me/**", "/rental/**").authenticated()
                 // 작성 화면도 GET이므로 공개 조회 규칙보다 먼저 검사합니다.
@@ -67,10 +64,10 @@ public class SecurityConfig {
     @Bean
     public FilterRegistrationBean<MultipartFilter> profileImageMultipartFilter() {
         // 업로드 폼의 CSRF 토큰을 Security가 읽을 수 있도록 파일 폼을 먼저 해석합니다.
-        // 프로필 이미지와 물품 등록 폼에 적용합니다.
+        // 이 설정은 프로필 이미지 업로드 주소에만 적용합니다.
         MultipartFilter multipartFilter = new MultipartFilter();
         FilterRegistrationBean<MultipartFilter> registration = new FilterRegistrationBean<>(multipartFilter);
-        registration.addUrlPatterns("/member/me/profile-image", "/items/add");
+        registration.addUrlPatterns("/member/me/profile-image");
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
         return registration;
     }
