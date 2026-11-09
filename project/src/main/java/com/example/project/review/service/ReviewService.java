@@ -41,14 +41,7 @@ public class ReviewService {
         // 작성 화면을 연 뒤 대여 상태나 리뷰 존재 여부가 바뀌었을 수 있어 등록 시 다시 검사합니다.
         RentalEntity rental = findReviewableRental(request.getRentalId(), member);
 
-        // 물품은 대여 내역의 JPA 연관관계에서 가져옵니다.
-        ReviewEntity review = ReviewEntity.builder()
-                .member(member)
-                .item(rental.getItem())
-                .rental(rental)
-                .content(request.getContent())
-                .rating(request.getRating())
-                .build();
+        ReviewEntity review = new ReviewEntity(member, rental, request.getContent(), request.getRating());
 
         try {
             // DB 유일 제약 위반을 요청 처리 중 확인할 수 있게 즉시 반영합니다.
@@ -106,6 +99,19 @@ public class ReviewService {
         ReviewEntity review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
         return new ReviewResponse(review);
+    }
+
+    // 수정 화면을 열 때도 작성자인지 확인합니다.
+    public ReviewResponse getReviewForEdit(Long id, String username) {
+        ReviewEntity review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
+        checkReviewOwner(review, username);
+        return new ReviewResponse(review);
+    }
+
+    // 목록에서는 현재 회원의 후기에만 수정·삭제 버튼을 표시합니다.
+    public Long getCurrentMemberId(String username) {
+        return memberRepository.findByUsername(username).map(MemberEntity::getId).orElse(null);
     }
 
     // 4. 수정 (Update)

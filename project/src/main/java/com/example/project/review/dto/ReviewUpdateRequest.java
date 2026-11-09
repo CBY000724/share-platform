@@ -1,10 +1,10 @@
 package com.example.project.review.dto;
 
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
-@NoArgsConstructor
+@Setter
 public class ReviewUpdateRequest {
     private String content;
     private int rating;
