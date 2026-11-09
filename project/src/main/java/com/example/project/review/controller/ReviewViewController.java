@@ -22,6 +22,7 @@ public class ReviewViewController {
     @GetMapping("/page")
     public String reviewPage(@RequestParam(name = "rentalId", required = false) Long rentalId,
                              Principal principal, Model model) {
+        // 작성할 대여를 선택하지 않은 경우 내 대여 목록으로 돌아갑니다.
         if (rentalId == null) {
             return "redirect:/rental/borrower-list";
         }
@@ -46,6 +47,7 @@ public class ReviewViewController {
     @PostMapping("/form")
     public String createReviewFromForm(Principal principal,
                                        @ModelAttribute ReviewCreateRequest request) {
+        // 폼 제출도 로그인한 사용자 이름으로 같은 등록 검증을 거칩니다.
         reviewService.createReview(principal.getName(), request);
 
         // 등록 성공 후 전체 리뷰 목록 페이지로 이동

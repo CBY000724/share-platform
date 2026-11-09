@@ -24,6 +24,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
+        // 리뷰 화면과 API 요청에도 이 필터의 로그인 및 CSRF 검사를 적용합니다.
         http.securityMatcher("/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
                 "/reviews", "/reviews/**", "/api/reviews", "/api/reviews/**");
 
@@ -31,9 +32,10 @@ public class SecurityConfig {
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers("/member/signup", "/member/login", "/css/**", "/h2-console/**").permitAll()
                 .requestMatchers("/member/me/**", "/rental/**").authenticated()
-                // 리뷰 목록과 상세 조회는 공개하고 작성 화면과 변경 요청에는 로그인을 요구합니다.
+                // 작성 화면도 GET이므로 공개 조회 규칙보다 먼저 검사합니다.
                 .requestMatchers("/reviews/page").authenticated()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/**", "/api/reviews", "/api/reviews/**").permitAll()
+                // 등록, 수정, 삭제 등 앞의 공개 조회 규칙에 해당하지 않는 요청은 로그인이 필요합니다.
                 .requestMatchers("/reviews", "/reviews/**", "/api/reviews", "/api/reviews/**").authenticated()
                 .anyRequest().permitAll());
 
