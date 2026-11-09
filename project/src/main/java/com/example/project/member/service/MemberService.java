@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.ArrayList;
 import com.example.project.member.repository.MemberRepository;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.Optional;
@@ -15,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
+@RequiredArgsConstructor
 // Service의 DB 변경 작업을 하나의 성공·실패 단위로 처리합니다.
 @Transactional
 public class MemberService {
@@ -23,14 +25,6 @@ public class MemberService {
     private final ProfileImageProcessor imageProcessor;
     private final ReviewRepository reviewRepository;
 
-    // Spring이 회원 저장소, 비밀번호 처리기, 이미지 처리기를 전달합니다.
-    public MemberService(MemberRepository repository, PasswordEncoder passwords,
-                         ProfileImageProcessor imageProcessor, ReviewRepository reviewRepository) {
-        this.repository = repository;
-        this.passwords = passwords;
-        this.imageProcessor = imageProcessor;
-        this.reviewRepository = reviewRepository;
-    }
     @Transactional(readOnly = true)
     public List<MemberReviewDto> findMyReviews(Long memberId) {
         List<ReviewEntity> reviews = reviewRepository.findMyReviews(memberId);
