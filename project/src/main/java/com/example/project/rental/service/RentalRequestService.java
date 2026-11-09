@@ -8,7 +8,6 @@ import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +25,8 @@ public class RentalRequestService {
     private final RentalRepository rentalRepository;
     private final MemberRepository memberRepository;
 
+    private final RentalValidator rentalValidator;
+
     // 대여 신청 내역 저장
     @Transactional
     /* @@Transactional:
@@ -34,20 +35,21 @@ public class RentalRequestService {
      * 중간에 오류가 나면 그 메서드에서 한 DB변경을 취소함
      */
     public void saveRentalRequest(RentalRequestDto request, String username) {
-
+        // 1. 로그인 ID로 회원 조회
         MemberEntity member=memberRepository.findByUsername(username)
                 .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
+        // 2. 등록된 물건 조회
         Long itemId=request.getItemId();
         ItemEntity item=itemRepository.findById(itemId)
-                .orElseThrow(()->new IllegalArgumentException("해당 물건이 없습니다."));
+                .orElseThrow(()->new IllegalArgumentException("해당 상품이 없습니다."));
 
-        // 본인이 등록한 물건인지 확인
+        // 3. 본인이 등록한 물건인지 확인 (본인 물건 대여불가)
         if(item.getMember().getId().equals(member.getId())){
-            throw new IllegalArgumentException("본인이 등록한 물품은 대여할 수 없습니다.");
+            throw new IllegalArgumentException("본인이 등록한 상품은 대여할 수 없습니다.");
         }
 
-        // 대여 시작일과 종료일이 올바른지 확인
+        // 대여 신청 시 대여기간 설정 관련 검증
         LocalDateTime startDate = request.getRentalStartDate();
         LocalDateTime endDate = request.getRentalEndDate();
 
@@ -56,13 +58,13 @@ public class RentalRequestService {
             throw new IllegalArgumentException("대여 시작일과 종료일을 입력해 주세요.");
         }
 
-        // 시작일과 종료일 순서가 섞이지 않고 같지 않도록 함
+        // 1. 시작일과 종료일 순서가 섞이지 않고 같지 않도록 함
         if (endDate.toLocalDate().isBefore(startDate.toLocalDate())
                 || endDate.toLocalDate().isEqual(startDate.toLocalDate())) {
             throw new IllegalArgumentException("대여 종료일은 시작일과 같거나 빠를 수 없습니다.");
         }
 
-        // 신청 당일과 이전 날짜를 막음
+        // 2. 신청 당일과 이전 날짜를 막음
         if (!startDate.toLocalDate().isAfter(LocalDate.now())){
             // 시작일이 오늘 이후가 아니면 선택할 수 없다
             /*
@@ -74,7 +76,7 @@ public class RentalRequestService {
             throw new IllegalArgumentException("대여 시작일은 신청일 이후여야 합니다.");
         }
 
-        // 이미 승인,대여중인 기간과 겹치지않게 함
+        // 3. 이미 승인,대여중인 기간과 겹치지않게 함
         List<RentalEntity> overlappingRentals= rentalRepository.findOverlappingRentals(
                 itemId,
                 List.of("승인","대여시작","대여중"),
@@ -92,28 +94,20 @@ public class RentalRequestService {
                 request.getRentalEndDate(),
                 request.getRequestContent()
         );
+
         rentalRepository.save(rentalEntity);
     }
 
     // 대여 신청서 수정을 위한 기존 신청서 내용 전달
     @Transactional(readOnly = true)
     public RentalRequestDto requestEditForm(Long rentalId, String username) {
-        // 1. 로그인 ID로 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
-        // 2. 수정할 대여 신청 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청을 찾을 수 없습니다."));
-
-        // 3. 본인의 신청인지 확인
-        if (!rental.getMember().getId().equals(member.getId())) {
-            throw new IllegalArgumentException("본인의 대여 신청만 수정할 수 있습니다.");
-        }
+        // 대여신청서 수정/취소 관련 검증
+        RentalEntity rental = rentalValidator.rentalRequestValidator(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {
-            throw new IllegalArgumentException("대기 중인 신청만 수정할 수 있습니다.");
+            throw new IllegalArgumentException("대기 중인 신청만 수정/취소할 수 있습니다.");
         }
 
         return new RentalRequestDto(rental);
@@ -123,18 +117,12 @@ public class RentalRequestService {
     @Transactional
     public void updateRequestEdit(Long rentalId, RentalRequestDto request, String username) {
 
-        // 로그인 ID로 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+        // 대여신청서 수정/취소 관련 검증
+        RentalEntity rental = rentalValidator.rentalRequestValidator(rentalId,username);
 
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청을 찾을 수 없습니다."));
-
-        if (!rental.getMember().getId().equals(member.getId())){
-            throw new IllegalArgumentException("본인의 대여 신청만 수정할 수 있습니다.");
-        }
-        if(!"대기".equals(rental.getRentalStatus())) {
-            throw new IllegalArgumentException("대기 중인 신청만 수정할 수 있습니다.");
+        // 4. 대기 상태인지 확인
+        if (!"대기".equals(rental.getRentalStatus())) {
+            throw new IllegalArgumentException("대기 중인 신청만 수정/취소할 수 있습니다.");
         }
 
         // 대여 시작일과 종료일이 올바른지 확인
@@ -187,24 +175,12 @@ public class RentalRequestService {
     @Transactional
     public void cancelRequest(Long rentalId,String username){
 
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
-
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 로그인 회원과 신청자 비교
-        if (!rental.getMember().getId().equals(member.getId())) {
-            throw new IllegalArgumentException("본인의 대여 신청만 취소할 수 있습니다.");
-        }
+        // 대여신청서 수정/취소 관련 검증
+        RentalEntity rental = rentalValidator.rentalRequestValidator(rentalId,username);
 
         // 4. 승인,대여 시작 상태인지 확인
-        String status = rental.getRentalStatus();
-
-        if (!"승인".equals(status) && !"대여시작".equals(status)) {
-            throw new IllegalArgumentException("대여시작 상태의 신청만 취소로 변경할 수 있습니다.");
+        if (!"승인".equals(rental.getRentalStatus()) && !"대여시작".equals(rental.getRentalStatus())) {
+            throw new IllegalArgumentException("승인/대여시작 상태인 신청만 취소할 수 있습니다.");
         }
 
         // 5. 취소 처리
@@ -216,25 +192,15 @@ public class RentalRequestService {
     @Transactional
     public void deleteRequest(Long rentalId,String username){
 
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
-
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 로그인 회원과 신청자 비교
-        if (!rental.getMember().getId().equals(member.getId())) {
-            throw new IllegalArgumentException("본인의 대여 신청만 취소할 수 있습니다.");
-        }
+        // 대여신청서 수정/취소 관련 검증
+        RentalEntity rental = rentalValidator.rentalRequestValidator(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {
-            throw new IllegalArgumentException("대기 상태인 신청만 취소할 수 있습니다.");
+            throw new IllegalArgumentException("대기 상태인 신청만 취소(삭제)할 수 있습니다.");
         }
 
-        // 5. 취소 처리
+        // 5. 삭제 처리
         rentalRepository.deleteById(rentalId);
 
     }

@@ -78,7 +78,7 @@ public class RentalEntity {
     private String rentalStatus;
     // 대여 상태 변경
     public void updateRentalStatus(String rentalStatus){
-        this.rentalStatus=rentalStatus;
+        this.rentalStatus = rentalStatus;
     };
 
     // 신청서 저장용 생성자
