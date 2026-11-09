@@ -1,5 +1,7 @@
 package com.example.project.member.service;
 
+import lombok.RequiredArgsConstructor;
+
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
 import org.springframework.security.core.GrantedAuthority;
@@ -15,12 +17,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class MemberUserDetailsService implements UserDetailsService {
     private final MemberRepository repository;
 
-    public MemberUserDetailsService(MemberRepository repository) {
-        this.repository = repository;
-    }
 
     @Override
     @Transactional(readOnly = true)

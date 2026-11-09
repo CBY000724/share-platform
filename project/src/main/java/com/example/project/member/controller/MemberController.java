@@ -1,5 +1,7 @@
 package com.example.project.member.controller;
 
+import lombok.RequiredArgsConstructor;
+
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.dto.MemberReviewDto;
@@ -20,14 +22,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 @Controller
+@RequiredArgsConstructor
 @RequestMapping("/member")
 public class MemberController {
     private final MemberService service;
 
-    // Controller는 요청을 받고 실제 회원 처리는 Service에 맡깁니다.
-    public MemberController(MemberService service) {
-        this.service = service;
-    }
 
     // 회원가입 화면
     @GetMapping("/signup")

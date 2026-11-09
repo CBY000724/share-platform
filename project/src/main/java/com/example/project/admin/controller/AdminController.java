@@ -1,5 +1,7 @@
 package com.example.project.admin.controller;
 
+import lombok.RequiredArgsConstructor;
+
 import com.example.project.admin.service.AdminService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,13 +10,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@RequiredArgsConstructor
 @RequestMapping("/admin")
 public class AdminController {
     private final AdminService service;
 
-    public AdminController(AdminService service) {
-        this.service = service;
-    }
 
     @GetMapping({"", "/"})
     public String index(@RequestParam(defaultValue = "") String keyword, Model model) {
