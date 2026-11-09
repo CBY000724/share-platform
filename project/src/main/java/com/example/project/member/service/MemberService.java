@@ -66,25 +66,6 @@ public class MemberService {
         repository.saveAndFlush(member);
     }
     @Transactional(readOnly = true)
-    // 기존 호출과의 호환용입니다. 실제 폼 로그인은 Spring Security가 처리합니다.
-    public MemberEntity login(String username, String password) {
-        // Optional은 조회 결과가 없을 수도 있다는 뜻입니다.
-        Optional<MemberEntity> result = repository.findByUsername(username);
-        if (result.isEmpty()) {
-            throw new IllegalArgumentException("아이디 또는 비밀번호를 확인하세요.");
-        }
-        MemberEntity member = result.get();
-
-        if (password == null || password.length() > 128) {
-            throw new IllegalArgumentException("아이디 또는 비밀번호를 확인하세요.");
-        }
-        boolean correctPassword = passwords.matches(password, member.getPasswordHash());
-        if (!correctPassword) {
-            throw new IllegalArgumentException("아이디 또는 비밀번호를 확인하세요.");
-        }
-        return member;
-    }
-    @Transactional(readOnly = true)
     public MemberEntity findByUsername(String username) {
         Optional<MemberEntity> result = repository.findByUsername(username);
         if (result.isEmpty()) {
