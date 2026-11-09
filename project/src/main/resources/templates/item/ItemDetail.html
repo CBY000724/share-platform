@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,14 @@
 <h2>상품명: [[${itemTitle}]]</h2>
 <p>가격: [[${itemPrice}]]원</p>
 <p>설명: [[${itemDescription}]]</p>
+<a th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
+<form th:if="${favorite == false}" th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}" method="post">
+    <button type="submit">찜하기</button>
+</form>
+<form th:if="${favorite == true}" th:action="@{/member/me/favorites/{itemId}/delete(itemId=${itemId})}" method="post">
+    <button type="submit">찜 해제</button>
+</form>
+<a th:if="${favorite != null}" th:href="@{/member/me/favorites}">내 찜 목록</a>
 </body>
 </html>
 
