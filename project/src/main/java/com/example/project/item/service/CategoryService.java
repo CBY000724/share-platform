@@ -13,7 +13,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class CategoryService {
    private final CategoryRepository categoryRepository;
-    private final ItemRepository itemRepository;
+   private final ItemRepository itemRepository;
 //    카테고리 등록
     @Transactional
     public Long createCategory(String name) {
@@ -22,7 +22,6 @@ public class CategoryService {
         return savedCategory.getId();
     }
 // 카테고리 조회
-
     public CategoryEntity findById(Long categoryId) {
         return categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 카테고리입니다. id=" + categoryId));
@@ -41,7 +40,9 @@ public class CategoryService {
     @Transactional
     public void deleteCategory(Long categoryId) {
         CategoryEntity category = findById(categoryId);
-        List<ItemEntity> items = itemRepository.findByCategoryId(categoryId);
+        org.springframework.data.domain.Pageable limitOne = org.springframework.data.domain.PageRequest.of(0, 1);
+
+        List<ItemEntity> items = itemRepository.findByCategoryId(categoryId, limitOne);
 
         if (!items.isEmpty()) {
             throw new IllegalStateException("해당 카테고리에 등록된 상품이 존재하여 삭제할 수 없습니다.");
