@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.print.Pageable;
 import java.util.List;
 
 @Service
@@ -36,8 +37,8 @@ public class ItemService {
             return itemRepository.findAll();
         }
 //특정 카테고리
-        public List<ItemEntity> findItemsByCategory(Long categoryId) {
-            return itemRepository.findByCategoryId(categoryId);
+        public List<ItemEntity> findItemsByCategory(Long categoryId,org.springframework.data.domain.Pageable pageable) {
+            return itemRepository.findByCategoryId(categoryId, pageable);
         }
 
 //     물건 상세 조회
@@ -62,6 +63,10 @@ public class ItemService {
         ItemEntity item = findById(id);
         itemRepository.delete(item);
     }
+    public List<ItemEntity> findItemsByCategoryWithPaging(Long categoryId, org.springframework.data.domain.Pageable pageable) {
+        return itemRepository.findByCategoryId(categoryId, pageable);
+    }
+
 }
 
 
