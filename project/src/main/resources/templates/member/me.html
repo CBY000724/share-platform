@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/member/mypage.css}" href="/css/member/mypage.css">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
 </head>
-<body class="footer-layout">
+<body class="footer-layout mypage-screen">
     <main class="container mypage">
         <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
         <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}"></p>
@@ -105,13 +105,6 @@
 
                     <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
                 </form>
-                <nav class="mypage-nav" aria-label="마이페이지 메뉴">
-                    <a href="#profile">내 정보</a>
-                    <a href="#reviews">내가 작성한 리뷰</a>
-                    <a href="#favorites">찜한 콘텐츠</a>
-                    <a href="#my-items">내가 등록한 물품</a>
-                    <a href="#rentals">내 대여 목록</a>
-                </nav>
             </aside>
         </div>
     </main>
