@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
@@ -17,9 +18,17 @@ public class ReviewViewController {
 
     private final ReviewService reviewService;
 
-    // 후기 작성 페이지 렌더링 (GET /reviews/page)
+    // 후기 작성 페이지 렌더링 (GET /reviews/page?rentalId=...)
     @GetMapping("/page")
-    public String reviewPage() {
+    public String reviewPage(@RequestParam(name = "rentalId", required = false) Long rentalId,
+                             Principal principal, Model model) {
+        if (rentalId == null) {
+            return "redirect:/rental/borrower-list";
+        }
+
+        // 작성 화면에서도 대여자, 반납 상태, 중복 여부를 검사합니다.
+        model.addAttribute("itemTitle", reviewService.getReviewableItemTitle(rentalId, principal.getName()));
+        model.addAttribute("rentalId", rentalId);
         return "review/review"; // templates/review/review.html 을 찾아감 (.html 제외)
     }
 
@@ -35,9 +44,9 @@ public class ReviewViewController {
 
     // [추가] 폼 제출(POST)을 받아 처리하고 전체 목록으로 리다이렉트하는 메서드
     @PostMapping("/form")
-    public String createReviewFromForm(@RequestParam Long memberId,
+    public String createReviewFromForm(Principal principal,
                                        @ModelAttribute ReviewCreateRequest request) {
-        reviewService.createReview(memberId, request);
+        reviewService.createReview(principal.getName(), request);
 
         // 등록 성공 후 전체 리뷰 목록 페이지로 이동
         return "redirect:/reviews";
