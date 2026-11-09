@@ -1,5 +1,7 @@
 package com.example.project.admin.service;
 
+import lombok.RequiredArgsConstructor;
+
 import com.example.project.admin.dto.AdminMemberDto;
 import com.example.project.admin.dto.AdminRentalDto;
 import com.example.project.member.entity.MemberEntity;
@@ -14,15 +16,12 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AdminService {
     private final MemberRepository memberRepository;
     private final RentalRepository rentalRepository;
 
-    public AdminService(MemberRepository memberRepository, RentalRepository rentalRepository) {
-        this.memberRepository = memberRepository;
-        this.rentalRepository = rentalRepository;
-    }
 
     public long countMembers() {
         return memberRepository.count();
