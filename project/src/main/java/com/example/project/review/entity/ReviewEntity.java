@@ -33,7 +33,8 @@ public class ReviewEntity {
     private ItemEntity item;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "rental_id", nullable = false)
+    // 동시에 등록 요청이 들어와도 DB에서 대여 건당 리뷰 한 건을 보장합니다.
+    @JoinColumn(name = "rental_id", nullable = false, unique = true)
     private RentalEntity rental;
 
     @Column(nullable = false, columnDefinition = "TEXT")
