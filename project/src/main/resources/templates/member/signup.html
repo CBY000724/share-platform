@@ -6,17 +6,19 @@
     <title>회원 서비스</title>
     <link rel="stylesheet" th:href="@{/css/common.css}" href="/css/common.css">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
+    <link rel="stylesheet" th:href="@{/css/member/signup.css}" href="/css/member/signup.css">
 </head>
 <body class="footer-layout">
     <main class="container container-sm card">
         <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
         <p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
         <h1>회원가입</h1>
-        <form method="post" th:action="@{/member/signup}">
+        <form id="signup-form" method="post" th:action="@{/member/signup}">
 
             <label>아이디<input name="username" required pattern="[A-Za-z0-9_]{4,40}" minlength="4" maxlength="40" autocomplete="username"></label>
-            <label>비밀번호<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
-            <label>비밀번호 확인<input type="password" name="passwordConfirm" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+            <label>비밀번호<input id="password" type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+            <label>비밀번호 확인<input id="password-confirm" type="password" name="passwordConfirm" aria-describedby="password-match-message" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+            <p id="password-match-message" class="help-text" role="status" aria-live="polite"></p>
             <label>이름<input name="name" required maxlength="50" autocomplete="name"></label>
             <label>이메일<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
             <button>가입하기</button>
@@ -24,5 +26,6 @@
         <nav><a th:href="@{/member/login}">로그인</a></nav>
     </main>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <script th:src="@{/js/member/signup.js}" src="/js/member/signup.js"></script>
 </body>
 </html>

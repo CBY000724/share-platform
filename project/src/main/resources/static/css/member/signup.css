@@ -1,0 +1,8 @@
+/* 회원가입 비밀번호 확인 문구에만 색상을 적용합니다. */
+#password-match-message.error {
+    color: #b42318;
+}
+
+#password-match-message.success {
+    color: #15803d;
+}
