@@ -213,7 +213,7 @@ class MemberFlowTests {
                 .param("name", "Tester").param("email", "test@example.com"))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/member/login")).andExpect(status().isOk());
-        mvc.perform(get("/css/common.css")).andExpect(status().isOk());
+        mvc.perform(get("/css/common/common.css")).andExpect(status().isOk());
         // 다른 파트의 미구현 주소는 로그인 화면으로 보내지 않고 기존처럼 404입니다.
         mvc.perform(get("/item/not-implemented")).andExpect(status().isNotFound());
     }

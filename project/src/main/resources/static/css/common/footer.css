@@ -14,7 +14,7 @@
     width: 100%;
     padding: 36px 0;
     border-top: 1px solid var(--color-border, #cbd5e1);
-    background: #f1f5f9;
+    background: var(--color-layout-background, #e8eaed);
     color: var(--color-muted, #64748b);
     font-size: 14px;
     line-height: 1.7;
