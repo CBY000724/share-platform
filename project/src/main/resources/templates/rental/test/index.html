@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="대여 영역 공통 UI 스타일 미리보기">
+  <title>대여 화면 UI 미리보기</title>
+  <link rel="stylesheet" href="./rental-preview.css">
+  <link rel="stylesheet" href="./common2.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Share 홈">
+      <span class="brand-mark">S</span><span>share<span class="brand-dot">.</span></span>
+    </a>
+    <nav class="main-nav" aria-label="주 메뉴">
+      <a href="#items">물건 둘러보기</a><a class="active" href="#rentals">대여 관리</a><a href="#reviews">리뷰</a>
+    </nav>
+    <div class="user-menu"><span class="avatar">김</span><span>김민지</span><span class="chevron">⌄</span></div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <div class="breadcrumbs"><span>홈</span><span>/</span><strong>대여 관리</strong></div>
+    <section class="page-heading" id="rentals">
+      <div><p class="eyebrow">MY RENTALS</p><h1>대여 관리</h1><p class="heading-copy">신청한 대여와 내 물건의 대여 현황을 확인할 수 있어요.</p></div>
+      <a class="button button-primary" href="#request-form"><span class="plus">＋</span> 대여 신청하기</a>
+    </section>
+
+    <section class="summary-grid" aria-label="대여 요약">
+      <article class="summary-card"><span class="summary-icon blue">↗</span><div><p>내가 신청한 대여</p><strong>3<span>건</span></strong></div><span class="summary-note">진행 중 2건</span></article>
+      <article class="summary-card"><span class="summary-icon violet">▣</span><div><p>내 물건 대여</p><strong>5<span>건</span></strong></div><span class="summary-note">확인 필요 1건</span></article>
+      <article class="summary-card"><span class="summary-icon green">★</span><div><p>받은 평균 별점</p><strong>4.8</strong></div><span class="summary-note">리뷰 12개</span></article>
+    </section>
+
+    <section class="content-card rental-list-card">
+      <div class="section-top"><div><h2>대여 내역</h2><p>대여 신청과 진행 상황을 확인하세요.</p></div><button class="filter-button" type="button">전체 기간 <span>⌄</span></button></div>
+      <div class="tabs" role="tablist" aria-label="대여 유형"><button class="tab active" role="tab" aria-selected="true">빌린 물건 <span class="tab-count">3</span></button><button class="tab" role="tab" aria-selected="false">빌려준 물건 <span class="tab-count">5</span></button></div>
+
+      <article class="rental-row">
+        <div class="item-thumb thumb-camera" aria-hidden="true"><span>CAMERA</span></div>
+        <div class="rental-info"><div class="item-title-line"><h3>소니 미러리스 카메라 A6400</h3><span class="status status-renting">대여 중</span></div><p class="owner-line">대여자 <strong>박서준</strong><span class="dot-separator">·</span>서울 마포구</p><div class="rental-meta"><span>대여 기간 <strong>11.08 – 11.12</strong></span><span>대여료 <strong>20,000원</strong></span></div></div>
+        <a class="button button-secondary row-action" href="#details">상세 보기</a>
+      </article>
+      <article class="rental-row">
+        <div class="item-thumb thumb-drill" aria-hidden="true"><span>TOOL</span></div>
+        <div class="rental-info"><div class="item-title-line"><h3>보쉬 전동 드릴 세트</h3><span class="status status-pending">승인 대기</span></div><p class="owner-line">대여자 <strong>이하늘</strong><span class="dot-separator">·</span>서울 성동구</p><div class="rental-meta"><span>대여 기간 <strong>11.15 – 11.16</strong></span><span>대여료 <strong>8,000원</strong></span></div></div>
+        <a class="button button-secondary row-action" href="#details">상세 보기</a>
+      </article>
+      <article class="rental-row">
+        <div class="item-thumb thumb-chair" aria-hidden="true"><span>LIVING</span></div>
+        <div class="rental-info"><div class="item-title-line"><h3>캠핑 경량 체어 2개</h3><span class="status status-complete">반납 완료</span></div><p class="owner-line">대여자 <strong>정유진</strong><span class="dot-separator">·</span>서울 용산구</p><div class="rental-meta"><span>대여 기간 <strong>10.21 – 10.23</strong></span><span>대여료 <strong>12,000원</strong></span></div></div>
+        <a class="button button-review" href="#reviews">리뷰 작성</a>
+      </article>
+      <div class="pagination"><button type="button" aria-label="이전 페이지">‹</button><button class="current" type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button" aria-label="다음 페이지">›</button></div>
+    </section>
+
+    <section class="content-card request-card" id="request-form">
+      <div class="section-top"><div><p class="eyebrow">NEW REQUEST</p><h2>대여 신청 폼</h2><p>신청 화면의 입력 요소와 버튼 스타일 미리보기입니다.</p></div><span class="required-note"><i>*</i> 필수 입력</span></div>
+      <div class="form-grid">
+        <label class="field field-full"><span>대여 물건 <i>*</i></span><div class="input-like selected-item"><span class="mini-thumb thumb-camera"></span><strong>소니 미러리스 카메라 A6400</strong><span class="input-tail">변경</span></div></label>
+        <label class="field"><span>대여 시작일 <i>*</i></span><input type="text" value="2026. 11. 15" readonly><small class="input-hint">물건을 받을 날짜를 선택하세요.</small></label>
+        <label class="field"><span>반납 예정일 <i>*</i></span><input type="text" value="2026. 11. 17" readonly><small class="input-hint">반납 가능한 날짜를 선택하세요.</small></label>
+        <label class="field field-full"><span>대여 목적 <i>*</i></span><textarea readonly placeholder="물건을 어떤 용도로 사용하실지 적어주세요.">주말 촬영에 사용하려고 합니다. 깨끗하게 사용하고 약속한 날짜에 반납하겠습니다.</textarea><small class="char-count">52 / 500</small></label>
+      </div>
+      <div class="notice-box"><span class="notice-icon">i</span><p>대여 기간과 전달 방법은 물건 소유자와 메시지로 조율할 수 있어요.</p></div>
+      <div class="form-actions"><button class="button button-secondary" type="button">취소</button><button class="button button-primary" type="button">대여 신청하기</button></div>
+    </section>
+
+    <section class="feedback-grid" id="details">
+      <div class="feedback success"><span class="feedback-symbol">✓</span><div><strong>대여 신청이 완료됐어요</strong><p>물건 소유자의 승인을 기다리고 있어요.</p></div><button type="button" aria-label="닫기">×</button></div>
+      <div class="feedback error"><span class="feedback-symbol">!</span><div><strong>신청을 완료하지 못했어요</strong><p>날짜를 확인한 뒤 다시 시도해 주세요.</p></div><button type="button" aria-label="닫기">×</button></div>
+    </section>
+
+    <section class="empty-preview"><div class="empty-icon">▤</div><div><strong>아직 대여 내역이 없어요</strong><p>관심 있는 물건을 찾아 첫 대여를 신청해 보세요.</p></div><a class="button button-primary button-small" href="#items">물건 둘러보기</a></section>
+    <footer class="page-footer">Rental UI preview <span>·</span> 독립 정적 미리보기</footer>
+  </main>
+</body>
+</html>
