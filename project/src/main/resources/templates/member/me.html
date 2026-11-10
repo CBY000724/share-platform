@@ -48,8 +48,9 @@
 
                 <section class="card mypage-reviews" id="reviews" aria-labelledby="reviews-title">
                     <div class="mypage-section-header">
-                        <h2 id="reviews-title">내가 작성한 리뷰</h2>
+                        <h2 id="reviews-title">내가 작성한 후기</h2>
                         <span class="mypage-badge" th:text="${#lists.size(myReviews)} + '개'">0개</span>
+                        <a class="btn btn-outline" th:href="@{/reviews/my}">내 후기 전체 보기</a>
                     </div>
                             <p class="text-muted" th:if="${#lists.isEmpty(myReviews)}">아직 작성한 리뷰가 없습니다.</p>
                             <ul class="mypage-review-list" th:unless="${#lists.isEmpty(myReviews)}">
@@ -58,7 +59,7 @@
                                        th:text="${review.itemTitle}">물품명</a>
                                     <span class="mypage-review-rating" th:text="'평점 ' + ${review.rating} + ' / 5'">평점</span>
                                     <p class="mypage-review-content" th:text="${review.content}">리뷰 내용</p>
-                                    <a th:href="@{/reviews/my/{id}(id=${review.reviewId})}">내 후기 보기</a>
+                                    <a th:href="@{/reviews/my/{id}(id=${review.reviewId})}">후기 상세 보기</a>
                                 </li>
                             </ul>
                 </section>
