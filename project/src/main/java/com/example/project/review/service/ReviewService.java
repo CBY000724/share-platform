@@ -103,7 +103,7 @@ public class ReviewService {
     public List<ReviewResponse> getMyReviews(String username) {
         Long memberId = findCurrentMember(username).getId();
         return reviewRepository.findMyReviews(memberId).stream()
-                .map(ReviewResponse::new)
+                .map(ReviewResponse::withRentalDetails)
                 .collect(Collectors.toList());
     }
 
@@ -112,7 +112,7 @@ public class ReviewService {
         ReviewEntity review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
         checkReviewOwner(review, username);
-        return new ReviewResponse(review);
+        return ReviewResponse.withRentalDetails(review);
     }
 
     // 해당 대여 건에 로그인한 회원이 쓴 후기만 찾습니다.

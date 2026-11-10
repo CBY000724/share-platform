@@ -29,9 +29,10 @@
         <p class="text-muted">반납을 마친 물품은 내 대여 내역에서 후기를 남길 수 있어요.</p>
     </section>
 
-    <article th:each="review : ${reviews}" class="card stack">
+    <article th:each="review : ${reviews}" th:with="showRental=${myReviewList == true or manageReview == true}" class="card stack">
         <header class="review-card-header">
-            <strong th:text="${review.memberName}">작성자명</strong>
+            <strong th:if="${showRental}" th:text="${review.itemTitle}">대여한 물품명</strong>
+            <strong th:unless="${showRental}" th:text="${review.memberName}">작성자명</strong>
             <div class="review-score" th:if="${review.rating >= 1 and review.rating <= 5}">
                 <span class="review-stars" aria-hidden="true"
                       th:text="${'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}">★★★★★</span>
@@ -39,6 +40,12 @@
             </div>
             <span class="text-muted" th:if="${review.rating < 1 or review.rating > 5}">평점 표시 불가</span>
         </header>
+        <div th:if="${showRental}" class="review-item">
+            <span class="text-muted"
+                  th:text="|대여 기간 ${#temporals.format(review.rentalStartDate, 'yyyy.MM.dd')} ~ ${#temporals.format(review.rentalEndDate, 'yyyy.MM.dd')}|">대여 기간</span>
+            <a th:href="@{/rental/borrower-list/detail(rentalId=${review.rentalId})}"
+               th:text="|대여 #${review.rentalId} 상세 보기|">대여 상세 보기</a>
+        </div>
         <p class="review-content" th:text="${review.content}">후기 내용이 들어갑니다.</p>
         <div class="actions" th:unless="${detail == true}">
             <a class="btn btn-outline" th:if="${myReviewList == true}"
