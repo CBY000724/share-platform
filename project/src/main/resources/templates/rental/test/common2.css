@@ -1,0 +1,129 @@
+/* Rental preview shared design system */
+:root {
+  --page: #FAFBFC;
+  --surface-soft: #E8EAED;
+  --surface: #FFFFFF;
+  --primary: #245BFF;
+  --primary-deep: #1947D6;
+  --primary-tint: #DCE5FF;
+  --text: #1F2937;
+  --text-muted: #475569;
+  --text-soft: #475569;
+  --text-disabled: #B5BEC9;
+  --border: #D1D5DB;
+  --input-border: #64748B;
+  --green: #267A42;
+  --red: #B42318;
+  --space: 8px;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --shadow: 0 8px 28px rgba(31, 41, 55, .045);
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: Pretendard, "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+}
+
+.site-header,
+.page-footer {
+  background: #F5F6F8;
+}
+
+.site-header {
+  padding-inline: max(24px, calc((100% - 1168px) / 2));
+  border-bottom-color: var(--border);
+}
+
+.page-shell {
+  max-width: 1168px;
+}
+
+.page-heading h1 {
+  font-size: 32px;
+}
+
+.content-card,
+.summary-card,
+.empty-preview {
+  border-color: var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+
+.button {
+  min-height: 44px;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+.button-primary:hover {
+  background: var(--primary-deep);
+}
+
+.filter-button,
+.input-like,
+.field input,
+.field textarea {
+  border-color: var(--input-border);
+  border-radius: var(--radius-control);
+}
+
+.field input,
+.field textarea,
+.input-like {
+  font-size: 16px;
+}
+
+.field input {
+  min-height: 44px;
+  height: auto;
+}
+
+.field textarea {
+  min-height: 120px;
+  height: auto;
+}
+
+.section-top p,
+.heading-copy,
+.owner-line,
+.rental-meta,
+.input-hint,
+.notice-box p,
+.feedback p,
+.empty-preview p {
+  color: var(--text-muted);
+}
+
+.status {
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-renting {
+  color: #245BFF;
+  background: #DCE5FF;
+}
+
+.status-pending {
+  color: #8A5A00;
+  background: #FFF4D6;
+}
+
+.status-complete {
+  color: #267A42;
+  background: #E5F5EA;
+}
+
+.page-footer {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .page-heading h1 {
+    font-size: 28px;
+  }
+}
