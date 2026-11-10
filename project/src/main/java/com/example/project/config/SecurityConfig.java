@@ -29,7 +29,7 @@ public class SecurityConfig {
             MemberLoginSuccessHandler loginHandler) throws Exception {
 
         // 공개 물품 상세에서도 로그인 정보와 찜 폼의 CSRF 토큰을 사용합니다.
-        http.securityMatcher("/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
+        http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
                 "/reviews", "/reviews/**", "/items/item/{id}");
 
         http.authorizeHttpRequests(auth -> auth
