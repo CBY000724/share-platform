@@ -42,16 +42,14 @@ public class MemberService {
         return result;
     }
 
-    public void signup(String username, String password, String name, String email) {
+    public void signup(String username, String password, String passwordConfirm, String name, String email) {
         if (username == null || !username.matches("[A-Za-z0-9_]{4,40}")) {
             throw new IllegalArgumentException("아이디는 영문, 숫자, 밑줄로 4~40자 입력하세요.");
         }
-        if (password == null || password.length() < 8 || password.length() > 128) {
-            throw new IllegalArgumentException("비밀번호는 8~128자 입력하세요.");
-        }
-        // BCrypt 제한은 글자 수가 아닌 UTF-8 바이트 수입니다.
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("비밀번호는 영문·숫자 기준 최대 72자, 한글은 더 짧게 입력해 주세요.");
+        validatePassword(password);
+        // 확인용 비밀번호는 비교할 때만 사용하고 DB에는 저장하지 않습니다.
+        if (!password.equals(passwordConfirm)) {
+            throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
         validateProfile(name, email);
         boolean duplicateUsername = repository.existsByUsername(username);
@@ -82,11 +80,45 @@ public class MemberService {
         }
         return result.get();
     }
-    public void update(Long id, String name, String email) {
-        validateProfile(name, email);
+    public void updateName(Long id, String name) {
+        validateName(name);
         MemberEntity member = find(id);
-        member.update(name.trim(), email.trim());
+        member.changeName(name.trim());
         repository.save(member);
+    }
+
+    @Transactional(readOnly = true)
+    public String verifyCurrentPassword(Long id, String currentPassword) {
+        MemberEntity member = find(id);
+        if (currentPassword == null || currentPassword.length() > 128
+                || currentPassword.getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwords.matches(currentPassword, member.getPasswordHash())) {
+            throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
+        }
+        // 확인 당시의 해시를 반환합니다. 이후 비밀번호가 바뀌면 확인 기록도 무효가 됩니다.
+        return member.getPasswordHash();
+    }
+
+    public void changePassword(Long id, String verifiedHash, String newPassword, String passwordConfirm) {
+        MemberEntity member = find(id);
+        if (!member.getPasswordHash().equals(verifiedHash)) {
+            throw new IllegalArgumentException("비밀번호가 변경되었습니다. 현재 비밀번호를 다시 확인하세요.");
+        }
+        validatePassword(newPassword);
+        if (!newPassword.equals(passwordConfirm)) {
+            throw new IllegalArgumentException("새 비밀번호가 일치하지 않습니다.");
+        }
+        member.changePassword(passwords.encode(newPassword));
+        repository.saveAndFlush(member);
+    }
+
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 8 || password.length() > 128) {
+            throw new IllegalArgumentException("비밀번호는 8~128자 입력하세요.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("비밀번호는 영문·숫자 기준 최대 72자, 한글은 더 짧게 입력해 주세요.");
+        }
     }
     public void uploadProfileImage(Long id, MultipartFile image) {
         MemberEntity member = find(id);
@@ -117,10 +149,14 @@ public class MemberService {
         }
         repository.delete(member);
     }
-    private void validateProfile(String name, String email) {
+    private void validateName(String name) {
         if (name == null || name.isBlank() || name.trim().length() > 50) {
-            throw new IllegalArgumentException("이름은 1~50자 입력하세요.");
+            throw new IllegalArgumentException("닉네임은 1~50자 입력하세요.");
         }
+    }
+
+    private void validateProfile(String name, String email) {
+        validateName(name);
         if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
             throw new IllegalArgumentException("올바른 이메일을 입력하세요.");
         }
