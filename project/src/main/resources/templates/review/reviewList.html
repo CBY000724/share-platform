@@ -14,7 +14,7 @@
 <body>
 <main class="container container-sm">
     <div class="card">
-        <h1 th:if="${detail == true}">후기 상세</h1>
+        <h1 th:if="${detail == true}" th:text="${manageReview == true ? '내 후기 상세' : '후기 상세'}">후기 상세</h1>
         <h1 th:unless="${detail == true}" th:text="${itemId != null} ? '물품별 후기 목록' : '전체 후기 목록'">전체 후기 목록</h1>
         <p class="text-muted" th:if="${itemId != null}">물품 ID: <span th:text="${itemId}">1</span>번에 작성된 소중한 후기들입니다.</p>
         <p class="text-muted" th:if="${itemId == null and detail != true}">등록된 모든 후기 내역입니다.</p>
@@ -44,8 +44,8 @@
                 </div>
                 <p th:text="${review.content}" style="white-space: pre-line; margin: 8px 0 0 0;">후기 내용이 들어갑니다.</p>
                 <a th:unless="${detail == true}" th:href="@{/reviews/{id}(id=${review.id})}">상세보기</a>
-                <!-- 화면에서는 작성자에게만 버튼을 표시하고, 서버에서도 다시 권한을 확인합니다. -->
-                <div class="actions" th:if="${currentMemberId != null and currentMemberId == review.memberId}">
+                <!-- 작성자 검증을 거친 내 후기 상세에서만 관리 버튼을 표시합니다. -->
+                <div class="actions" th:if="${manageReview == true}">
                     <a class="btn btn-secondary" th:href="@{/reviews/{id}/edit(id=${review.id})}">수정</a>
                     <form th:action="@{/reviews/{id}/delete(id=${review.id})}" method="post">
                         <button class="btn btn-secondary" type="submit">삭제</button>
@@ -56,9 +56,11 @@
 
         <div class="actions" style="margin-top: 20px; display: flex; justify-content: space-between;">
             <a th:href="@{/}" class="btn btn-secondary">홈으로</a>
-            <a th:if="${detail == true}" th:href="@{/reviews}" class="btn btn-secondary">후기 목록</a>
+            <a th:if="${detailItemId != null}" th:href="@{/reviews/items/{itemId}(itemId=${detailItemId})}"
+               class="btn btn-secondary">이 물품의 후기 목록</a>
+            <a th:if="${manageReview == true}" th:href="@{/member/me#reviews}" class="btn btn-secondary">내 후기 목록</a>
             <!-- 작성 화면에 전달할 대여 ID를 선택할 수 있도록 대여 목록으로 이동합니다. -->
-            <a th:href="@{/rental/borrower-list}" class="btn">내 대여 내역에서 후기 작성</a>
+            <a th:unless="${detail == true}" th:href="@{/rental/borrower-list}" class="btn">내 대여 내역에서 후기 작성</a>
         </div>
     </div>
 </main>
