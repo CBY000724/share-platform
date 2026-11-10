@@ -37,7 +37,7 @@ public class SecurityConfig {
                 .requestMatchers("/member/signup", "/member/login", "/member/suspended", "/css/**", "/h2-console/**").permitAll()
                 .requestMatchers("/member/me/**", "/rental/**").authenticated()
                 // 작성 화면도 GET이므로 공개 조회 규칙보다 먼저 검사합니다.
-                .requestMatchers("/reviews/page", "/reviews/*/edit", "/reviews/my/**").authenticated()
+                .requestMatchers("/reviews/page", "/reviews/*/edit", "/reviews/my", "/reviews/my/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/**").permitAll()
                 // 등록, 수정, 삭제 등 앞의 공개 조회 규칙에 해당하지 않는 요청은 로그인이 필요합니다.
                 .requestMatchers("/reviews", "/reviews/**").authenticated()
