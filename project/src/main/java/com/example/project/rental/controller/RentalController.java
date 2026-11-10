@@ -85,7 +85,6 @@ public class RentalController {
     }
 
     // SELECT(대여하는 회원)
-    // NO TAP ver
     // 대여하는 회원의 대여 목록(내역)-신청목록/대여중목록
     @GetMapping("/borrower-list")
     public String rentalList(Principal principal,Model model){
@@ -101,21 +100,6 @@ public class RentalController {
         model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
 
         return "rental/rentalList";
-    }
-    // TAP ver
-    // 대여하는 회원의 대여 목록(내역)
-    @GetMapping("/borrower-list-tap")
-    public String rentalListTap(Principal principal,Model model){
-
-        // 로그인한 사용자 정보 가져오기
-        String username=principal.getName();
-
-        // 승인 전 대여신청 목록
-        model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
-        // 승인 후 대여신청 목록
-        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
-
-        return "rental/rentalListTap";
     }
 
     // SELECT(대여하는 회원)
@@ -172,7 +156,6 @@ public class RentalController {
     }
 
     // SELECT(물건을 소유한 회원)
-    // NO TAP ver
     // 물건을 소유한 회원의 대여 신청 목록(내역)
     @GetMapping("/lender-list")
     public String lenderList(Principal principal,Model model){
