@@ -44,8 +44,10 @@
             </div>
             <div class="card-actions">
                 <!-- 반납된 대여 건의 ID를 후기 작성 화면으로 전달합니다. -->
-                <a class="button button-small" th:if="${detail.rentalStatus == '반납'}"
+                <a class="button button-small" th:if="${detail.rentalStatus == '반납' and existingReviewId == null}"
                    th:href="@{/reviews/page(rentalId=${detail.rentalId})}">후기 작성</a>
+                <a class="button button-small" th:if="${existingReviewId != null}"
+                   th:href="@{/reviews/my/{id}(id=${existingReviewId})}">내 후기 보기</a>
                 <a class="button button-secondary button-small" th:href="@{/rental/borrower-list}">목록으로</a>
             </div>
         </section>
