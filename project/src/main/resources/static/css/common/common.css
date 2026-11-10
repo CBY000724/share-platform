@@ -31,7 +31,8 @@
     --content-width: 1120px;
     --space-unit: 8px;
     --space: calc(var(--space-unit) * 2);
-    --radius: 12px;
+    /* 카드·안내 박스는 거의 각진 직사각형으로 통일합니다. */
+    --radius: 2px;
     --control-radius: 8px;
     --control-height: 44px;
 }
