@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public class MemberReviewDto {
+    private final Long reviewId;
     private final Long itemId;
     private final String itemTitle;
     private final String content;

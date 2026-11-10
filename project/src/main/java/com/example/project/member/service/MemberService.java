@@ -36,7 +36,7 @@ public class MemberService {
             String itemTitle = review.getItem().getTitle();
             String content = review.getContent();
             int rating = review.getRating();
-            MemberReviewDto dto = new MemberReviewDto(itemId, itemTitle, content, rating);
+            MemberReviewDto dto = new MemberReviewDto(review.getId(), itemId, itemTitle, content, rating);
             result.add(dto);
         }
         return result;
