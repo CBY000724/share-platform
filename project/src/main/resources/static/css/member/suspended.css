@@ -1,0 +1,15 @@
+/* 정지 안내 화면만 적용: 문장은 단어 단위로, 긴 사유·이메일은 화면 안에서 줄바꿈합니다. */
+.suspension-notice {
+    max-width: 640px;
+    padding: 32px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+.suspension-notice dl { margin: 24px 0; }
+.suspension-notice dt { margin-top: 16px; font-weight: 600; }
+.suspension-notice dd { margin: 8px 0 0; line-height: 1.8; }
+.suspension-reason { white-space: pre-wrap; }
+.suspension-notice p { line-height: 1.8; }
+@media (max-width: 600px) {
+    .suspension-notice { padding: 24px; }
+}

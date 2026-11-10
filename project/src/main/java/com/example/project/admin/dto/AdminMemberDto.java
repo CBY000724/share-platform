@@ -13,5 +13,9 @@ public class AdminMemberDto {
     private final String email;
     private final String role;
     private final LocalDateTime joinedAt;
+    private final boolean suspended;
+    private final boolean permanentlySuspended;
+    private final LocalDateTime suspendedUntil;
+    private final String suspensionReason;
 
 }

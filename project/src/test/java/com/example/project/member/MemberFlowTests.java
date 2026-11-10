@@ -30,10 +30,44 @@ class MemberFlowTests {
     }
     void signup(MockHttpSession session) throws Exception {
         mvc.perform(post("/member/signup").session(session).with(csrf())
-                .param("username", "tester").param("password", "password123")
+                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123")
                 .param("name", "Tester").param("email", "test@example.com"))
                 .andExpect(redirectedUrl("/member/login"));
     }
+    @Test void signupRejectsMismatchedOrMissingPasswordConfirmation() throws Exception {
+        mvc.perform(get("/member/signup")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"passwordConfirm\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("한글은 한 글자당"))));
+        mvc.perform(post("/member/signup").with(csrf())
+                .param("username", "confirmuser").param("password", "password123")
+                .param("passwordConfirm", "different123").param("name", "Tester").param("email", "test@example.com"))
+                .andExpect(redirectedUrl("/member/signup"))
+                .andExpect(flash().attribute("error", "비밀번호가 일치하지 않습니다."));
+        mvc.perform(post("/member/signup").with(csrf())
+                .param("username", "confirmuser").param("password", "password123")
+                .param("name", "Tester").param("email", "test@example.com"))
+                .andExpect(redirectedUrl("/member/signup"))
+                .andExpect(flash().attribute("error", "비밀번호가 일치하지 않습니다."));
+        assertThat(repository.existsByUsername("confirmuser")).isFalse();
+    }
+
+    @Test void passwordVerificationExpiresAndCannotBeReusedForAnotherMember() throws Exception {
+        MockHttpSession session = loggedInSession();
+        String originalHash = repository.findByUsername("tester").orElseThrow().getPasswordHash();
+        mvc.perform(post("/member/me/password/verify").session(session).with(csrf())
+                .param("currentPassword", "password123")).andExpect(redirectedUrl("/member/me/password"));
+        session.setAttribute("passwordVerifiedAt", System.currentTimeMillis() - 6 * 60 * 1000L);
+        mvc.perform(post("/member/me/password").session(session).with(csrf())
+                .param("newPassword", "Password456!").param("passwordConfirm", "Password456!"))
+                .andExpect(redirectedUrl("/member/me/password/verify"));
+        assertThat(session.getAttribute("passwordVerifiedHash")).isNull();
+        mvc.perform(post("/member/me/password/verify").session(session).with(csrf())
+                .param("currentPassword", "password123")).andExpect(redirectedUrl("/member/me/password"));
+        session.setAttribute("passwordVerifiedMemberId", -1L);
+        mvc.perform(get("/member/me/password").session(session)).andExpect(redirectedUrl("/member/me/password/verify"));
+        assertThat(repository.findByUsername("tester").orElseThrow().getPasswordHash()).isEqualTo(originalHash);
+    }
+
     @Test void signupLoginUpdateAndDelete() throws Exception {
         MockHttpSession session = session();
         signup(session);
@@ -51,6 +85,7 @@ class MemberFlowTests {
         mvc.perform(post("/member/me/edit").session(session).with(csrf())
                 .param("name", "Updated").param("email", "new@example.com")).andExpect(redirectedUrl("/member/me"));
         assertThat(repository.findByUsername("tester").orElseThrow().getName()).isEqualTo("Updated");
+        assertThat(repository.findByUsername("tester").orElseThrow().getEmail()).isEqualTo("test@example.com");
         mvc.perform(post("/member/me/delete").session(session).with(csrf()).param("password", "wrong"))
                 .andExpect(flash().attributeExists("error"));
         assertThat(repository.count()).isEqualTo(1);
@@ -64,15 +99,15 @@ class MemberFlowTests {
         mvc.perform(get("/member/me/edit")).andExpect(redirectedUrl("/member/login"));
         MockHttpSession session = session();
         mvc.perform(post("/member/signup").session(session).with(csrf().useInvalidToken())
-                .param("username", "tester").param("password", "password123").param("name", "Tester").param("email", "test@example.com"))
+                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "test@example.com"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/member/signup").session(session).with(csrf())
-                .param("username", "tester").param("password", "password123").param("name", "Tester").param("email", "invalid"))
+                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "invalid"))
                 .andExpect(redirectedUrl("/member/signup")).andExpect(flash().attributeExists("error"));
         assertThat(repository.count()).isZero();
         signup(session);
         mvc.perform(post("/member/signup").session(session).with(csrf())
-                .param("username", "tester").param("password", "password123").param("name", "Tester").param("email", "test@example.com"))
+                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "test@example.com"))
                 .andExpect(redirectedUrl("/member/signup")).andExpect(flash().attributeExists("error"));
         mvc.perform(post("/member/me/edit").session(session).with(csrf())
                 .param("name", "Intruder").param("email", "new@example.com"))
@@ -171,7 +206,7 @@ class MemberFlowTests {
     }
 
     @Test void missingCsrfIsRejectedAndOtherTeamRoutesKeepTheirBehavior() throws Exception {
-        mvc.perform(post("/member/signup").param("username", "tester").param("password", "password123")
+        mvc.perform(post("/member/signup").param("username", "tester").param("password", "password123").param("passwordConfirm", "password123")
                 .param("name", "Tester").param("email", "test@example.com"))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/member/login")).andExpect(status().isOk());
@@ -186,7 +221,7 @@ class MemberFlowTests {
         String storedHash = repository.findByUsername("tester").orElseThrow().getPasswordHash();
         assertThat(storedHash).startsWith("$2");
         mvc.perform(post("/member/signup").session(session).with(csrf())
-                .param("username", "longpass").param("password", "가".repeat(25))
+                .param("username", "longpass").param("password", "가".repeat(25)).param("passwordConfirm", "가".repeat(25))
                 .param("name", "Tester").param("email", "test@example.com"))
                 .andExpect(redirectedUrl("/member/signup")).andExpect(flash().attributeExists("error"));
         assertThat(repository.existsByUsername("longpass")).isFalse();

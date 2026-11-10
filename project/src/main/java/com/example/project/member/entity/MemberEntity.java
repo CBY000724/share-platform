@@ -38,6 +38,33 @@ public class MemberEntity {
     @Lob
     private byte[] profileImage;
 
+    // null 종료 시각은 기간 정지가 없다는 뜻입니다. 기존 회원도 그대로 사용할 수 있습니다.
+    private LocalDateTime suspendedUntil;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean permanentlySuspended;
+    @Column(length = 500)
+    private String suspensionReason;
+    private LocalDateTime suspendedAt;
+    private String suspendedBy;
+
+    public boolean isSuspended() {
+        return permanentlySuspended
+                || (suspendedUntil != null && LocalDateTime.now().isBefore(suspendedUntil));
+    }
+
+    public void suspend(String reason, int days, String adminUsername) {
+        suspensionReason = reason;
+        suspendedAt = LocalDateTime.now();
+        suspendedBy = adminUsername;
+        permanentlySuspended = days == 0;
+        suspendedUntil = days == 0 ? null : suspendedAt.plusDays(days);
+    }
+
+    public void releaseSuspension() {
+        permanentlySuspended = false;
+        suspendedUntil = null;
+    }
+
     // 새 회원이 처음 저장되기 직전에 가입일을 기록합니다.
     @PrePersist
     protected void recordJoinedAt() {
@@ -59,6 +86,14 @@ public class MemberEntity {
         this.passwordHash = passwordHash;
         update(name, email);
     }
+    public void changeName(String name) {
+        this.name = name;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public void update(String name, String email) {
         this.name = name;
         this.email = email;

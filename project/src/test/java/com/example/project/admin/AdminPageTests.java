@@ -84,7 +84,7 @@ class AdminPageTests {
 
     @Test void signupCannotChooseAdminRole() throws Exception {
         mvc.perform(post("/member/signup").with(csrf()).param("username", "role_attempt")
-                .param("password", "AdminTest123!").param("name", "새회원")
+                .param("password", "AdminTest123!").param("passwordConfirm", "AdminTest123!").param("name", "새회원")
                 .param("email", "new@example.com").param("role", "ADMIN"))
                 .andExpect(redirectedUrl("/member/login"));
         assertThat(members.findByUsername("role_attempt").orElseThrow().getRole()).isEqualTo("MEMBER");
