@@ -24,7 +24,7 @@ public class RentalValidator {
 
     // 대여신청서 수정 관련 검증
     @Transactional(readOnly = true)
-    public RentalEntity validateRentalMember(Long rentalId,String username){
+    public RentalEntity validateRentalRequest(Long rentalId,String username){
         log.info("대여 신청자 검증 시작: rentalId={}", rentalId);
 
         // 1. 로그인 ID로 회원 조회
@@ -86,6 +86,33 @@ public class RentalValidator {
         if (!overlappingRentals.isEmpty()){
             throw new IllegalArgumentException("선택한 기간은 이미 대여가 예약되어 있습니다.");
         }
+
         log.info("대여 기간 검증 통과: itemId={}", itemId);
+    }
+
+    // 물품 소유자가 대여 신청서 상대 변경 관련 검증
+    @Transactional(readOnly = true)
+    public RentalEntity validateRentalOwner(Long rentalId,String username){
+        log.info("대여 기간 검증 시작: username={}", username);
+
+        // 1. 로그인한 회원 조회
+        MemberEntity member = memberRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+
+        // 2. 대여 신청 내역 조회
+        RentalEntity rental = rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
+
+        // 3. 물품 소유자와 로그인 회원 비교
+        // 물품 소유자의 고유번호
+        Long lenderId=rental.getItem().getMember().getId();
+        // 로그인 회원의 고유번호와 비교
+        if(!member.getId().equals(lenderId)){
+            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 상태를 변경할 수 있습니다.");
+        }
+
+        log.info("대여 기간 검증 통과: username={}", username);
+
+        return rental;
     }
 }

@@ -1,12 +1,8 @@
 package com.example.project.rental.service;
 
-import com.example.project.item.repository.ItemRepository;
-import com.example.project.member.entity.MemberEntity;
-import com.example.project.member.repository.MemberRepository;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,29 +14,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RentalStatusService {
 
-    private final ItemRepository itemRepository;
     private final RentalRepository rentalRepository;
-    private final MemberRepository memberRepository;
+
+    private final RentalValidator rentalValidator;
 
     // 승인 처리
     @Transactional
     public void approveRental(Long rentalId,String username) {
 
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
-
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 물품 소유자와 로그인 회원 비교
-        // 물품 소유자의 고유번호
-        Long lenderId=rental.getItem().getMember().getId();
-        // 로그인 회원의 고유번호와 비교
-        if(!member.getId().equals(lenderId)){
-            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 승인할 수 있습니다.");
-        }
+        // 대여 신청 시 대여기간 설정 관련 검증
+        RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if(!"대기".equals(rental.getRentalStatus())){
@@ -50,7 +33,7 @@ public class RentalStatusService {
         // 5. 중복되는 기간 조회 및 승인처리 및 대여불가 처리
         List<RentalEntity> sameItemRequests = rentalRepository.findByItem_IdAndRentalStatus(
                 rental.getItem().getId(), "대기");
-        // 들어온 신청서 끼리 중복된 기간 비교
+        // 들어온 신청서 간 중복된 기간 비교
         for (RentalEntity otherRequest : sameItemRequests) {
             // 지금 승인하려는 신청은 비교에서 건너뛰기(본인과 본인 비교를 건너뜀)
             if (otherRequest.getId().equals(rental.getId())) {
@@ -76,21 +59,9 @@ public class RentalStatusService {
     // 거절 처리
     @Transactional
     public void rejectRental(Long rentalId, String username) {
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 물품 소유자와 로그인 회원 비교
-        // 물품 소유자의 고유번호
-        Long lenderId=rental.getItem().getMember().getId();
-        // 로그인 회원의 고유번호와 비교
-        if(!member.getId().equals(lenderId)){
-            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 거절할 수 있습니다.");
-        }
+        // 대여 신청 시 대여기간 설정 관련 검증
+        RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if(!"대기".equals(rental.getRentalStatus())){
@@ -104,21 +75,9 @@ public class RentalStatusService {
     // 승인 후 대여시작 처리 (대여 신청자 대여신청 취소 가능)
     @Transactional
     public void startRental(Long rentalId,String username){
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 물품 소유자와 로그인 회원 비교
-        // 물품 소유자의 고유번호
-        Long lenderId=rental.getItem().getMember().getId();
-        // 로그인 회원의 고유번호와 비교
-        if(!member.getId().equals(lenderId)){
-            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 변경할 수 있습니다.");
-        }
+        // 대여 신청 시 대여기간 설정 관련 검증
+        RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 승인 상태인지 확인
         if(!"승인".equals(rental.getRentalStatus())){
@@ -131,21 +90,9 @@ public class RentalStatusService {
     // 승인 후 대여중 처리 (대여 신청자 대여신청 취소 불가능)
     @Transactional
     public void renting(Long rentalId,String username){
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 물품 소유자와 로그인 회원 비교
-        // 물품 소유자의 고유번호
-        Long lenderId=rental.getItem().getMember().getId();
-        // 로그인 회원의 고유번호와 비교
-        if(!member.getId().equals(lenderId)){
-            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 변경할 수 있습니다.");
-        }
+        // 대여 신청 시 대여기간 설정 관련 검증
+        RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 승인 상태인지 확인
         if(!"대여시작".equals(rental.getRentalStatus())){
@@ -158,21 +105,9 @@ public class RentalStatusService {
     // 승인/대여 반납 처리
     @Transactional
     public void returnRental(Long rentalId,String username){
-        // 1. 로그인한 회원 조회
-        MemberEntity member = memberRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
-
-        // 3. 물품 소유자와 로그인 회원 비교
-        // 물품 소유자의 고유번호
-        Long lenderId=rental.getItem().getMember().getId();
-        // 로그인 회원의 고유번호와 비교
-        if(!member.getId().equals(lenderId)){
-            throw new IllegalArgumentException("본인의 물품에 들어온 신청만 변경할 수 있습니다.");
-        }
+        // 대여 신청 시 대여기간 설정 관련 검증
+        RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 대여중 상태인지 확인
         if(!"대여중".equals(rental.getRentalStatus())){

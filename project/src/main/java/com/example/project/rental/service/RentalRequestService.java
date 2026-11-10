@@ -11,9 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 // (신청 서비스) 대여 신청 저장/수정/취소 관련 서비스
 @Service
@@ -69,7 +66,7 @@ public class RentalRequestService {
     public RentalRequestDto requestEditForm(Long rentalId, String username) {
 
         // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalMember(rentalId,username);
+        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {
@@ -84,7 +81,7 @@ public class RentalRequestService {
     public void updateRequestEdit(Long rentalId, RentalRequestDto request, String username) {
 
         // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalMember(rentalId,username);
+        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {
@@ -107,7 +104,7 @@ public class RentalRequestService {
     public void cancelRequest(Long rentalId,String username){
 
         // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalMember(rentalId,username);
+        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
 
         // 4. 승인,대여 시작 상태인지 확인
         if (!"승인".equals(rental.getRentalStatus()) && !"대여시작".equals(rental.getRentalStatus())) {
@@ -124,7 +121,7 @@ public class RentalRequestService {
     public void deleteRequest(Long rentalId,String username){
 
         // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalMember(rentalId,username);
+        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {
