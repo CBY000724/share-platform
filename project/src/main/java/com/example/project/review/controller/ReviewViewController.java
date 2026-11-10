@@ -70,6 +70,12 @@ public class ReviewViewController {
         return "redirect:/reviews/my/" + reviewId;
     }
 
+    @GetMapping("/my")
+    public String myReviews(Principal principal, Model model) {
+        model.addAttribute("myReviewList", true);
+        return showReviews(reviewService.getMyReviews(principal.getName()), model);
+    }
+
     @GetMapping("/my/{id}")
     public String myReviewDetail(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("detail", true);
@@ -110,7 +116,7 @@ public class ReviewViewController {
     public String deleteReview(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
         reviewService.deleteReview(id, principal.getName());
         flash.addFlashAttribute("message", "후기가 삭제되었습니다.");
-        return "redirect:/member/me#reviews";
+        return "redirect:/reviews/my";
     }
 
     // 전체 후기 목록과 단건 화면에서 같은 후기 카드를 사용합니다.

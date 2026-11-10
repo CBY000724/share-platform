@@ -100,6 +100,13 @@ public class ReviewService {
         return new ReviewResponse(review);
     }
 
+    public List<ReviewResponse> getMyReviews(String username) {
+        Long memberId = findCurrentMember(username).getId();
+        return reviewRepository.findMyReviews(memberId).stream()
+                .map(ReviewResponse::new)
+                .collect(Collectors.toList());
+    }
+
     // 내 후기 상세와 수정 화면에서 작성자를 확인합니다.
     public ReviewResponse getMyReview(Long id, String username) {
         ReviewEntity review = reviewRepository.findById(id)
