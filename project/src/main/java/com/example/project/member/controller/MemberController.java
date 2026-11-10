@@ -160,8 +160,14 @@ public class MemberController {
         Long id = memberId(principal);
         if (id == null) return "redirect:/member/login";
         if (!hasPasswordVerification(session, id)) {
+            Object verifiedAt = session.getAttribute(PASSWORD_VERIFIED_AT);
+            if (verifiedAt instanceof Long
+                    && System.currentTimeMillis() - (Long) verifiedAt >= PASSWORD_VERIFY_MILLIS) {
+                flash.addFlashAttribute("error", "확인 시간이 만료되었습니다. 현재 비밀번호를 다시 입력해 주세요.");
+            } else {
+                flash.addFlashAttribute("error", "현재 비밀번호를 먼저 확인해 주세요.");
+            }
             clearPasswordVerification(session);
-            flash.addFlashAttribute("error", "현재 비밀번호를 먼저 확인하세요. 확인은 5분간 유효합니다.");
             return "redirect:/member/me/password/verify";
         }
         return "member/password";
@@ -175,8 +181,14 @@ public class MemberController {
         Long id = memberId(principal);
         if (id == null) return "redirect:/member/login";
         if (!hasPasswordVerification(session, id)) {
+            Object verifiedAt = session.getAttribute(PASSWORD_VERIFIED_AT);
+            if (verifiedAt instanceof Long
+                    && System.currentTimeMillis() - (Long) verifiedAt >= PASSWORD_VERIFY_MILLIS) {
+                flash.addFlashAttribute("error", "확인 시간이 만료되었습니다. 현재 비밀번호를 다시 입력해 주세요.");
+            } else {
+                flash.addFlashAttribute("error", "현재 비밀번호를 먼저 확인해 주세요.");
+            }
             clearPasswordVerification(session);
-            flash.addFlashAttribute("error", "현재 비밀번호를 먼저 확인하세요. 확인은 5분간 유효합니다.");
             return "redirect:/member/me/password/verify";
         }
         try {

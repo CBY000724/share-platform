@@ -59,12 +59,15 @@ class MemberFlowTests {
         session.setAttribute("passwordVerifiedAt", System.currentTimeMillis() - 6 * 60 * 1000L);
         mvc.perform(post("/member/me/password").session(session).with(csrf())
                 .param("newPassword", "Password456!").param("passwordConfirm", "Password456!"))
-                .andExpect(redirectedUrl("/member/me/password/verify"));
+                .andExpect(redirectedUrl("/member/me/password/verify"))
+                .andExpect(flash().attribute("error", "확인 시간이 만료되었습니다. 현재 비밀번호를 다시 입력해 주세요."));
         assertThat(session.getAttribute("passwordVerifiedHash")).isNull();
         mvc.perform(post("/member/me/password/verify").session(session).with(csrf())
                 .param("currentPassword", "password123")).andExpect(redirectedUrl("/member/me/password"));
         session.setAttribute("passwordVerifiedMemberId", -1L);
-        mvc.perform(get("/member/me/password").session(session)).andExpect(redirectedUrl("/member/me/password/verify"));
+        mvc.perform(get("/member/me/password").session(session))
+                .andExpect(redirectedUrl("/member/me/password/verify"))
+                .andExpect(flash().attribute("error", "현재 비밀번호를 먼저 확인해 주세요."));
         assertThat(repository.findByUsername("tester").orElseThrow().getPasswordHash()).isEqualTo(originalHash);
     }
 
