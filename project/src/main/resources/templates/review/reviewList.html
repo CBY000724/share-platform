@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${myReviewList == true ? '내가 작성한 전체 후기' : (detail == true ? (manageReview == true ? '내 후기 상세' : '후기 상세') : (itemId != null ? '물품별 후기 목록' : '전체 후기 목록'))}">후기</title>
-    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
 <body>

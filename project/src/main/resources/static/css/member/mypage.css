@@ -1,20 +1,13 @@
 /* 마이페이지 전용 스타일: 팀 공통 CSS에 영향을 주지 않도록 분리 */
-/* 흰 배경과 여백을 ITEM 화면처럼 맞춥니다. 이 클래스는 마이페이지에만 붙입니다. */
+/* 마이페이지의 배경도 공통 색상을 사용합니다. */
 body.mypage-screen {
-    background: #ffffff;
+    background: var(--color-background);
     color: #333333;
     font-size: 14px;
     font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 /* 화면의 약 70%를 사용하고, 본문 오른쪽에 사이드바를 배치합니다. */
 .mypage {
-    /* ITEM 화면과 같은 보라색과 연한 회색을 마이페이지 안에서만 사용합니다. */
-    --color-primary: #5f26ff;
-    --color-primary-hover: #4918d6;
-    --color-text: #333333;
-    --color-muted: #666666;
-    --color-border: #f2f2f2;
-    --color-background: #f4f0ff;
     color: var(--color-text);
     width: 70%;
     max-width: none;
@@ -30,19 +23,34 @@ body.mypage-screen {
     border-radius: 12px;
     background: #ffffff;
 }
-/* 내 정보 아래의 네 메뉴는 ITEM 목록처럼 카드로 나란히 배치합니다. */
+/* 바로가기 네 개는 2×2로, 후기는 그 아래 본문 전체 폭으로 표시합니다. */
 .mypage .stack {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 24px;
     min-width: 0;
-    align-items: start;
 }
-.mypage #profile { grid-column: 1 / -1; }
-.mypage .stack > .card { min-width: 0; padding: 20px; }
-.mypage .stack > .card:not(#profile) { min-height: 190px; }
-.mypage .stack > .card:not(#profile) h2 { font-size: 16px; }
-.mypage .stack > .card:not(#profile) .mypage-section-header { gap: 8px; margin-bottom: 20px; }
+.mypage .stack > .card { min-width: 0; padding: 24px; }
+.mypage-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+.mypage .mypage-shortcut {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    min-height: 200px;
+    padding: 24px;
+}
+.mypage-shortcut .mypage-section-header { width: 100%; gap: 8px; margin: 0; }
+.mypage .mypage-shortcut h2 { font-size: 16px; }
+.mypage-shortcut p { margin: 0; }
+.mypage-shortcut > .btn,
+.mypage-shortcut > button { margin-top: auto; }
+.mypage-reviews .mypage-section-header > .btn { margin-left: auto; }
 .mypage h2 { font-size: 20px; font-weight: 700; }
 .mypage .btn,
 .mypage button {
@@ -51,19 +59,19 @@ body.mypage-screen {
     font-weight: 600;
 }
 .mypage .btn-outline {
-    border-color: #5f26ff;
+    border-color: var(--color-primary);
     color: #ffffff;
-    background: #5f26ff;
+    background: var(--color-primary);
 }
-.mypage .btn-outline:hover { background: #4918d6; color: #ffffff; }
+.mypage .btn-outline:hover { background: var(--color-primary-hover); color: #ffffff; }
 .mypage input[type="file"] { background: #f7f7f7; border-color: #dddddd; }
 .mypage input::file-selector-button {
     padding: 6px 10px;
     margin-right: 8px;
     border: 0;
     border-radius: 6px;
-    background: #f4f0ff;
-    color: #5f26ff;
+    background: var(--color-layout-background);
+    color: var(--color-primary);
     cursor: pointer;
 }
 .mypage-section-header {
@@ -103,14 +111,14 @@ body.mypage-screen {
     height: 64px;
     margin: 0 auto 16px;
     border-radius: 50%;
-    background: #f4f0ff;
-    color: #5f26ff;
+    background: var(--color-layout-background);
+    color: var(--color-primary);
     font-size: 26px;
     font-weight: 700;
 }
 .mypage-nav { display: grid; gap: 8px; margin: 24px 0 0; text-align: left; }
 .mypage-nav a { padding: 12px 16px; border-radius: 8px; color: #333333; font-size: 15px; font-weight: 500; text-decoration: none; }
-.mypage-nav a:hover, .mypage-nav a:focus-visible { background: #f4f0ff; color: #5f26ff; }
+.mypage-nav a:hover, .mypage-nav a:focus-visible { background: var(--color-layout-background); color: var(--color-primary); }
 .mypage-info { margin: 0; }
 .mypage-info > div {
     display: grid;
@@ -125,7 +133,7 @@ body.mypage-screen {
 .mypage-activity { padding: 20px; border-radius: var(--radius); background: var(--color-background); }
 .mypage-activity h3 { margin: 12px 0 8px; }
 .mypage-activity p { margin-bottom: 0; font-size: 14px; }
-.mypage-badge { padding: 4px 10px; border-radius: 8px; background: #f4f0ff; color: #5f26ff; font-size: 12px; font-weight: 600; }
+.mypage-badge { padding: 4px 10px; border-radius: 8px; background: var(--color-layout-background); color: var(--color-primary); font-size: 12px; font-weight: 600; }
 .mypage section { scroll-margin-top: 24px; }
 .mypage-withdrawal summary { color: var(--color-danger); font-weight: 600; cursor: pointer; }
 .mypage-withdrawal[open] summary { margin-bottom: 16px; }
