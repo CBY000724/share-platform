@@ -1,6 +1,7 @@
 package com.example.project.admin.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 
 import com.example.project.admin.dto.AdminMemberDto;
 import com.example.project.admin.dto.AdminRentalDto;
@@ -41,11 +42,47 @@ public class AdminService {
             boolean matchedName = member.getName().toLowerCase(Locale.ROOT).contains(search);
             if (matchedUsername || matchedName) {
                 AdminMemberDto dto = new AdminMemberDto(member.getId(), member.getUsername(), member.getName(),
-                        member.getEmail(), member.getRole(), member.getJoinedAt());
+                        member.getEmail(), member.getRole(), member.getJoinedAt(), member.isSuspended(),
+                        member.isPermanentlySuspended(), member.getSuspendedUntil(), member.getSuspensionReason());
                 result.add(dto);
             }
         }
         return result;
+    }
+
+    @Transactional
+    public void suspendMember(Long id, int days, String reason, String adminUsername) {
+        checkAdmin(adminUsername);
+        if (days != 0 && days != 3 && days != 7) {
+            throw new IllegalArgumentException("정지 기간은 3일, 7일, 영구 정지만 가능합니다.");
+        }
+        if (reason == null || reason.isBlank() || reason.trim().length() > 500) {
+            throw new IllegalArgumentException("정지 사유를 1~500자로 입력하세요.");
+        }
+        MemberEntity member = findTarget(id);
+        member.suspend(reason.trim(), days, adminUsername);
+    }
+
+    @Transactional
+    public void releaseSuspension(Long id, String adminUsername) {
+        checkAdmin(adminUsername);
+        findTarget(id).releaseSuspension();
+    }
+
+    private void checkAdmin(String username) {
+        MemberEntity admin = memberRepository.findByUsername(username).orElse(null);
+        if (admin == null || !"ADMIN".equals(admin.getRole()) || admin.isSuspended()) {
+            throw new AccessDeniedException("관리자만 처리할 수 있습니다.");
+        }
+    }
+
+    private MemberEntity findTarget(Long id) {
+        MemberEntity member = memberRepository.findById(id).orElse(null);
+        if (member == null) throw new IllegalArgumentException("회원을 찾을 수 없습니다.");
+        if ("ADMIN".equals(member.getRole())) {
+            throw new IllegalArgumentException("관리자 계정은 정지·해제 대상에서 제외됩니다.");
+        }
+        return member;
     }
 
     public List<AdminRentalDto> findRentals() {

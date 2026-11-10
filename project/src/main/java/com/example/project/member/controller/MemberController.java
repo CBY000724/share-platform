@@ -1,6 +1,8 @@
 package com.example.project.member.controller;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpSession;
+import com.example.project.member.security.MemberLoginSuccessHandler;
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.dto.MemberReviewDto;
@@ -36,10 +38,11 @@ public class MemberController {
     // 회원가입 처리
     @PostMapping("/signup")
     public String signup(@RequestParam String username, @RequestParam String password,
+                         @RequestParam(defaultValue = "") String passwordConfirm,
                          @RequestParam String name, @RequestParam String email,
                          RedirectAttributes flash) {
         try {
-            service.signup(username, password, name, email);
+            service.signup(username, password, passwordConfirm, name, email);
         } catch (IllegalArgumentException e) {
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/member/signup";
@@ -55,6 +58,24 @@ public class MemberController {
     @GetMapping("/login")
     public String loginForm() {
         return "member/login";
+    }
+
+    @GetMapping("/suspended")
+    public String suspensionNotice(HttpServletRequest request, HttpServletResponse response, Model model) {
+        response.setHeader("Cache-Control", "no-store");
+        HttpSession session = request.getSession(false);
+        Object id = session == null ? null : session.getAttribute(
+                MemberLoginSuccessHandler.NOTICE_MEMBER_ID);
+        if (!(id instanceof Long)) return "redirect:/member/login";
+        MemberEntity member;
+        try {
+            member = service.find((Long) id);
+        } catch (IllegalArgumentException e) {
+            session.removeAttribute(MemberLoginSuccessHandler.NOTICE_MEMBER_ID);
+            return "redirect:/member/login";
+        }
+        model.addAttribute("member", member);
+        return "member/suspended";
     }
 
     // POST /member/login은 SecurityConfig에 지정한 Spring Security가 처리합니다.
@@ -86,22 +107,118 @@ public class MemberController {
         return "member/edit";
     }
 
-    // 이름과 이메일 수정
+    // 로그인 회원의 닉네임만 수정합니다. 이메일은 요청값으로 받지 않습니다.
     @PostMapping("/me/edit")
-    public String edit(@RequestParam String name, @RequestParam String email,
+    public String edit(@RequestParam String name,
                        Principal principal, RedirectAttributes flash) {
         Long id = memberId(principal);
         if (id == null) {
             return "redirect:/member/login";
         }
         try {
-            service.update(id, name, email);
+            service.updateName(id, name);
         } catch (IllegalArgumentException e) {
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/member/me/edit";
         }
         flash.addFlashAttribute("message", "회원 정보를 수정했습니다.");
         return "redirect:/member/me";
+    }
+
+    // 이 세 값은 서버 세션에만 보관하며, HTML이나 URL로 전달하지 않습니다.
+    private static final String PASSWORD_MEMBER_ID = "passwordVerifiedMemberId";
+    private static final String PASSWORD_VERIFIED_AT = "passwordVerifiedAt";
+    private static final String PASSWORD_VERIFIED_HASH = "passwordVerifiedHash";
+    private static final long PASSWORD_VERIFY_MILLIS = 5 * 60 * 1000L;
+
+    @GetMapping("/me/password/verify")
+    public String passwordVerifyForm(HttpSession session) {
+        clearPasswordVerification(session);
+        return "member/password-verify";
+    }
+
+    @PostMapping("/me/password/verify")
+    public String verifyPassword(@RequestParam(defaultValue = "") String currentPassword,
+                                 Principal principal, HttpSession session, RedirectAttributes flash) {
+        clearPasswordVerification(session);
+        Long id = memberId(principal);
+        if (id == null) return "redirect:/member/login";
+        try {
+            String verifiedHash = service.verifyCurrentPassword(id, currentPassword);
+            session.setAttribute(PASSWORD_MEMBER_ID, id);
+            session.setAttribute(PASSWORD_VERIFIED_AT, System.currentTimeMillis());
+            session.setAttribute(PASSWORD_VERIFIED_HASH, verifiedHash);
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+            return "redirect:/member/me/password/verify";
+        }
+        return "redirect:/member/me/password";
+    }
+
+    @GetMapping("/me/password")
+    public String passwordForm(Principal principal, HttpSession session, RedirectAttributes flash) {
+        Long id = memberId(principal);
+        if (id == null) return "redirect:/member/login";
+        if (!hasPasswordVerification(session, id)) {
+            Object verifiedAt = session.getAttribute(PASSWORD_VERIFIED_AT);
+            if (verifiedAt instanceof Long
+                    && System.currentTimeMillis() - (Long) verifiedAt >= PASSWORD_VERIFY_MILLIS) {
+                flash.addFlashAttribute("error", "확인 시간이 만료되었습니다. 현재 비밀번호를 다시 입력해 주세요.");
+            } else {
+                flash.addFlashAttribute("error", "현재 비밀번호를 먼저 확인해 주세요.");
+            }
+            clearPasswordVerification(session);
+            return "redirect:/member/me/password/verify";
+        }
+        return "member/password";
+    }
+
+    @PostMapping("/me/password")
+    public String changePassword(@RequestParam(defaultValue = "") String newPassword,
+                                 @RequestParam(defaultValue = "") String passwordConfirm,
+                                 Principal principal, HttpServletRequest request, HttpServletResponse response,
+                                 HttpSession session, RedirectAttributes flash) {
+        Long id = memberId(principal);
+        if (id == null) return "redirect:/member/login";
+        if (!hasPasswordVerification(session, id)) {
+            Object verifiedAt = session.getAttribute(PASSWORD_VERIFIED_AT);
+            if (verifiedAt instanceof Long
+                    && System.currentTimeMillis() - (Long) verifiedAt >= PASSWORD_VERIFY_MILLIS) {
+                flash.addFlashAttribute("error", "확인 시간이 만료되었습니다. 현재 비밀번호를 다시 입력해 주세요.");
+            } else {
+                flash.addFlashAttribute("error", "현재 비밀번호를 먼저 확인해 주세요.");
+            }
+            clearPasswordVerification(session);
+            return "redirect:/member/me/password/verify";
+        }
+        try {
+            service.changePassword(id, (String) session.getAttribute(PASSWORD_VERIFIED_HASH), newPassword, passwordConfirm);
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+            return "redirect:/member/me/password";
+        }
+        clearPasswordVerification(session);
+        new SecurityContextLogoutHandler().logout(request, response, null);
+        flash.addFlashAttribute("message", "비밀번호를 변경했습니다. 새 비밀번호로 로그인해 주세요.");
+        return "redirect:/member/login";
+    }
+
+    private boolean hasPasswordVerification(HttpSession session, Long id) {
+        Object verifiedId = session.getAttribute(PASSWORD_MEMBER_ID);
+        Object verifiedAt = session.getAttribute(PASSWORD_VERIFIED_AT);
+        Object verifiedHash = session.getAttribute(PASSWORD_VERIFIED_HASH);
+        if (!id.equals(verifiedId) || !(verifiedAt instanceof Long) || !(verifiedHash instanceof String)) {
+            return false;
+        }
+        long elapsed = System.currentTimeMillis() - (Long) verifiedAt;
+        return elapsed >= 0 && elapsed < PASSWORD_VERIFY_MILLIS
+                && service.find(id).getPasswordHash().equals(verifiedHash);
+    }
+
+    private void clearPasswordVerification(HttpSession session) {
+        session.removeAttribute(PASSWORD_MEMBER_ID);
+        session.removeAttribute(PASSWORD_VERIFIED_AT);
+        session.removeAttribute(PASSWORD_VERIFIED_HASH);
     }
 
     // 비밀번호 확인 후 회원 탈퇴

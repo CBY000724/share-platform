@@ -4,6 +4,8 @@ package com.example.project.review.dto;
 import com.example.project.review.entity.ReviewEntity;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
+
 @Getter
 public class ReviewResponse {
     private Long id;
@@ -13,6 +15,9 @@ public class ReviewResponse {
     private Long rentalId;
     private String content;
     private int rating;
+    private String itemTitle;
+    private LocalDateTime rentalStartDate;
+    private LocalDateTime rentalEndDate;
 
     public ReviewResponse(ReviewEntity reviewEntity) {
         this.id = reviewEntity.getId();
@@ -22,5 +27,13 @@ public class ReviewResponse {
         this.rentalId = reviewEntity.getRental().getId();
         this.content = reviewEntity.getContent();
         this.rating = reviewEntity.getRating();
+    }
+
+    public static ReviewResponse withRentalDetails(ReviewEntity review) {
+        ReviewResponse response = new ReviewResponse(review);
+        response.itemTitle = review.getItem().getTitle();
+        response.rentalStartDate = review.getRental().getRentalStartDate();
+        response.rentalEndDate = review.getRental().getRentalEndDate();
+        return response;
     }
 }

@@ -10,6 +10,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.multipart.support.MultipartFilter;
+import com.example.project.member.security.MemberLoginSuccessHandler;
+import com.example.project.member.security.MemberSuspensionFilter;
+import com.example.project.member.repository.MemberRepository;
 
 @Configuration
 @EnableWebSecurity
@@ -22,18 +25,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http,
+            MemberLoginSuccessHandler loginHandler) throws Exception {
 
         // 공개 물품 상세에서도 로그인 정보와 찜 폼의 CSRF 토큰을 사용합니다.
-        http.securityMatcher("/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
+        http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
                 "/reviews", "/reviews/**", "/items/item/{id}");
 
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
-                .requestMatchers("/member/signup", "/member/login", "/css/**", "/h2-console/**").permitAll()
+                .requestMatchers("/member/signup", "/member/login", "/member/suspended", "/css/**", "/h2-console/**").permitAll()
                 .requestMatchers("/member/me/**", "/rental/**").authenticated()
                 // 작성 화면도 GET이므로 공개 조회 규칙보다 먼저 검사합니다.
-                .requestMatchers("/reviews/page", "/reviews/*/edit").authenticated()
+                .requestMatchers("/reviews/page", "/reviews/*/edit", "/reviews/my", "/reviews/my/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/**").permitAll()
                 // 등록, 수정, 삭제 등 앞의 공개 조회 규칙에 해당하지 않는 요청은 로그인이 필요합니다.
                 .requestMatchers("/reviews", "/reviews/**").authenticated()
@@ -46,7 +50,7 @@ public class SecurityConfig {
         http.formLogin(auth -> auth
                 .loginPage("/member/login")
                 .loginProcessingUrl("/member/login")
-                .defaultSuccessUrl("/member/me", true)
+                .successHandler(loginHandler)
                 .failureUrl("/member/login?error")
                 .permitAll());
 
@@ -59,6 +63,18 @@ public class SecurityConfig {
                 .deleteCookies("JSESSIONID"));
 
         return http.build();
+    }
+
+    @Bean
+    public FilterRegistrationBean<MemberSuspensionFilter> memberSuspensionFilter(
+            MemberRepository repository,
+            MemberLoginSuccessHandler loginHandler) {
+        MemberSuspensionFilter filter = new MemberSuspensionFilter(repository, loginHandler);
+        FilterRegistrationBean<MemberSuspensionFilter> registration = new FilterRegistrationBean<>(filter);
+        // Security가 로그인 정보를 읽은 다음, Controller가 실행되기 전에 검사합니다.
+        registration.setOrder(-90);
+        registration.addUrlPatterns("/*");
+        return registration;
     }
 
     @Bean

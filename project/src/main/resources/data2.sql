@@ -116,6 +116,11 @@ INSERT INTO rental (item_id, member_id, requested_at, rental_start_date, rental_
 VALUES
     ((SELECT item_id FROM item WHERE title='박지호의 전동 드릴 세트'), (SELECT id FROM member WHERE username='test5'), TIMESTAMP '2026-10-01 09:00:00', TIMESTAMP '2026-10-05 09:00:00', TIMESTAMP '2026-10-07 18:00:00', '반납', TIMESTAMP '2026-10-02 10:00:00', TIMESTAMP '2026-10-07 17:30:00', '사용을 마치고 정상 반납했습니다.');
 
+-- test5 후기 미작성 예시. 전동 드릴 세트의 후기 작성 완료 건과 함께 확인할 수 있습니다.
+INSERT INTO rental (item_id, member_id, requested_at, rental_start_date, rental_end_date, rental_status, approved_at, returned_at, request_content)
+VALUES
+    ((SELECT item_id FROM item WHERE title='최유진의 캠핑 랜턴'), (SELECT id FROM member WHERE username='test5'), TIMESTAMP '2026-10-24 09:00:00', TIMESTAMP '2026-10-30 09:00:00', TIMESTAMP '2026-11-02 18:00:00', '반납', TIMESTAMP '2026-10-25 10:00:00', TIMESTAMP '2026-11-02 17:30:00', '캠핑에서 사용하고 정상 반납했습니다.');
+
 INSERT INTO rental (item_id, member_id, requested_at, rental_start_date, rental_end_date, rental_status, request_content)
 VALUES
     ((SELECT item_id FROM item WHERE title='최유진의 캠핑 랜턴'), (SELECT id FROM member WHERE username='test1'), TIMESTAMP '2026-10-03 09:00:00', TIMESTAMP '2026-10-10 09:00:00', TIMESTAMP '2026-10-12 18:00:00', '대여불가', '일정이 맞지 않아 대여가 어렵다는 안내를 받았습니다.');

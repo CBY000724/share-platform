@@ -6,6 +6,7 @@ import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.service.RentalRequestService;
 import com.example.project.rental.service.RentalSelectService;
 import com.example.project.rental.service.RentalStatusService;
+import com.example.project.review.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,6 +25,7 @@ public class RentalController {
     private final RentalSelectService rentalSelectService;
     private final RentalStatusService rentalStatusService;
     private final ItemService itemService;
+    private final ReviewService reviewService;
 
     // INSERT FORM
     // 대여 신청서
@@ -128,7 +130,13 @@ public class RentalController {
 
         // 신청서 하나의 상세페이지 (있으면 보여주기)
         rentalSelectService.borrowerRequestSelectOne(rentalId,username)
-                .ifPresent(requestDetail->{ model.addAttribute("detail",requestDetail);});
+                .ifPresent(requestDetail -> {
+                    model.addAttribute("detail", requestDetail);
+                    if ("반납".equals(requestDetail.getRentalStatus())) {
+                        reviewService.findMyReviewId(rentalId, username)
+                                .ifPresent(id -> model.addAttribute("existingReviewId", id));
+                    }
+                });
 
         return "rental/borrowerRequestDetail";
     }

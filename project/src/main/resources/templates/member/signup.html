@@ -16,7 +16,7 @@
 
             <label>아이디<input name="username" required pattern="[A-Za-z0-9_]{4,40}" minlength="4" maxlength="40" autocomplete="username"></label>
             <label>비밀번호<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
-            <p class="help-text">비밀번호는 8자 이상이며 최대 72바이트입니다. 한글은 한 글자당 보통 3바이트입니다.</p>
+            <label>비밀번호 확인<input type="password" name="passwordConfirm" required minlength="8" maxlength="128" autocomplete="new-password"></label>
             <label>이름<input name="name" required maxlength="50" autocomplete="name"></label>
             <label>이메일<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
             <button>가입하기</button>

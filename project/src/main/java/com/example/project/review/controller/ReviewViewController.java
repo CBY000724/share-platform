@@ -5,6 +5,7 @@ import com.example.project.review.dto.ReviewResponse;
 import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.service.ReviewService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/reviews")
@@ -30,6 +32,10 @@ public class ReviewViewController {
         if (rentalId == null) {
             return "redirect:/rental/borrower-list";
         }
+        Optional<Long> existingReviewId = reviewService.findMyReviewId(rentalId, principal.getName());
+        if (existingReviewId.isPresent()) {
+            return "redirect:/reviews/my/" + existingReviewId.get();
+        }
 
         // 작성 화면에서도 대여자, 반납 상태, 중복 여부를 검사합니다.
         model.addAttribute("itemTitle", reviewService.getReviewableItemTitle(rentalId, principal.getName()));
@@ -37,12 +43,13 @@ public class ReviewViewController {
         return "review/review"; // templates/review/review.html 을 찾아감 (.html 제외)
     }
 
-    // 일반 폼으로 등록하고 새로고침 시 중복 제출을 피하도록 목록으로 이동합니다.
+    // 새 후기와 이미 작성한 후기 모두 같은 상세 화면으로 이동합니다.
     @PostMapping
     public String createReview(@ModelAttribute ReviewCreateRequest request, Principal principal,
                                RedirectAttributes flash) {
+        Long reviewId;
         try {
-            reviewService.createReview(principal.getName(), request);
+            reviewId = reviewService.createReview(principal.getName(), request);
         } catch (ResponseStatusException error) {
             if (error.getStatusCode() != HttpStatus.BAD_REQUEST || request.getRentalId() == null) {
                 throw error;
@@ -52,14 +59,33 @@ public class ReviewViewController {
             flash.addFlashAttribute("content", request.getContent());
             flash.addFlashAttribute("rating", request.getRating());
             return "redirect:/reviews/page";
+        } catch (DataIntegrityViolationException error) {
+            // 동시 등록에서 DB 제약에 걸린 경우, 저장 트랜잭션이 끝난 뒤 기존 후기를 찾습니다.
+            Optional<Long> existingReviewId = reviewService.findMyReviewId(request.getRentalId(), principal.getName());
+            if (existingReviewId.isEmpty()) {
+                throw error;
+            }
+            reviewId = existingReviewId.get();
         }
-        flash.addFlashAttribute("message", "후기가 등록되었습니다.");
-        return "redirect:/reviews";
+        return "redirect:/reviews/my/" + reviewId;
+    }
+
+    @GetMapping("/my")
+    public String myReviews(Principal principal, Model model) {
+        model.addAttribute("myReviewList", true);
+        return showReviews(reviewService.getMyReviews(principal.getName()), model);
+    }
+
+    @GetMapping("/my/{id}")
+    public String myReviewDetail(@PathVariable Long id, Principal principal, Model model) {
+        model.addAttribute("detail", true);
+        model.addAttribute("manageReview", true);
+        return showReviews(List.of(reviewService.getMyReview(id, principal.getName())), model);
     }
 
     @GetMapping("/{id}/edit")
     public String editPage(@PathVariable Long id, Principal principal, Model model) {
-        ReviewResponse review = reviewService.getReviewForEdit(id, principal.getName());
+        ReviewResponse review = reviewService.getMyReview(id, principal.getName());
         model.addAttribute("reviewId", id);
         if (!model.containsAttribute("content")) {
             model.addAttribute("content", review.getContent());
@@ -83,39 +109,38 @@ public class ReviewViewController {
             return "redirect:/reviews/" + id + "/edit";
         }
         flash.addFlashAttribute("message", "후기가 수정되었습니다.");
-        return "redirect:/reviews/" + id;
+        return "redirect:/reviews/my/" + id;
     }
 
     @PostMapping("/{id}/delete")
     public String deleteReview(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
         reviewService.deleteReview(id, principal.getName());
         flash.addFlashAttribute("message", "후기가 삭제되었습니다.");
-        return "redirect:/reviews";
+        return "redirect:/reviews/my";
     }
 
     // 전체 후기 목록과 단건 화면에서 같은 후기 카드를 사용합니다.
     @GetMapping
-    public String allReviews(Principal principal, Model model) {
-        return showReviews(reviewService.getAllReviews(), principal, model);
+    public String allReviews(Model model) {
+        return showReviews(reviewService.getAllReviews(), model);
     }
 
     @GetMapping("/{id}")
-    public String reviewDetail(@PathVariable Long id, Principal principal, Model model) {
+    public String reviewDetail(@PathVariable Long id, Model model) {
+        ReviewResponse review = reviewService.getReview(id);
         model.addAttribute("detail", true);
-        return showReviews(List.of(reviewService.getReview(id)), principal, model);
+        model.addAttribute("detailItemId", review.getItemId());
+        return showReviews(List.of(review), model);
     }
 
     @GetMapping("/items/{itemId}")
-    public String reviewListByItem(@PathVariable Long itemId, Principal principal, Model model) {
+    public String reviewListByItem(@PathVariable Long itemId, Model model) {
         model.addAttribute("itemId", itemId);
-        return showReviews(reviewService.getReviewsByItem(itemId), principal, model);
+        return showReviews(reviewService.getReviewsByItem(itemId), model);
     }
 
-    private String showReviews(List<ReviewResponse> reviews, Principal principal, Model model) {
+    private String showReviews(List<ReviewResponse> reviews, Model model) {
         model.addAttribute("reviews", reviews);
-        if (principal != null) {
-            model.addAttribute("currentMemberId", reviewService.getCurrentMemberId(principal.getName()));
-        }
         return "review/reviewList";
     }
 }

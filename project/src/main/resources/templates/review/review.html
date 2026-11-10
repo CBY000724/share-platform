@@ -1,24 +1,36 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>후기 작성</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${reviewId != null ? '후기 수정' : '후기 작성'}">후기 작성</title>
     <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
 <body>
-<main class="container container-sm">
-    <div class="card">
-        <h1 th:text="${reviewId != null ? '후기 수정하기' : '후기 작성하기'}">후기 작성하기</h1>
+<main class="container review-page review-form-page">
+    <div class="card stack">
+        <header class="review-heading">
+            <p class="review-label">물품 후기</p>
+            <h1 th:text="${reviewId != null ? '후기 수정하기' : '후기 작성하기'}">후기 작성하기</h1>
+            <p class="text-muted"
+               th:text="${reviewId != null ? '평점과 내용을 수정할 수 있어요.' : '빌린 물품은 어땠나요? 다음 이용자에게 경험을 공유해 주세요.'}">
+                빌린 물품은 어땠나요?
+            </p>
+        </header>
 
         <div th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></div>
 
-        <p th:if="${itemTitle != null}" th:text="${itemTitle}">대여한 물품명</p>
+        <div class="review-item" th:if="${itemTitle != null}">
+            <span class="text-muted">대여한 물품</span>
+            <strong th:text="${itemTitle}">물품명</strong>
+        </div>
         <!-- Thymeleaf의 POST 폼에 Spring Security가 CSRF 토큰을 추가합니다. -->
         <form class="stack" method="post"
               th:action="${reviewId != null} ? @{/reviews/{id}/edit(id=${reviewId})} : @{/reviews}">
             <input th:if="${reviewId == null}" type="hidden" name="rentalId" th:value="${rentalId}">
 
-            <div>
+            <div class="review-field">
                 <label for="rating">평점</label>
                 <select id="rating" name="rating" required>
                     <option value="" disabled th:selected="${rating == null or rating < 1 or rating > 5}">평점을 선택하세요 (1 ~ 5점)</option>
@@ -28,15 +40,15 @@
                 </select>
             </div>
 
-            <div>
+            <div class="review-field">
                 <label for="content">후기 내용</label>
                 <textarea id="content" name="content" th:text="${content}"
-                          placeholder="물품 사용 경험과 소감을 자유롭게 남겨주세요." required></textarea>
+                          placeholder="물품 상태와 실제 사용 경험을 남겨주세요." required></textarea>
             </div>
 
-            <div class="actions" style="justify-content: flex-end; margin-top: 8px;">
-                <a th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
-                   class="btn btn-secondary">취소</a>
+            <div class="actions review-form-actions">
+                <a th:href="${reviewId != null} ? @{/reviews/my/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
+                   class="btn btn-outline">취소</a>
                 <button type="submit" class="btn" th:text="${reviewId != null ? '후기 수정' : '후기 등록'}">후기 등록</button>
             </div>
         </form>
