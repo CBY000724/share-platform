@@ -27,7 +27,7 @@
             <div class="card-topline">
                 <div>
                     <p class="card-kicker">신청한 물품</p>
-                    <h2 th:text="${detail.itemTitle}">물품명</h2>
+                    <a th:href="@{/items/item/{id}(id=${detail.itemId})}"><h2 th:text="${detail.itemTitle}">물품명</h2></a>
                 </div>
                 <span class="status-pill" th:text="${detail.rentalStatus}">상태</span>
             </div>
