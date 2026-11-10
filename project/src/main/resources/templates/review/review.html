@@ -35,7 +35,7 @@
             </div>
 
             <div class="actions" style="justify-content: flex-end; margin-top: 8px;">
-                <a th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
+                <a th:href="${reviewId != null} ? @{/reviews/my/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
                    class="btn btn-secondary">취소</a>
                 <button type="submit" class="btn" th:text="${reviewId != null ? '후기 수정' : '후기 등록'}">후기 등록</button>
             </div>

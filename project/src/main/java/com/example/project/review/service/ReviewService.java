@@ -10,13 +10,13 @@ import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,21 +34,23 @@ public class ReviewService {
     }
 
     @Transactional
-    public ReviewResponse createReview(String username, ReviewCreateRequest request) {
-        // 저장 전에 후기 입력값을 확인합니다.
-        validateReviewInput(request.getContent(), request.getRating());
+    public Long createReview(String username, ReviewCreateRequest request) {
         MemberEntity member = findCurrentMember(username);
-        // 작성 화면을 연 뒤 대여 상태나 리뷰 존재 여부가 바뀌었을 수 있어 등록 시 다시 검사합니다.
+        // 등록할 때도 본인 대여인지와 반납 상태를 확인합니다.
         RentalEntity rental = findReviewableRental(request.getRentalId(), member);
 
-        ReviewEntity review = new ReviewEntity(member, rental, request.getContent(), request.getRating());
-
-        try {
-            // DB 유일 제약 위반을 요청 처리 중 확인할 수 있게 즉시 반영합니다.
-            return new ReviewResponse(reviewRepository.saveAndFlush(review));
-        } catch (DataIntegrityViolationException exception) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "이 대여 건에는 이미 후기가 있습니다.", exception);
+        Optional<ReviewEntity> existingReview = reviewRepository.findByRentalId(rental.getId());
+        if (existingReview.isPresent()) {
+            ReviewEntity review = existingReview.get();
+            if (!review.getMember().getId().equals(member.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "이 대여 건에는 이미 후기가 있습니다.");
+            }
+            return review.getId();
         }
+
+        validateReviewInput(request.getContent(), request.getRating());
+        ReviewEntity review = new ReviewEntity(member, rental, request.getContent(), request.getRating());
+        return reviewRepository.saveAndFlush(review).getId();
     }
 
     private RentalEntity findReviewableRental(Long rentalId, MemberEntity member) {
@@ -64,9 +66,6 @@ public class ReviewService {
         }
         if (!"반납".equals(rental.getRentalStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "반납이 완료된 대여 건에만 후기를 작성할 수 있습니다.");
-        }
-        if (reviewRepository.existsByRentalId(rentalId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "이 대여 건에는 이미 후기가 있습니다.");
         }
         return rental;
     }
@@ -101,17 +100,25 @@ public class ReviewService {
         return new ReviewResponse(review);
     }
 
-    // 수정 화면을 열 때도 작성자인지 확인합니다.
-    public ReviewResponse getReviewForEdit(Long id, String username) {
+    // 내 후기 상세와 수정 화면에서 작성자를 확인합니다.
+    public ReviewResponse getMyReview(Long id, String username) {
         ReviewEntity review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
         checkReviewOwner(review, username);
         return new ReviewResponse(review);
     }
 
-    // 목록에서는 현재 회원의 후기에만 수정·삭제 버튼을 표시합니다.
-    public Long getCurrentMemberId(String username) {
-        return memberRepository.findByUsername(username).map(MemberEntity::getId).orElse(null);
+    // 해당 대여 건에 로그인한 회원이 쓴 후기만 찾습니다.
+    public Optional<Long> findMyReviewId(Long rentalId, String username) {
+        Optional<ReviewEntity> existingReview = reviewRepository.findByRentalId(rentalId);
+        if (existingReview.isEmpty()) {
+            return Optional.empty();
+        }
+        ReviewEntity review = existingReview.get();
+        if (!review.getMember().getId().equals(findCurrentMember(username).getId())) {
+            return Optional.empty();
+        }
+        return Optional.of(review.getId());
     }
 
     // 4. 수정 (Update)
