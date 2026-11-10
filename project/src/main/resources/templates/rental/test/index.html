@@ -3,76 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="대여 영역 공통 UI 스타일 미리보기">
-  <title>대여 화면 UI 미리보기</title>
+  <meta name="description" content="대여 신청 및 물품 관리 정적 미리보기">
+  <title>대여 관리 · Share</title>
   <link rel="stylesheet" href="./rental-preview.css">
   <link rel="stylesheet" href="./common2.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Share 홈">
-      <span class="brand-mark">S</span><span>share<span class="brand-dot">.</span></span>
-    </a>
-    <nav class="main-nav" aria-label="주 메뉴">
-      <a href="#items">물건 둘러보기</a><a class="active" href="#rentals">대여 관리</a><a href="#reviews">리뷰</a>
-    </nav>
+    <a class="brand" href="#top" aria-label="Share 홈"><span class="brand-mark">S</span><span>share<span class="brand-dot">.</span></span></a>
+    <nav class="main-nav" aria-label="주 메뉴"><a href="#items">물건 둘러보기</a><a class="active" href="#rentals">대여 관리</a><a href="#reviews">리뷰</a></nav>
     <div class="user-menu"><span class="avatar">김</span><span>김민지</span><span class="chevron">⌄</span></div>
   </header>
 
   <main id="top" class="page-shell">
-    <div class="breadcrumbs"><span>홈</span><span>/</span><strong>대여 관리</strong></div>
+    <div class="breadcrumbs"><a href="#top">홈</a><span>/</span><strong>대여 관리</strong></div>
     <section class="page-heading" id="rentals">
-      <div><p class="eyebrow">MY RENTALS</p><h1>대여 관리</h1><p class="heading-copy">신청한 대여와 내 물건의 대여 현황을 확인할 수 있어요.</p></div>
-      <a class="button button-primary" href="#request-form"><span class="plus">＋</span> 대여 신청하기</a>
+      <div><p class="eyebrow">RENTAL DESK</p><h1>대여 관리</h1><p class="heading-copy">내가 보낸 신청과 내 물품에 들어온 대여 요청을 관리해요.</p></div>
+      <button class="button button-primary" type="button" data-open-request><span class="plus">+</span> 대여 신청</button>
     </section>
 
-    <section class="summary-grid" aria-label="대여 요약">
-      <article class="summary-card"><span class="summary-icon blue">↗</span><div><p>내가 신청한 대여</p><strong>3<span>건</span></strong></div><span class="summary-note">진행 중 2건</span></article>
-      <article class="summary-card"><span class="summary-icon violet">▣</span><div><p>내 물건 대여</p><strong>5<span>건</span></strong></div><span class="summary-note">확인 필요 1건</span></article>
-      <article class="summary-card"><span class="summary-icon green">★</span><div><p>받은 평균 별점</p><strong>4.8</strong></div><span class="summary-note">리뷰 12개</span></article>
-    </section>
+    <div class="role-switch" role="tablist" aria-label="대여 관리 보기">
+      <button class="role-tab active" type="button" role="tab" aria-selected="true" data-role="borrower">내 신청</button>
+      <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="lender">내 물품 관리 <span class="role-count">2</span></button>
+    </div>
 
-    <section class="content-card rental-list-card">
-      <div class="section-top"><div><h2>대여 내역</h2><p>대여 신청과 진행 상황을 확인하세요.</p></div><button class="filter-button" type="button">전체 기간 <span>⌄</span></button></div>
-      <div class="tabs" role="tablist" aria-label="대여 유형"><button class="tab active" role="tab" aria-selected="true">빌린 물건 <span class="tab-count">3</span></button><button class="tab" role="tab" aria-selected="false">빌려준 물건 <span class="tab-count">5</span></button></div>
-
-      <article class="rental-row">
-        <div class="item-thumb thumb-camera" aria-hidden="true"><span>CAMERA</span></div>
-        <div class="rental-info"><div class="item-title-line"><h3>소니 미러리스 카메라 A6400</h3><span class="status status-renting">대여 중</span></div><p class="owner-line">대여자 <strong>박서준</strong><span class="dot-separator">·</span>서울 마포구</p><div class="rental-meta"><span>대여 기간 <strong>11.08 – 11.12</strong></span><span>대여료 <strong>20,000원</strong></span></div></div>
-        <a class="button button-secondary row-action" href="#details">상세 보기</a>
-      </article>
-      <article class="rental-row">
-        <div class="item-thumb thumb-drill" aria-hidden="true"><span>TOOL</span></div>
-        <div class="rental-info"><div class="item-title-line"><h3>보쉬 전동 드릴 세트</h3><span class="status status-pending">승인 대기</span></div><p class="owner-line">대여자 <strong>이하늘</strong><span class="dot-separator">·</span>서울 성동구</p><div class="rental-meta"><span>대여 기간 <strong>11.15 – 11.16</strong></span><span>대여료 <strong>8,000원</strong></span></div></div>
-        <a class="button button-secondary row-action" href="#details">상세 보기</a>
-      </article>
-      <article class="rental-row">
-        <div class="item-thumb thumb-chair" aria-hidden="true"><span>LIVING</span></div>
-        <div class="rental-info"><div class="item-title-line"><h3>캠핑 경량 체어 2개</h3><span class="status status-complete">반납 완료</span></div><p class="owner-line">대여자 <strong>정유진</strong><span class="dot-separator">·</span>서울 용산구</p><div class="rental-meta"><span>대여 기간 <strong>10.21 – 10.23</strong></span><span>대여료 <strong>12,000원</strong></span></div></div>
-        <a class="button button-review" href="#reviews">리뷰 작성</a>
-      </article>
-      <div class="pagination"><button type="button" aria-label="이전 페이지">‹</button><button class="current" type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button" aria-label="다음 페이지">›</button></div>
-    </section>
-
-    <section class="content-card request-card" id="request-form">
-      <div class="section-top"><div><p class="eyebrow">NEW REQUEST</p><h2>대여 신청 폼</h2><p>신청 화면의 입력 요소와 버튼 스타일 미리보기입니다.</p></div><span class="required-note"><i>*</i> 필수 입력</span></div>
-      <div class="form-grid">
-        <label class="field field-full"><span>대여 물건 <i>*</i></span><div class="input-like selected-item"><span class="mini-thumb thumb-camera"></span><strong>소니 미러리스 카메라 A6400</strong><span class="input-tail">변경</span></div></label>
-        <label class="field"><span>대여 시작일 <i>*</i></span><input type="text" value="2026. 11. 15" readonly><small class="input-hint">물건을 받을 날짜를 선택하세요.</small></label>
-        <label class="field"><span>반납 예정일 <i>*</i></span><input type="text" value="2026. 11. 17" readonly><small class="input-hint">반납 가능한 날짜를 선택하세요.</small></label>
-        <label class="field field-full"><span>대여 목적 <i>*</i></span><textarea readonly placeholder="물건을 어떤 용도로 사용하실지 적어주세요.">주말 촬영에 사용하려고 합니다. 깨끗하게 사용하고 약속한 날짜에 반납하겠습니다.</textarea><small class="char-count">52 / 500</small></label>
+    <section id="borrower-view" class="role-view" aria-label="내 대여 신청">
+      <div class="summary-grid">
+        <article class="summary-card"><span class="summary-icon blue">↗</span><div><p>보낸 신청</p><strong id="borrower-total">3<span>건</span></strong></div><span class="summary-note">취소 전 신청 포함</span></article>
+        <article class="summary-card"><span class="summary-icon violet">◷</span><div><p>진행 중</p><strong id="borrower-progress">2<span>건</span></strong></div><span class="summary-note">대기·대여 중</span></article>
+        <article class="summary-card"><span class="summary-icon green">✓</span><div><p>반납 완료</p><strong>1<span>건</span></strong></div><span class="summary-note">후기 작성 가능</span></article>
       </div>
-      <div class="notice-box"><span class="notice-icon">i</span><p>대여 기간과 전달 방법은 물건 소유자와 메시지로 조율할 수 있어요.</p></div>
-      <div class="form-actions"><button class="button button-secondary" type="button">취소</button><button class="button button-primary" type="button">대여 신청하기</button></div>
+      <section class="content-card rental-list-card">
+        <div class="section-top"><div><h2>내가 보낸 신청</h2><p>신청 상태를 확인하고 대기 중인 신청을 관리하세요.</p></div><button class="filter-button" type="button" id="borrower-filter">전체 상태 <span>⌄</span></button></div>
+        <div class="tabs" role="tablist" aria-label="내 신청 필터">
+          <button class="tab active" type="button" data-filter="all">전체 <span class="tab-count">3</span></button><button class="tab" type="button" data-filter="waiting">승인 대기 <span class="tab-count">1</span></button><button class="tab" type="button" data-filter="active">진행 중 <span class="tab-count">1</span></button><button class="tab" type="button" data-filter="done">완료 <span class="tab-count">1</span></button>
+        </div>
+        <div id="borrower-list">
+          <article class="rental-row" data-status="waiting"><div class="item-thumb thumb-camera"><span>CAMERA</span></div><div class="rental-info"><div class="item-title-line"><h3>소니 미러리스 카메라 A6400</h3><span class="status status-pending">승인 대기</span></div><p class="owner-line">소유자 <strong>박서준</strong><span class="dot-separator">·</span>서울 마포구</p><div class="rental-meta"><span>대여 기간<strong>11.15 – 11.17</strong></span><span>신청일<strong>11.10</strong></span></div></div><button class="button button-secondary row-action" type="button" data-detail>상세보기</button><div class="row-extra"><button class="text-action" type="button" data-edit>신청 수정</button><button class="text-action danger-text" type="button" data-cancel>신청 취소</button></div><div class="request-data" hidden>주말 촬영에 사용하려고 합니다. 깨끗하게 사용하고 약속한 날짜에 반납하겠습니다.</div></article>
+          <article class="rental-row" data-status="active"><div class="item-thumb thumb-drill"><span>TOOL</span></div><div class="rental-info"><div class="item-title-line"><h3>보쉬 충전 임팩트 드릴 세트</h3><span class="status status-renting">대여 중</span></div><p class="owner-line">소유자 <strong>이하늘</strong><span class="dot-separator">·</span>서울 성동구</p><div class="rental-meta"><span>대여 기간<strong>11.08 – 11.12</strong></span><span>대여료<strong>8,000원</strong></span></div></div><button class="button button-secondary row-action" type="button" data-detail>상세보기</button><div class="request-data" hidden>책장 조립에 사용하고 있어요. 반납 시간은 소유자와 메시지로 조율했습니다.</div></article>
+          <article class="rental-row" data-status="done"><div class="item-thumb thumb-chair"><span>LIVING</span></div><div class="rental-info"><div class="item-title-line"><h3>캠핑 경량 체어 2개</h3><span class="status status-complete">반납 완료</span></div><p class="owner-line">소유자 <strong>정유진</strong><span class="dot-separator">·</span>서울 용산구</p><div class="rental-meta"><span>대여 기간<strong>10.21 – 10.23</strong></span><span>반납일<strong>10.23</strong></span></div></div><button class="button button-review" type="button" data-toast="리뷰 작성 화면을 미리 보여드릴게요.">리뷰 작성</button><div class="request-data" hidden>가을 캠핑에 잘 사용했습니다. 고맙습니다!</div></article>
+        </div>
+        <div class="pagination"><button type="button" aria-label="이전 페이지">‹</button><button class="current" type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button" aria-label="다음 페이지">›</button></div>
+      </section>
     </section>
 
-    <section class="feedback-grid" id="details">
-      <div class="feedback success"><span class="feedback-symbol">✓</span><div><strong>대여 신청이 완료됐어요</strong><p>물건 소유자의 승인을 기다리고 있어요.</p></div><button type="button" aria-label="닫기">×</button></div>
-      <div class="feedback error"><span class="feedback-symbol">!</span><div><strong>신청을 완료하지 못했어요</strong><p>날짜를 확인한 뒤 다시 시도해 주세요.</p></div><button type="button" aria-label="닫기">×</button></div>
+    <section id="lender-view" class="role-view" aria-label="내 물품 대여 관리" hidden>
+      <div class="summary-grid">
+        <article class="summary-card"><span class="summary-icon blue">⇩</span><div><p>받은 신청</p><strong>4<span>건</span></strong></div><span class="summary-note">누적</span></article><article class="summary-card"><span class="summary-icon violet">◷</span><div><p>승인 대기</p><strong id="pending-count">2<span>건</span></strong></div><span class="summary-note">확인이 필요해요</span></article><article class="summary-card"><span class="summary-icon green">✓</span><div><p>대여 중</p><strong id="renting-count">1<span>건</span></strong></div><span class="summary-note">반납 처리 대기</span></article>
+      </div>
+      <section class="content-card rental-list-card">
+        <div class="section-top"><div><h2>내 물품에 들어온 신청</h2><p>신청 내용을 확인한 뒤 대여 진행 여부를 선택하세요.</p></div><button class="filter-button" id="lender-filter" type="button">전체 상태 <span>⌄</span></button></div>
+        <div class="tabs" role="tablist" aria-label="받은 신청 필터"><button class="tab active" type="button" data-lender-filter="all">전체 <span class="tab-count">4</span></button><button class="tab" type="button" data-lender-filter="waiting">승인 대기 <span class="tab-count">2</span></button><button class="tab" type="button" data-lender-filter="active">진행 중 <span class="tab-count">1</span></button><button class="tab" type="button" data-lender-filter="done">완료·반려 <span class="tab-count">1</span></button></div>
+        <div id="lender-list">
+          <article class="rental-row" data-lender-status="waiting"><div class="item-thumb thumb-camera"><span>CAMERA</span></div><div class="rental-info"><div class="item-title-line"><h3>소니 미러리스 카메라 A6400</h3><span class="status status-pending">승인 대기</span></div><p class="owner-line">신청자 <strong>김민지</strong><span class="dot-separator">·</span>대여 희망 11.15 – 11.17</p><div class="rental-meta"><span>신청일<strong>11.10</strong></span><span>신청 내용<strong>주말 촬영</strong></span></div></div><button class="button button-secondary row-action" type="button" data-detail>상세보기</button><div class="row-extra"><button class="button button-primary row-action-inline" type="button" data-approve>승인</button><button class="button button-secondary row-action-inline" type="button" data-reject>대여 불가</button></div><div class="request-data" hidden>주말 촬영에 사용하려고 합니다. 깨끗하게 사용하고 약속한 날짜에 반납하겠습니다.</div></article>
+          <article class="rental-row" data-lender-status="waiting"><div class="item-thumb thumb-drill"><span>TOOL</span></div><div class="rental-info"><div class="item-title-line"><h3>보쉬 충전 임팩트 드릴 세트</h3><span class="status status-pending">승인 대기</span></div><p class="owner-line">신청자 <strong>최도윤</strong><span class="dot-separator">·</span>대여 희망 11.18 – 11.19</p><div class="rental-meta"><span>신청일<strong>11.09</strong></span><span>신청 내용<strong>가구 조립</strong></span></div></div><button class="button button-secondary row-action" type="button" data-detail>상세보기</button><div class="row-extra"><button class="button button-primary row-action-inline" type="button" data-approve>승인</button><button class="button button-secondary row-action-inline" type="button" data-reject>대여 불가</button></div><div class="request-data" hidden>이사 후 책장을 조립하려고 합니다. 필요한 비트는 직접 챙겨가겠습니다.</div></article>
+          <article class="rental-row" data-lender-status="active"><div class="item-thumb thumb-chair"><span>LIVING</span></div><div class="rental-info"><div class="item-title-line"><h3>캠핑 경량 체어 2개</h3><span class="status status-renting">대여 중</span></div><p class="owner-line">신청자 <strong>윤서연</strong><span class="dot-separator">·</span>반납 예정 11.12</p><div class="rental-meta"><span>대여 시작<strong>11.08</strong></span><span>대여료<strong>12,000원</strong></span></div></div><button class="button button-secondary row-action" type="button" data-detail>상세보기</button><div class="row-extra"><button class="button button-primary row-action-inline" type="button" data-return>반납 처리</button></div><div class="request-data" hidden>친구들과 캠핑을 가려고 신청합니다. 반납 전 상태도 확인할게요.</div></article>
+          <article class="rental-row" data-lender-status="done"><div class="item-thumb thumb-camera"><span>CAMERA</span></div><div class="rental-info"><div class="item-title-line"><h3>폴라로이드 카메라</h3><span class="status status-complete">반납 완료</span></div><p class="owner-line">신청자 <strong>한지우</strong><span class="dot-separator">·</span>반납일 11.06</p><div class="rental-meta"><span>대여 기간<strong>11.03 – 11.06</strong></span><span>상태<strong>정상 반납</strong></span></div></div><button class="button button-secondary row-action" type="button" data-detail>상세보기</button><div class="request-data" hidden>여행 기록 촬영에 사용했습니다. 잘 빌려주셔서 감사합니다!</div></article>
+        </div>
+      </section>
     </section>
 
-    <section class="empty-preview"><div class="empty-icon">▤</div><div><strong>아직 대여 내역이 없어요</strong><p>관심 있는 물건을 찾아 첫 대여를 신청해 보세요.</p></div><a class="button button-primary button-small" href="#items">물건 둘러보기</a></section>
-    <footer class="page-footer">Rental UI preview <span>·</span> 독립 정적 미리보기</footer>
+    <section class="content-card request-card" id="request-form" hidden>
+      <div class="section-top"><div><p class="eyebrow">NEW REQUEST</p><h2>대여 신청</h2><p>희망 기간과 물품 소유자에게 전달할 내용을 입력하세요.</p></div><span class="required-note"><i>*</i> 필수 입력</span></div>
+      <form id="demo-request-form" class="form-grid">
+        <label class="field field-full"><span>신청할 물품 <i>*</i></span><select required><option value="">물품을 선택하세요</option><option>소니 미러리스 카메라 A6400</option><option>보쉬 충전 임팩트 드릴 세트</option><option>캠핑 경량 체어 2개</option></select></label>
+        <label class="field"><span>대여 시작일 <i>*</i></span><input type="datetime-local" required></label><label class="field"><span>대여 종료일 <i>*</i></span><input type="datetime-local" required></label>
+        <label class="field field-full"><span>신청 내용 <i>*</i></span><textarea maxlength="500" required placeholder="대여 목적이나 전달할 내용을 입력해 주세요."></textarea><small class="input-hint">최대 500자</small></label>
+        <div class="form-actions field-full"><button class="button button-secondary" type="button" data-close-request>취소</button><button class="button button-primary" type="submit">신청 보내기</button></div>
+      </form>
+    </section>
+    <footer class="page-footer">SHARE <span>·</span> 함께 쓰는 물건</footer>
   </main>
+
+  <dialog id="detail-dialog" class="preview-dialog"><div class="dialog-head"><div><p class="eyebrow">RENTAL DETAIL</p><h2 id="dialog-title">대여 신청 상세</h2></div><button class="icon-close" type="button" data-close-dialog aria-label="닫기">×</button></div><div id="dialog-content"></div><div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>닫기</button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const borrowerView = document.querySelector('#borrower-view');
+      const lenderView = document.querySelector('#lender-view');
+      const requestForm = document.querySelector('#request-form');
+      const toast = document.querySelector('#toast');
+      const dialog = document.querySelector('#detail-dialog');
+      const flash = (message) => { toast.textContent = message; toast.classList.add('visible'); clearTimeout(flash.timer); flash.timer = setTimeout(() => toast.classList.remove('visible'), 2600); };
+      const setRole = (role) => { const lender = role === 'lender'; borrowerView.hidden = lender; lenderView.hidden = !lender; requestForm.hidden = true; document.querySelectorAll('[data-role]').forEach((button) => { const selected = button.dataset.role === role; button.classList.toggle('active', selected); button.setAttribute('aria-selected', selected); }); document.querySelector('.page-heading .button-primary').hidden = lender; };
+      document.querySelectorAll('[data-role]').forEach((button) => button.addEventListener('click', () => setRole(button.dataset.role)));
+      document.querySelector('[data-open-request]').addEventListener('click', () => { requestForm.hidden = false; requestForm.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      document.querySelector('[data-close-request]').addEventListener('click', () => { requestForm.hidden = true; });
+      document.querySelector('#demo-request-form').addEventListener('submit', (event) => { event.preventDefault(); requestForm.hidden = true; event.currentTarget.reset(); flash('대여 신청이 등록된 것처럼 표시했어요. (미리보기)'); });
+      document.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('[data-filter]').forEach((tab) => tab.classList.toggle('active', tab === button)); document.querySelectorAll('[data-status]').forEach((row) => { row.hidden = button.dataset.filter !== 'all' && row.dataset.status !== button.dataset.filter; }); }));
+      document.querySelectorAll('[data-lender-filter]').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('[data-lender-filter]').forEach((tab) => tab.classList.toggle('active', tab === button)); document.querySelectorAll('[data-lender-status]').forEach((row) => { row.hidden = button.dataset.lenderFilter !== 'all' && row.dataset.lenderStatus !== button.dataset.lenderFilter; }); }));
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('button'); if (!button) return;
+        const row = button.closest('.rental-row');
+        if (button.matches('[data-detail]')) { document.querySelector('#dialog-title').textContent = row.querySelector('h3').textContent; document.querySelector('#dialog-content').innerHTML = `<div class="detail-grid"><div class="detail"><span>상태</span><strong>${row.querySelector('.status').textContent}</strong></div><div class="detail"><span>신청자·소유자</span><strong>${row.querySelector('.owner-line strong').textContent}</strong></div></div><div class="message-box"><span>신청 내용</span><p>${row.querySelector('.request-data').textContent}</p></div>`; dialog.showModal(); }
+        if (button.matches('[data-close-dialog]')) dialog.close();
+        if (button.matches('[data-cancel]')) { row.remove(); flash('신청을 취소한 것으로 표시했어요.'); }
+        if (button.matches('[data-edit]')) { flash('신청 수정 화면은 정적 미리보기예요. 상세 내용에서 기간과 신청 내용을 확인할 수 있어요.'); }
+        if (button.matches('[data-approve]')) { row.dataset.lenderStatus = 'active'; row.querySelector('.status').textContent = '승인'; row.querySelector('.status').className = 'status status-renting'; row.querySelector('.row-extra').innerHTML = '<button class="button button-primary row-action-inline" type="button" data-start>대여 시작</button>'; flash('신청을 승인한 상태로 바꿨어요.'); }
+        if (button.matches('[data-reject]')) { row.dataset.lenderStatus = 'done'; row.querySelector('.status').textContent = '대여 불가'; row.querySelector('.status').className = 'status status-muted'; row.querySelector('.row-extra').remove(); flash('신청을 대여 불가 상태로 바꿨어요.'); }
+        if (button.matches('[data-start]')) { row.querySelector('.status').textContent = '대여 중'; row.querySelector('.row-extra').innerHTML = '<button class="button button-primary row-action-inline" type="button" data-return>반납 처리</button>'; flash('대여 중 상태로 바꿨어요.'); }
+        if (button.matches('[data-return]')) { row.dataset.lenderStatus = 'done'; row.querySelector('.status').textContent = '반납 완료'; row.querySelector('.status').className = 'status status-complete'; row.querySelector('.row-extra').remove(); flash('반납 완료로 처리했어요.'); }
+        if (button.matches('[data-toast]')) flash(button.dataset.toast);
+        if (button.matches('#borrower-filter')) flash('상태별 목록은 아래 탭에서 선택할 수 있어요.');
+        if (button.matches('#lender-filter')) flash('상태별 목록은 아래 탭에서 선택할 수 있어요.');
+      });
+    })();
+  </script>
 </body>
 </html>
