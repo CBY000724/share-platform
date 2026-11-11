@@ -1,8 +1,14 @@
-/* 회원가입 비밀번호 확인 문구에만 색상을 적용합니다. */
-#password-match-message.error {
+/* 회원가입 입력 확인 문구와 아이디 중복 확인 영역 */
+#password-match-message.error,
+#username-check-message.error {
     color: #b42318;
 }
 
-#password-match-message.success {
+#password-match-message.success,
+#username-check-message.success {
     color: #15803d;
 }
+
+.username-field-row { display: flex; align-items: center; gap: 8px; }
+.username-field-row input { flex: 1; min-width: 0; margin-top: 0; }
+.username-field-row button { flex-shrink: 0; white-space: nowrap; }
