@@ -1,17 +1,28 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header>
-    <div class="header">
-        <h2 class="header_name">Sharing Platform</h2>
-        <div class="search">
-            <input type="text" class="header-text-box" placeholder="검색어를 입력하세요">
-            <button onclick="hh()" class="heaber-button">눌러</button>
+<header th:fragment="header" class="site-header">
+    <div class="site-header-inner">
+        <a class="site-header-brand" th:href="@{/}">Sharing Platform</a>
+        <div class="site-header-search" role="search">
+            <!-- 물품 검색 결과 화면이 완성되면 실제 검색 폼으로 연결합니다. -->
+            <input type="search" aria-label="물품 검색" placeholder="물품 검색은 준비 중입니다" disabled>
+            <button type="button" disabled>검색</button>
         </div>
-        <div class="auth-links">
-            <span>로그인</span>
-            <span>회원가입</span>
-        </div>
+        <nav class="site-header-account" aria-label="회원 메뉴">
+            <div class="site-header-menu" th:if="${headerMember == null}">
+                <a th:href="@{/member/login}">로그인</a>
+                <a class="site-header-signup" th:href="@{/member/signup}">회원가입</a>
+            </div>
+            <div class="site-header-menu" th:unless="${headerMember == null}">
+                <span class="site-header-nickname"><strong th:text="${headerMember.name}">닉네임</strong>님</span>
+                <a th:href="@{/member/me}">마이페이지</a>
+                <a th:if="${headerMember.role == 'ADMIN'}" th:href="@{/admin}">관리자 페이지</a>
+                <form method="post" th:action="@{/member/logout}">
+                    <button class="site-header-logout" type="submit">로그아웃</button>
+                </form>
+            </div>
+        </nav>
     </div>
 </header>
 </body>
