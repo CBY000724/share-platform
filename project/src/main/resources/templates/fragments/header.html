@@ -3,14 +3,16 @@
 <body>
 <header>
     <div class="header">
-        <h2 class="header_name">Sharing Platform</h2>
+        <h2 class="header_name">
+            <a th:href="@{/}">Sharing Platform</a>
+        </h2>
         <div class="search">
             <input type="text" class="header-text-box" placeholder="검색어를 입력하세요">
             <button onclick="hh()" class="heaber-button">눌러</button>
         </div>
         <div class="auth-links">
-            <span>로그인</span>
-            <span>회원가입</span>
+            <a th:href="@{/member/login}">로그인</a>
+            <a th:href="@{/member/signup}">회원가입</a>
         </div>
     </div>
 </header>

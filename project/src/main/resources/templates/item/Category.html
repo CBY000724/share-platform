@@ -6,9 +6,10 @@
     <title>Sharing Platform</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
 </head>
-<header th:replace="~{fragments/header :: header}"></header>
 <body class="bg-white">
+<header th:replace="~{fragments/header :: header}"></header>
 <div class="main-wrapper">
     <div class="sidebar-menu"></div>
     <div class="content-area stack">
@@ -50,5 +51,6 @@
 <script>
     function hh() { alert("검색어를 입력하셨습니다."); }
 </script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
