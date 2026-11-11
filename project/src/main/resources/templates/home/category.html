@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${category.name} + ' | Sharing Platform'">카테고리 물품</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/home/home.css}">
+</head>
+<body class="footer-layout home-page">
+    <header class="home-header"><div class="home-header-inner">
+        <a class="home-brand" th:href="@{/}">Sharing Platform<span>함께 쓰는 일상</span></a>
+        <a th:href="@{/#categories}">다른 카테고리 보기</a>
+    </div></header>
+    <main class="container">
+        <div class="home-category-heading">
+            <p class="home-eyebrow">카테고리별 물품</p>
+            <h1><img class="home-category-title-icon" th:src="@{${categoryIcon}}" alt="" width="40" height="40"> <span th:text="${category.name}"></span></h1>
+        </div>
+        <p class="card" th:if="${#lists.isEmpty(items)}">이 페이지에 등록된 물품이 없습니다.</p>
+        <div class="home-item-list">
+            <article class="card" th:each="item : ${items}">
+                <h2 th:text="${item.title}">물품명</h2>
+                <p class="home-item-price" th:text="${item.price} + '원'">가격</p>
+                <a class="btn btn-outline" th:href="@{/items/item/{id}(id=${item.id})}">상세 보기</a>
+            </article>
+        </div>
+        <nav class="actions" aria-label="물품 목록 페이지">
+            <a class="btn btn-outline" th:if="${page > 0}" th:href="@{/browse/{id}(id=${category.id},page=${page - 1})}">이전</a>
+            <span th:text="${page + 1} + '페이지'"></span>
+            <a class="btn btn-outline" th:if="${hasNext}" th:href="@{/browse/{id}(id=${category.id},page=${page + 1})}">다음</a>
+        </nav>
+    </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

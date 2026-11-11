@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대여 신청</title>
+    <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
+</head>
+<body>
+<div class="page-shell narrow-shell">
+    <header class="page-header">
+        <a class="brand" th:href="@{/rental/borrower-list}">SHARE <span>대여</span></a>
+        <nav class="header-nav" aria-label="대여 메뉴">
+            <a th:href="@{/rental/borrower-list}">내 신청</a>
+            <a th:href="@{/rental/lender-list}">내 물품 관리</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-heading">
+            <p class="eyebrow">RENTAL REQUEST</p>
+            <h1>대여 신청</h1>
+            <p class="muted">희망하는 기간과 소유자에게 전달할 내용을 적어 주세요.</p>
+        </div>
+
+        <section class="panel form-panel">
+            <div class="item-summary">
+                <span class="summary-label">신청할 물품</span>
+                <strong th:text="${itemTitle}">물품 이름</strong>
+                <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>
+            </div>
+
+            <form class="rental-form" th:action="@{/rental/request/{itemId}(itemId=${itemId})}" method="post">
+                <div class="form-grid">
+                    <label class="field">
+                        <span>대여 시작일</span>
+                        <input type="datetime-local" name="rentalStartDate" required>
+                    </label>
+                    <label class="field">
+                        <span>대여 종료일</span>
+                        <input type="datetime-local" name="rentalEndDate" required>
+                    </label>
+                </div>
+                <label class="field">
+                    <span>신청 내용</span>
+                    <textarea name="requestContent" rows="5" maxlength="500" required
+                              placeholder="대여 목적이나 전달할 내용을 입력해 주세요."></textarea>
+                    <span class="field-hint">최대 500자</span>
+                </label>
+                <div class="form-actions">
+                    <a class="button button-secondary" th:href="@{/rental/borrower-list}">취소</a>
+                    <button class="button button-primary" type="submit">신청 보내기</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,37 +1,120 @@
-HELP.md
-.gradle
+# ========================================
+# Java / Spring Boot / Gradle
+# ========================================
+
+*.class
+.gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
+target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
+hs_err_pid*
+replay_pid*
+*.hprof
 
-### IntelliJ IDEA ###
-.idea
-*.iws
+# ========================================
+# IntelliJ IDEA
+# ========================================
+
+.idea/
 *.iml
 *.ipr
+*.iws
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+# ========================================
+# Eclipse / STS
+# ========================================
 
-### VS Code ###
+.metadata/
+.project
+.classpath
+.settings/
+bin/
+
+# ========================================
+# VS Code
+# ========================================
+
 .vscode/
+
+# ========================================
+# 운영체제 임시 파일
+# ========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# ========================================
+# 로그 파일
+# ========================================
+
+*.log
+logs/
+log/
+
+# ========================================
+# 환경변수 및 개인 설정
+# ========================================
+
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-local.yml
+application-local.yaml
+
+application-secret.properties
+application-secret.yml
+application-secret.yaml
+
+# ========================================
+# 로컬 데이터베이스 파일
+# ========================================
+
+*.mv.db
+*.trace.db
+*.db
+*.sqlite
+*.sqlite3
+
+# develop 브랜치에서 가져온 설정
+/data/
+
+# ========================================
+# 개인 공부 자료
+# ========================================
+
+*.pdf
+personal/
+study/
+notes/
+
+# ========================================
+# 업로드 및 임시 저장 파일
+# ========================================
+
+uploads/
+temp/
+tmp/
+
+# ========================================
+# 압축 파일
+# ========================================
+
+*.zip
+*.7z
+*.rar
+
+# ========================================
+# 기타
+# ========================================
+
+*.orig
+*.rej
