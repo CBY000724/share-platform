@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/home/home.css}">
     <link rel="stylesheet" th:href="@{/css/item/item-detail.css}">
+    <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
 <body class="footer-layout home-page">
 <header class="home-header"><div class="home-header-inner">
@@ -32,9 +33,22 @@
                 <strong th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')}">15,000</strong>원
                 <span class="text-muted">/ 대여</span></p>
             <p class="item-detail-description" th:text="${item.description}">물품 설명</p>
+            <!-- 요약 영역 전체를 누르면 이 물품의 후기 목록으로 이동합니다. -->
+            <a class="review-summary-link" th:href="@{/reviews/items/{id}(id=${item.id})}">
+                <strong>이용 후기</strong>
+                <span th:if="${reviewSummary.reviewCount == 0}" class="text-muted">아직 작성된 후기가 없어요</span>
+                <span th:if="${reviewSummary.reviewCount > 0}" class="review-summary-score">
+                    <span th:if="${reviewSummary.averageRating != null}">
+                        <span aria-hidden="true">★</span>
+                        <span th:text="|${#numbers.formatDecimal(reviewSummary.averageRating, 1, 1)}점|">4.3점</span>
+                    </span>
+                    <span th:if="${reviewSummary.averageRating == null}">평점 표시 불가</span>
+                    <span th:text="|후기 ${reviewSummary.reviewCount}개|">후기 12개</span>
+                </span>
+                <span class="review-summary-more">후기 전체 보기 <span aria-hidden="true">→</span></span>
+            </a>
             <div class="actions">
                 <a class="btn" th:if="${owner == false}" th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청</a>
-                <a class="btn btn-outline" th:href="@{/reviews/items/{id}(id=${item.id})}">후기 보기</a>
                 <a th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
                 <form th:if="${favorite == false}" th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}"
                       method="post">

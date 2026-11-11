@@ -6,6 +6,7 @@ import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import com.example.project.review.dto.ReviewCreateRequest;
 import com.example.project.review.dto.ReviewResponse;
+import com.example.project.review.dto.ReviewSummary;
 import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
@@ -84,6 +85,27 @@ public class ReviewService {
         if (content == null || content.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "후기 내용을 입력해 주세요.");
         }
+    }
+
+    // 물품 상세에 표시할 후기 수와 평균 평점을 계산합니다.
+    public ReviewSummary getReviewSummary(Long itemId) {
+        List<ReviewEntity> reviews = reviewRepository.findByItemId(itemId);
+        int totalRating = 0;
+        int ratedCount = 0;
+        for (ReviewEntity review : reviews) {
+            int rating = review.getRating();
+            // 기존 데이터에 잘못된 평점이 있으면 평균 계산에서 제외합니다.
+            if (rating >= 1 && rating <= 5) {
+                totalRating += rating;
+                ratedCount++;
+            }
+        }
+
+        Double averageRating = null;
+        if (ratedCount > 0) {
+            averageRating = (double) totalRating / ratedCount;
+        }
+        return new ReviewSummary(reviews.size(), averageRating);
     }
 
     // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
