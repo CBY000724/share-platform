@@ -168,7 +168,7 @@ public class RentalController {
         // 승인 후 대여신청 목록
         model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username));
 
-        return "rental/lenderList(0)";
+        return "rental/lenderList";
     }
 
     // SELECT(물건을 소유한 회원)
