@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import com.example.project.item.dto.itemListDto;
 
 import java.util.List;
 import java.util.Map;
@@ -52,12 +53,20 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
     @GetMapping("/{categoryId}/items")
-    public ResponseEntity<List<ItemEntity>> getItemsByCategory(
+    public ResponseEntity<List<itemListDto>> getItemsByCategory(
             @PathVariable("categoryId") Long categoryId,
             @RequestParam(value = "page", defaultValue = "0") int page) {
 
-        Pageable pageable = PageRequest.of(page, 6, Sort.by("id").descending());
-        List<ItemEntity> items = itemService.findItemsByCategoryWithPaging(categoryId, pageable);
+        if (page < 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        Pageable pageable = PageRequest.of(
+                page, 6, Sort.by("id").descending()
+        );
+
+        List<itemListDto> items =
+                itemService.findItemList(categoryId, pageable);
 
         return ResponseEntity.ok(items);
     }
