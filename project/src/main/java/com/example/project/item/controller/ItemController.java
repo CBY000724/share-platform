@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import com.example.project.member.service.MemberService;
 import com.example.project.review.service.ReviewService;
+import com.example.project.review.favorite.service.FavoriteService;
 import java.util.List;
 
 @Controller
@@ -22,6 +23,7 @@ public class ItemController {
     private final ItemService itemService;
     private final MemberService memberService;
     private final ReviewService reviewService;
+    private final FavoriteService favoriteService;
 
     @GetMapping("/item/{id}")
     public String showItemDetail(
@@ -31,14 +33,23 @@ public class ItemController {
 
         ItemEntity item = itemService.findById(id);
 
+        // 상품 등록자 확인
         boolean owner = principal != null
                 && itemService.isOwner(id, principal.getName());
 
+        // 찜 상태 확인
+        Boolean favorite = null;
+
+        if (principal != null) {
+            favorite = favoriteService.isFavorite(principal.getName(), id);
+        }
+
         model.addAttribute("item", item);
         model.addAttribute("owner", owner);
-        model.addAttribute("favorite", null);
+        model.addAttribute("favorite", favorite);
         model.addAttribute("itemId", id);
 
+        // 리뷰 요약 정보
         model.addAttribute("reviewSummary",
                 reviewService.getReviewSummary(id));
 

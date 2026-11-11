@@ -62,7 +62,7 @@ public class CategoryController {
         }
 
         Pageable pageable = PageRequest.of(
-                page, 6, Sort.by("id").descending()
+                page, 3, Sort.by("id").descending()
         );
 
         List<itemListDto> items =
