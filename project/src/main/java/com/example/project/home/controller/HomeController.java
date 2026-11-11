@@ -70,14 +70,15 @@ public class HomeController {
         return "home/category";
     }
 
+    // 카테고리 이름에 따라 프로젝트 안의 SVG 이미지 경로를 선택합니다.
     private String categoryIcon(String name) {
-        if (name.contains("캠핑") || name.contains("아웃도어")) return "⛺";
-        if (name.contains("카메라")) return "📷";
-        if (name.contains("음향")) return "🎧";
-        if (name.contains("가전") || name.contains("전자")) return "🔌";
-        if (name.contains("생활") || name.contains("가구")) return "🛋️";
-        if (name.contains("스포츠") || name.contains("레저")) return "⚽";
-        if (name.contains("도서") || name.contains("취미")) return "📚";
-        return "📦";
+        if (name.contains("캠핑") || name.contains("아웃도어")) return "/images/categories/camping.svg";
+        if (name.contains("카메라")) return "/images/categories/camera.svg";
+        if (name.contains("음향")) return "/images/categories/audio.svg";
+        if (name.contains("가전") || name.contains("전자")) return "/images/categories/electronics.svg";
+        if (name.contains("생활") || name.contains("가구")) return "/images/categories/furniture.svg";
+        if (name.contains("스포츠") || name.contains("레저")) return "/images/categories/sports.svg";
+        if (name.contains("도서") || name.contains("취미")) return "/images/categories/books.svg";
+        return "/images/categories/etc.svg";
     }
 }

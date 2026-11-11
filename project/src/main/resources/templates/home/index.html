@@ -47,7 +47,7 @@
             <div class="home-category-grid">
                 <a class="home-category" th:each="category : ${categories}"
                    th:href="@{/browse/{id}(id=${category.id})}">
-                    <span class="home-category-icon" aria-hidden="true" th:text="${categoryIcons[category.name]}">📦</span>
+                    <img class="home-category-icon" th:src="@{${categoryIcons[category.name]}}" alt="" width="40" height="40">
                     <span th:text="${category.name}">카테고리</span>
                 </a>
             </div>
