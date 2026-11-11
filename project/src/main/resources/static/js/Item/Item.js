@@ -143,9 +143,6 @@ function createCardHtml(item) {
                 <p class="item-card-title">${item.title}</p>
                 <p class="item-card-price">${Number(item.price).toLocaleString()}원</p>
             </div>
-            <div class="item-card-btn-area">
-                <button class="item-delete-btn" onclick="deleteItem(${item.id})">삭제하기</button>
-            </div>
         </div>`;
 }
 
@@ -153,6 +150,7 @@ function createNewItem() {
     const categorySelect = document.getElementById("inputCategory");
     const titleInput = document.getElementById("inputTitle");
     const priceInput = document.getElementById("inputPrice");
+    const descriptionInput = document.getElementById("inputDescription");
     const fileInput = document.getElementById("inputFile");
 
     if (titleInput.value.trim() === "" || priceInput.value.trim() === "") {
@@ -162,26 +160,23 @@ function createNewItem() {
 
     const dataBucket = new FormData();
     dataBucket.append("title", titleInput.value);
+    dataBucket.append("description", descriptionInput.value);
     dataBucket.append("price", priceInput.value);
     dataBucket.append("categoryId", categorySelect.value);
     dataBucket.append("file", fileInput.files[0]);
 
-    fetch("/categories/items", { method: "POST", body: dataBucket })
+    fetch("/items/add", { method: "POST", body: dataBucket })
         .then(response => {
             if (response.ok) {
                 alert("DB에 상품 등록 성공!");
-                titleInput.value = ""; priceInput.value = ""; fileInput.value = "";
+                titleInput.value = "";
+                priceInput.value = "";
+                descriptionInput.value = "";
+                fileInput.value = "";
                 closeModal();
                 loadItemList(Number(categorySelect.value));
             }
         });
-}
-
-function deleteItem(itemId) {
-    if (confirm("정말 삭제하시겠습니까?") === false) return;
-    fetch("/categories/items/" + itemId, { method: "DELETE" }).then(response => {
-        if (response.ok) { alert("삭제 완료!"); loadItemList(currentCategoryId); }
-    });
 }
 
 function addNewCategoryInModal() {

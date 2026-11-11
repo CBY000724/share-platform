@@ -1,30 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>아이템 상세페이지</title>
+    <title th:text="${item.title} + ' | Sharing Platform'">물품 상세 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/home/home.css}">
+    <link rel="stylesheet" th:href="@{/css/item/item-detail.css}">
 </head>
-<body>
-<h1> 아이템 상세 보기</h1>
-<hr>
-<h3>아이템 번호: [[${itemId}]]</h3>
-<h2>상품명: [[${itemTitle}]]</h2>
-<p>가격: [[${itemPrice}]]원</p>
-<p>설명: [[${itemDescription}]]</p>
-<a th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
-<form th:if="${favorite == false}" th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}" method="post">
-    <button type="submit">찜하기</button>
-</form>
-<form th:if="${favorite == true}" th:action="@{/member/me/favorites/{itemId}/delete(itemId=${itemId})}" method="post">
-    <button type="submit">찜 해제</button>
-</form>
-<a th:if="${favorite != null}" th:href="@{/member/me/favorites}">내 찜 목록</a>
+<body class="footer-layout home-page">
+<header class="home-header"><div class="home-header-inner">
+    <a class="home-brand" th:href="@{/}">Sharing Platform<span>함께 쓰는 일상</span></a>
+    <nav class="home-links" aria-label="주요 메뉴">
+        <a th:href="@{/categories/category-page}">물품 둘러보기</a>
+    </nav>
+</div>
+</header>
+<main class="container">
+    <article class="card item-detail">
+        <div class="item-detail-image">
+            <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                 th:src="${item.imageUrl}" th:alt="${item.title}">
+            <span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}" aria-hidden="true">📦</span>
+        </div>
+        <div class="item-detail-info">
+            <span class="badge badge-active" th:if="${owner == true}">내가 등록한 물품</span>
+            <h1 th:text="${item.title}">물품명</h1>
+            <p class="item-detail-price">
+                <strong th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')}">15,000</strong>원
+                <span class="text-muted">/ 대여</span></p>
+            <p class="item-detail-description" th:text="${item.description}">물품 설명</p>
+            <div class="actions">
+                <a class="btn" th:if="${owner == false}" th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청</a>
+                <a class="btn btn-outline" th:href="@{/reviews/items/{id}(id=${item.id})}">후기 보기</a>
+                <a th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
+                <form th:if="${favorite == false}" th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}"
+                      method="post">
+                    <button type="submit">찜하기</button>
+                </form>
+                <form th:if="${favorite == true}" th:action="@{/member/me/favorites/{itemId}/delete(itemId=${itemId})}"
+                      method="post">
+                    <button type="submit">찜 해제</button>
+                </form>
+                <a th:if="${favorite != null}" th:href="@{/member/me/favorites}">내 찜 목록</a>
+            </div>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
-
-
-
 
 
 
