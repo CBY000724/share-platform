@@ -1,10 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 대여 신청</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
+<div class="page-shell">
 
+    <main>
+        <div class="page-heading heading-row">
+            <div>
+                <p class="eyebrow">MY RENTALS</p>
+                <h1><span th:text="${username}">회원</span>님의 대여 신청</h1>
+                <p class="muted">다른 회원의 물품에 보낸 신청과 처리 결과를 확인할 수 있어요.</p>
+            </div>
+        </div>
+
+        <section class="list-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">WAITING</p>
+                    <h2>승인 대기</h2>
+                </div>
+                <span class="count-badge" th:text="|${#lists.size(requestList)}건|">0건</span>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(requestList)}">
+                <span class="empty-icon">○</span>
+                <strong>대기 중인 신청이 없어요</strong>
+                <p>물품 상세 화면에서 대여 신청을 보낼 수 있습니다.</p>
+            </div>
+
+            <article class="rental-card" th:each="rental : ${requestList}">
+                <div class="card-topline">
+                    <div>
+                        <p class="card-kicker">신청한 물품</p>
+                        <h3><a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}" th:text="${rental.itemTitle}">물품명</a></h3>
+                    </div>
+                    <span class="status-pill status-waiting" th:text="${rental.rentalStatus}">대기</span>
+                </div>
+                <div class="detail-grid detail-grid--joined">
+                    <div class="detail"><span>소유자</span><strong th:text="${rental.lenderName}">회원</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                </div>
+                <div class="message-box">
+                    <span>신청 내용</span>
+                    <p th:text="${rental.requestContent}">신청 내용</p>
+                </div>
+                <div class="card-actions">
+                    <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
+                    <a class="btn btn-secondary rental-small"
+                       th:href="@{/rental/request-edit/{rentalId}(rentalId=${rental.rentalId})}">신청 수정</a>
+                    <form th:if="${rental.rentalStatus == '대기'}"
+                          th:action="@{/rental/borrower-list/delete}" method="post"
+                          onsubmit="return confirm('이 대여 신청을 취소할까요? 기록이 삭제 됩니다.');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
+                    </form>
+                </div>
+            </article>
+        </section>
+
+        <section class="list-section history-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">HISTORY</p>
+                    <h2>처리된 신청</h2>
+                </div>
+                <span class="count-badge" th:text="|${#lists.size(rentalList)}건|">0건</span>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(rentalList)}">
+                <span class="empty-icon">◇</span>
+                <strong>처리된 신청이 아직 없어요</strong>
+                <p>승인, 대여, 반납 등 상태가 바뀐 신청이 여기에 표시됩니다.</p>
+            </div>
+
+            <article class="rental-card" th:each="rental : ${rentalList}">
+                <div class="card-topline">
+                    <div>
+                        <p class="card-kicker">신청한 물품</p>
+                        <h3><a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}" th:text="${rental.itemTitle}">물품명</a></h3>
+                    </div>
+                    <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
+                </div>
+                <div class="detail-grid detail-grid--joined">
+                    <div class="detail"><span>소유자</span><strong th:text="${rental.lenderName}">회원</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                </div>
+                <div class="message-box">
+                    <span>신청 내용</span>
+                    <p th:text="${rental.requestContent}">신청 내용</p>
+                </div>
+                <div class="card-actions">
+                    <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
+                    <form th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대기시작' }"
+                          th:action="@{/rental/borrower-list/cancel}" method="post"
+                          onsubmit="return confirm('이 대여 신청을 취소할까요?');">
+                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                        <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
+                    </form>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

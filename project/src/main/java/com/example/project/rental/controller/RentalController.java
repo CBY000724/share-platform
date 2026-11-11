@@ -2,6 +2,8 @@ package com.example.project.rental.controller;
 
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.ItemService;
+import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.service.MemberService;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.service.RentalRequestService;
 import com.example.project.rental.service.RentalSelectService;
@@ -26,6 +28,14 @@ public class RentalController {
     private final RentalStatusService rentalStatusService;
     private final ItemService itemService;
     private final ReviewService reviewService;
+    private final MemberService memberService;
+
+    // 대여 화면의 공통 헤더(header.css)에 로그인한 회원 정보를 전달
+    @ModelAttribute
+    public void addHeaderMember(Principal principal,Model model){
+        MemberEntity member= memberService.findByUsername(principal.getName());
+        model.addAttribute("headerMember",member);
+    }
 
     // INSERT FORM
     // 대여 신청서
@@ -33,13 +43,12 @@ public class RentalController {
     public String rentalRequestForm(
             @PathVariable Long itemId,
             Model model){
-
         model.addAttribute("itemId",itemId);
 
         ItemEntity item = itemService.findById(itemId);
         model.addAttribute("itemTitle", item.getTitle());
 
-        return "rental/rentalRequest";
+        return "rental/borrowerRequest";
     }
 
     // INSERT
@@ -68,7 +77,7 @@ public class RentalController {
         RentalRequestDto request=rentalRequestService.requestEditForm(rentalId,principal.getName());
         // HTML에 전달
         model.addAttribute("request",request);
-        return "rental/requestEdit";
+        return "rental/borrowerRequestEdit";
     }
 
     // UPDATE
@@ -99,7 +108,7 @@ public class RentalController {
         // 승인 후 대여신청 목록
         model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
 
-        return "rental/rentalList";
+        return "rental/borrowerList";
     }
 
     // SELECT(대여하는 회원)
@@ -122,7 +131,7 @@ public class RentalController {
                     }
                 });
 
-        return "rental/borrowerRequestDetail";
+        return "rental/borrowerDetail";
     }
 
     // DELETE
@@ -168,7 +177,7 @@ public class RentalController {
         // 승인 후 대여신청 목록
         model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username));
 
-        return "rental/lenderList(0)";
+        return "rental/lenderList";
     }
 
     // SELECT(물건을 소유한 회원)
@@ -183,9 +192,10 @@ public class RentalController {
 
         // 신청서 하나의 상세페이지 (있으면 보여주기)
         rentalSelectService.lenderRequestSelectOne(rentalId,username)
-                .ifPresent(requestDetail->{ model.addAttribute("detail",requestDetail);});
+                .ifPresent(requestDetail
+                        ->model.addAttribute("detail",requestDetail));
 
-          return "rental/lenderRequestDetail";
+          return "rental/lenderDetail";
     }
 
     // UPDATE(물건을 소유한 회원)-대기 상태의 신청
