@@ -40,14 +40,16 @@ public class ItemEntity {
         this.category = category;
         this.member = member;
     }
-//    아이템 업데이트
+
+    //    아이템 업데이트
     public void update(String title, String description, Integer price) {
         this.title = title;
         this.description = description;
         this.price = price;
     }
+
     public String getImageUrl() {
-        return this.description != null ? this.description : "https://placehold.co";
+        return this.imageUrl;
     }
 
 }

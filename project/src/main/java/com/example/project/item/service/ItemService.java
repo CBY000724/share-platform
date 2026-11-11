@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.print.Pageable;
 import java.util.List;
 
 @Service
@@ -66,7 +65,14 @@ public class ItemService {
     public List<ItemEntity> findItemsByCategoryWithPaging(Long categoryId, org.springframework.data.domain.Pageable pageable) {
         return itemRepository.findByCategoryId(categoryId, pageable);
     }
-
+    // 로그인한 회원이 이 물품의 등록자인지 확인
+    public boolean isOwner(Long itemId, String username) {
+        ItemEntity item = findById(itemId);
+        return item.getMember() != null && item.getMember().getUsername().equals(username);
+    }
+    public List<ItemEntity> findAllItemsByCategory(Long categoryId) {
+        return itemRepository.findByCategoryId(categoryId);
+    }
 }
 
 

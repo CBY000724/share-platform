@@ -12,8 +12,13 @@ public interface ItemRepository  extends JpaRepository<ItemEntity, Long> {
     //특정 카테고리의 아이템들만 조회
     List<ItemEntity> findByCategoryId(Long categoryId, Pageable pageable);
 
+    // 특정 카테고리의 전체 상품 조회
+    List<ItemEntity> findByCategoryId(Long categoryId);
+
     // 제목으로 아이템 검색
     List<ItemEntity> findByTitleContaining(String title);
+
+
 }
 
 
