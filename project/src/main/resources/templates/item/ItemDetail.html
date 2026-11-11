@@ -11,32 +11,46 @@
     <link rel="stylesheet" th:href="@{/css/item/item-detail.css}">
     <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
-<body class="footer-layout home-page">
-<header class="home-header"><div class="home-header-inner">
-    <a class="home-brand" th:href="@{/}">Sharing Platform<span>함께 쓰는 일상</span></a>
-    <nav class="home-links" aria-label="주요 메뉴">
-        <a th:href="@{/categories/category-page}">물품 둘러보기</a>
-    </nav>
-</div>
+<body>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="home-brand" th:href="@{/}"
+           style="text-decoration: none; font-weight: 800; font-size: 20px;">
+            Sharing Platform
+            <span class="text-muted" style="font-size: 14px; font-weight: 400;">함께 쓰는 일상</span>
+        </a>
+        <nav class="site-header-nav" aria-label="주요 메뉴">
+            <a th:href="@{/categories/category-page}">물품 둘러보기</a>
+        </nav>
+    </div>
 </header>
+
 <main class="container">
     <article class="card item-detail">
         <div class="item-detail-image">
             <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
                  th:src="${item.imageUrl}" th:alt="${item.title}">
-            <span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}" aria-hidden="true">📦</span>
+            <span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                  aria-hidden="true">📦</span>
         </div>
+
         <div class="item-detail-info">
             <span class="badge badge-active" th:if="${owner == true}">내가 등록한 물품</span>
+
             <h1 th:text="${item.title}">물품명</h1>
+
             <p class="item-detail-price">
                 <strong th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')}">15,000</strong>원
-                <span class="text-muted">/ 대여</span></p>
+                <span class="text-muted">/ 대여</span>
+            </p>
+
             <p class="item-detail-description" th:text="${item.description}">물품 설명</p>
+
             <!-- 요약 영역 전체를 누르면 이 물품의 후기 목록으로 이동합니다. -->
             <a class="review-summary-link" th:href="@{/reviews/items/{id}(id=${item.id})}">
                 <strong>이용 후기</strong>
-                <span th:if="${reviewSummary.reviewCount == 0}" class="text-muted">아직 작성된 후기가 없어요</span>
+                <span th:if="${reviewSummary.reviewCount == 0}"
+                      class="text-muted">아직 작성된 후기가 없어요</span>
                 <span th:if="${reviewSummary.reviewCount > 0}" class="review-summary-score">
                     <span th:if="${reviewSummary.averageRating != null}">
                         <span aria-hidden="true">★</span>
@@ -45,27 +59,37 @@
                     <span th:if="${reviewSummary.averageRating == null}">평점 표시 불가</span>
                     <span th:text="|후기 ${reviewSummary.reviewCount}개|">후기 12개</span>
                 </span>
-                <span class="review-summary-more">후기 전체 보기 <span aria-hidden="true">→</span></span>
+                <span class="review-summary-more">
+                    후기 전체 보기 <span aria-hidden="true">→</span>
+                </span>
             </a>
+
             <div class="actions">
-                <a class="btn" th:if="${owner == false}" th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청</a>
-                <a th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
-                <form th:if="${favorite == false}" th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}"
+                <a class="btn" th:if="${owner == false}"
+                   th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청</a>
+
+                <a th:if="${favorite == null}"
+                   th:href="@{/member/login}">로그인 후 찜하기</a>
+
+                <form th:if="${favorite == false}"
+                      th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}"
                       method="post">
                     <button type="submit">찜하기</button>
                 </form>
-                <form th:if="${favorite == true}" th:action="@{/member/me/favorites/{itemId}/delete(itemId=${itemId})}"
+
+                <form th:if="${favorite == true}"
+                      th:action="@{/member/me/favorites/{itemId}/delete(itemId=${itemId})}"
                       method="post">
                     <button type="submit">찜 해제</button>
                 </form>
-                <a th:if="${favorite != null}" th:href="@{/member/me/favorites}">내 찜 목록</a>
+
+                <a th:if="${favorite != null}"
+                   th:href="@{/member/me/favorites}">내 찜 목록</a>
             </div>
         </div>
     </article>
 </main>
+
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
-
-
-
