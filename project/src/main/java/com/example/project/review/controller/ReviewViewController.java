@@ -4,6 +4,7 @@ import com.example.project.review.dto.ReviewCreateRequest;
 import com.example.project.review.dto.ReviewResponse;
 import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.service.ReviewService;
+import com.example.project.item.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -23,6 +24,7 @@ import java.util.Optional;
 public class ReviewViewController {
 
     private final ReviewService reviewService;
+    private final ItemService itemService;
 
     // 후기 작성 페이지 렌더링 (GET /reviews/page?rentalId=...)
     @GetMapping("/page")
@@ -135,6 +137,12 @@ public class ReviewViewController {
 
     @GetMapping("/items/{itemId}")
     public String reviewListByItem(@PathVariable Long itemId, Model model) {
+        // 후기가 없는 물품도 이름을 표시할 수 있도록 물품을 직접 조회합니다.
+        try {
+            model.addAttribute("itemTitle", itemService.findById(itemId).getTitle());
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "물품을 찾을 수 없습니다.", error);
+        }
         model.addAttribute("itemId", itemId);
         return showReviews(reviewService.getReviewsByItem(itemId), model);
     }
