@@ -4,17 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>대여 신청 상세</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
 <div class="page-shell narrow-shell">
-    <header class="page-header">
-        <a class="brand" th:href="@{/rental/borrower-list}">SHARE <span>대여</span></a>
-        <nav class="header-nav" aria-label="대여 메뉴">
-            <a th:href="@{/rental/borrower-list}">내 신청</a>
-            <a class="active" th:href="@{/rental/lender-list}">내 물품 관리</a>
-        </nav>
-    </header>
 
     <main>
         <div class="page-heading">
@@ -31,28 +28,28 @@
                 </div>
                 <span class="status-pill" th:text="${detail.rentalStatus}">상태</span>
             </div>
-            <div class="detail-grid">
+            <div class="detail-grid detail-grid--stacked">
                 <div class="detail"><span>대여 신청자</span><strong th:text="${detail.borrowerName}">회원</strong></div>
                 <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
                 <div class="detail"><span>대여 시작 희망</span><strong th:text="${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
                 <div class="detail"><span>대여 종료 희망</span><strong th:text="${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                <div class="detail" th:if="${detail.returnedAt != null}"><span>반납일</span><strong th:text="${#temporals.format(detail.returnedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
             </div>
             <div class="message-box">
                 <span>신청 내용</span>
                 <p th:text="${detail.requestContent}">신청 내용</p>
             </div>
             <div class="card-actions">
-                <a class="button button-secondary button-small" th:href="@{/rental/lender-list}">목록으로</a>
+                <a class="btn btn-secondary rental-small" th:href="@{/rental/lender-list}">목록으로</a>
             </div>
         </section>
 
         <section class="empty-state" th:if="${detail == null}">
             <strong>대여 신청을 찾을 수 없습니다.</strong>
             <p>목록에서 다시 선택해 주세요.</p>
-            <a class="button button-secondary" th:href="@{/rental/lender-list}">목록으로</a>
+            <a class="btn btn-secondary" th:href="@{/rental/lender-list}">목록으로</a>
         </section>
     </main>
 </div>
 </body>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </html>

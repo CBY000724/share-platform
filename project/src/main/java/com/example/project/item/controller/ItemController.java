@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import com.example.project.member.service.MemberService;
+import com.example.project.review.service.ReviewService;
 import java.util.List;
 
 @Controller
@@ -20,13 +21,26 @@ public class ItemController {
 
     private final ItemService itemService;
     private final MemberService memberService;
+    private final ReviewService reviewService;
 
     @GetMapping("/item/{id}")
-    public String showItemDetail(@PathVariable("id") Long id, Model model) {
+    public String showItemDetail(
+            @PathVariable("id") Long id,
+            Model model,
+            Principal principal) {
 
         ItemEntity item = itemService.findById(id);
 
+        boolean owner = principal != null
+                && itemService.isOwner(id, principal.getName());
+
         model.addAttribute("item", item);
+        model.addAttribute("owner", owner);
+        model.addAttribute("favorite", null);
+        model.addAttribute("itemId", id);
+
+        model.addAttribute("reviewSummary",
+                reviewService.getReviewSummary(id));
 
         return "item/ItemDetail";
     }
