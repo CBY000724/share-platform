@@ -16,8 +16,52 @@
         <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}"></p>
 
         <div class="mypage-layout">
+            <aside class="card mypage-profile mypage-sidebar" aria-label="회원 프로필">
+                <div class="mypage-avatar-wrap">
+                    <img class="mypage-avatar mypage-profile-image" th:if="${member.hasProfileImage()}"
+                         th:src="@{/member/me/profile-image}" alt="내 프로필 이미지" width="96" height="96">
+                    <span class="mypage-avatar" th:unless="${member.hasProfileImage()}" aria-hidden="true"
+                          th:text="${#strings.substring(member.name, 0, 1)}">이</span>
+                </div>
+                <h2 class="mypage-profile-name"><span th:text="${member.name}">이름</span>님</h2>
+                <p class="mypage-profile-username text-muted" th:text="${member.username}">아이디</p>
+                <details class="mypage-image-settings">
+                    <summary class="mypage-image-toggle">프로필 사진 변경</summary>
+                <form class="mypage-image-form" method="post" enctype="multipart/form-data"
+                      th:action="@{/member/me/profile-image}">
+
+                    <label for="profile-image">프로필 이미지</label>
+                    <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
+                           required aria-describedby="profile-image-help">
+                    <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
+                    <button class="btn-block" type="submit">이미지 저장</button>
+                </form>
+                <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
+                      th:action="@{/member/me/profile-image/delete}">
+
+                    <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
+                </form>
+                </details>
+                <nav class="mypage-sidebar-nav" aria-label="마이페이지 메뉴">
+                    <a href="#profile" class="is-active" aria-current="true">내 정보</a>
+                    <div class="mypage-menu-group">
+                        <p class="mypage-menu-group-title">빌리기</p>
+                        <a href="#rentals">내가 빌린 물품</a>
+                    </div>
+                    <div class="mypage-menu-group">
+                        <p class="mypage-menu-group-title">빌려주기</p>
+                        <a href="#my-items">내가 등록한 물품</a>
+                        <a href="#lending">내 물품 대여 관리</a>
+                    </div>
+                    <div class="mypage-menu-group">
+                        <p class="mypage-menu-group-title">내 활동</p>
+                        <a href="#reviews">내가 작성한 후기</a>
+                        <a href="#favorites">찜한 물품</a>
+                    </div>
+                </nav>
+            </aside>
             <div class="stack">
-                <section class="card" id="profile" aria-labelledby="profile-title">
+                <section class="card mypage-panel" id="profile" aria-labelledby="profile-title">
                     <div class="mypage-section-header">
                         <h2 id="profile-title">내 정보</h2>
                         <a class="btn btn-outline" th:href="@{/member/me/edit}">정보 수정</a>
@@ -48,44 +92,44 @@
                     </details>
                 </section>
 
-                <section class="mypage-shortcuts" aria-label="내 물품과 대여 바로가기">
-                    <article class="card mypage-shortcut" id="my-items">
+                <section class="card mypage-panel" id="my-items" aria-labelledby="my-items-title">
                         <div class="mypage-section-header">
-                            <h2>내가 등록한 물품</h2>
+                            <h2 id="my-items-title">내가 등록한 물품</h2>
                             <span class="mypage-badge">준비 중</span>
                         </div>
                         <p class="text-muted">내 물품을 확인하고 등록·수정하는 공간입니다.</p>
                         <button class="btn-outline" type="button" disabled>연결 준비 중</button>
-                    </article>
-                    <article class="card mypage-shortcut" id="lending">
+                                    </section>
+
+                <section class="card mypage-panel" id="lending" aria-labelledby="lending-title">
                         <div class="mypage-section-header">
-                            <h2>내 물품 대여 관리</h2>
+                            <h2 id="lending-title">내 물품 대여 관리</h2>
                         </div>
                         <p class="text-muted">내 물품의 대여 신청 승인과 진행·반납 상태를 관리하세요.</p>
                         <a class="btn btn-outline" th:href="@{/rental/lender-list}">내 물품 대여 관리</a>
-                    </article>
-                    <article class="card mypage-shortcut" id="rentals">
+                                    </section>
+
+                <section class="card mypage-panel" id="rentals" aria-labelledby="rentals-title">
                         <div class="mypage-section-header">
-                            <h2>내가 빌린 물품</h2>
+                            <h2 id="rentals-title">내가 빌린 물품</h2>
                         </div>
                         <p class="text-muted">내가 신청한 대여 내역과 진행 상태를 확인하세요.</p>
                         <a class="btn btn-outline" th:href="@{/rental/borrower-list}">내가 빌린 물품 보기</a>
-                    </article>
-                    <article class="card mypage-shortcut" id="favorites">
+                                    </section>
+
+                <section class="card mypage-panel" id="favorites" aria-labelledby="favorites-title">
                         <div class="mypage-section-header">
-                            <h2>찜한 콘텐츠</h2>
+                            <h2 id="favorites-title">찜한 물품</h2>
                             <span class="mypage-badge">준비 중</span>
                         </div>
                         <p class="text-muted">찜 기능이 연결되면 관심 있는 콘텐츠를 확인할 수 있습니다.</p>
                         <button class="btn-outline" type="button" disabled>연결 준비 중</button>
-                    </article>
-                </section>
+                                    </section>
 
-                <section class="card mypage-reviews" id="reviews" aria-labelledby="reviews-title">
+                <section class="card mypage-reviews mypage-panel" id="reviews" aria-labelledby="reviews-title">
                     <div class="mypage-section-header">
                         <h2 id="reviews-title">내가 작성한 후기</h2>
                         <span class="mypage-badge" th:text="${#lists.size(myReviews)} + '개'">0개</span>
-                        <a class="btn btn-outline" th:href="@{/reviews/my}">내 후기 전체 보기</a>
                     </div>
                             <p class="text-muted" th:if="${#lists.isEmpty(myReviews)}">아직 작성한 리뷰가 없습니다.</p>
                             <ul class="mypage-review-list" th:unless="${#lists.isEmpty(myReviews)}">
@@ -97,39 +141,15 @@
                                     <a th:href="@{/reviews/my/{id}(id=${review.reviewId})}">후기 상세 보기</a>
                                 </li>
                             </ul>
+                    <div class="actions mypage-review-actions">
+                        <a class="btn btn-outline" th:href="@{/reviews/my}">내 후기 전체 보기</a>
+                    </div>
                 </section>
             </div>
-            <aside class="card mypage-profile" aria-label="회원 프로필">
-                <details class="mypage-image-settings">
-                    <summary class="mypage-image-toggle" aria-label="프로필 이미지 변경 열기 또는 닫기">
-                        <span class="mypage-avatar-wrap">
-                            <img class="mypage-avatar mypage-profile-image" th:if="${member.hasProfileImage()}"
-                                 th:src="@{/member/me/profile-image}" alt="내 프로필 이미지" width="96" height="96">
-                            <span class="mypage-avatar" th:unless="${member.hasProfileImage()}" aria-hidden="true"
-                                  th:text="${#strings.substring(member.name, 0, 1)}">이</span>
-                            <span class="mypage-image-edit-icon" aria-hidden="true">📷</span>
-                        </span>
-                        <span class="mypage-profile-name"><span th:text="${member.name}">이름</span>님</span>
-                        <span class="mypage-profile-username text-muted" th:text="${member.username}">아이디</span>
-                    </summary>
-                <form class="mypage-image-form" method="post" enctype="multipart/form-data"
-                      th:action="@{/member/me/profile-image}">
 
-                    <label for="profile-image">프로필 이미지</label>
-                    <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
-                           required aria-describedby="profile-image-help">
-                    <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
-                    <button class="btn-block" type="submit">이미지 저장</button>
-                </form>
-                <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
-                      th:action="@{/member/me/profile-image/delete}">
-
-                    <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
-                </form>
-                </details>
-            </aside>
         </div>
     </main>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <script th:src="@{/js/member/mypage.js}" src="/js/member/mypage.js"></script>
 </body>
 </html>
