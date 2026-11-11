@@ -3,6 +3,10 @@ import com.example.project.item.entity.CategoryEntity;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.CategoryService;
 import com.example.project.item.service.ItemService;
+import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.service.MemberService;
+import java.security.Principal;
+import org.springframework.ui.Model;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,9 +25,16 @@ public class CategoryController {
 
     private final CategoryService categoryService;
     private final ItemService itemService;
+    private final MemberService memberService;
 
     @GetMapping("/category-page")
-    public String showCategoryPage() {
+    public String showCategoryPage(Principal principal, Model model) {
+        // 비로그인이면 null, 로그인했다면 DB에서 조회한 회원을 헤더에 전달합니다.
+        MemberEntity member = null;
+        if (principal != null) {
+            member = memberService.findByUsername(principal.getName());
+        }
+        model.addAttribute("headerMember", member);
         return "item/Category";
     }
 
