@@ -1,15 +1,14 @@
-/* 1. 기본 세팅 및 상단 고정 헤더 */
 body {
     font-family: 'Noto Sans KR', sans-serif;
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--color-background); /* 공통 배경색 적용 */
+    color: var(--color-text);
     margin: 0;
 }
 header {
-    border-bottom: 1px solid #f2f2f2;
+    border-bottom: 1px solid var(--color-border); /*  공통 테두리 색상 사용 */
     position: sticky;
     top: 0;
-    background-color: #ffffff;
+    background-color: var(--color-surface);       /*  공통 표면 색상 사용 */
     z-index: 1000;
 }
 .header {
@@ -23,7 +22,7 @@ header {
 .header_name {
     font-size: 20px;
     font-weight: 800;
-    color: #5f26ff;
+    color: var(--color-primary);
     margin: 0;
     cursor: pointer;
 }
@@ -36,11 +35,13 @@ header {
     gap: 16px;
 }
 .header-text-box, .item-register-form input, .item-register-form select {
+    border: 1px solid var(--color-border); /*  팀 공통 */
+    border-radius: var(--control-radius);   /*  통일 */
     padding: 10px 16px;
-    border-radius: 8px;
     font-size: 14px;
     outline: none;
     box-sizing: border-box;
+    width: 100%;
 }
 .header-text-box {
     flex-grow: 1;
@@ -49,13 +50,16 @@ header {
 }
 .heaber-button, .item-register-form button, .content-area button {
     border: none;
-    background-color: #5f26ff;
+    background-color: var(--color-primary); /*  공통  */
     color: #ffffff;
     padding: 10px 20px;
-    border-radius: 8px;
+    border-radius: var(--control-radius);
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+}
+.heaber-button:hover, .item-register-form button:hover, .content-area button:hover {
+    background-color: var(--color-primary-hover); /* 공통 적용 */
 }
 .auth-links {
     display: flex;
@@ -133,8 +137,9 @@ header {
 .item-card-box {
     width: calc(33.333% - 17px);
     min-width: 250px;
-    border: 1px solid #f2f2f2;
-    border-radius: 12px;
+    border: 1px solid var(--color-border); /*  공통 테두리 사용 */
+    border-radius: var(--radius);           /*  통일 규격 적용 */
+    background-color: var(--color-surface);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -156,13 +161,16 @@ header {
 .item-card-btn-area { padding: 0 15px 15px 15px; }
 .item-delete-btn {
     width: 100%;
-    border: 1px solid #ff4d4f;
-    background-color: #ffffff;
-    color: #ff4d4f;
+    border: 1px solid var(--color-danger);
+    background-color: var(--color-surface);
+    color: var(--color-danger);
     padding: 8px 0;
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     font-weight: 600;
     cursor: pointer;
+}
+.item-delete-btn:hover {
+    background-color: var(--color-danger-background);
 }
 /* 상품 상세 전체 */
 .item-detail {
