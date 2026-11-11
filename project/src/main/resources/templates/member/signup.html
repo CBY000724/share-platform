@@ -15,7 +15,15 @@
         <h1>회원가입</h1>
         <form id="signup-form" method="post" th:action="@{/member/signup}">
 
-            <label>아이디<input name="username" required pattern="[A-Za-z0-9_]{4,40}" minlength="4" maxlength="40" autocomplete="username"></label>
+            <label for="username">아이디</label>
+            <div class="username-field-row">
+                <input id="username" name="username" required pattern="[A-Za-z0-9_]{4,40}"
+                       minlength="4" maxlength="40" autocomplete="username" aria-describedby="username-check-message">
+                <button id="username-check-button" type="button"
+                        th:data-check-url="@{/api/members/username-availability}"
+                        data-check-url="/api/members/username-availability">중복 확인</button>
+            </div>
+            <p id="username-check-message" class="help-text" role="status" aria-live="polite"></p>
             <label>비밀번호<input id="password" type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
             <label>비밀번호 확인<input id="password-confirm" type="password" name="passwordConfirm" aria-describedby="password-match-message" required minlength="8" maxlength="128" autocomplete="new-password"></label>
             <p id="password-match-message" class="help-text" role="status" aria-live="polite"></p>

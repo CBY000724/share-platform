@@ -37,3 +37,58 @@ signupForm.addEventListener("submit", function (event) {
         passwordConfirm.reportValidity();
     }
 });
+
+// 아이디 중복 확인은 페이지 이동 없이 GET API로 조회합니다.
+const usernameInput = document.getElementById("username");
+const usernameCheckButton = document.getElementById("username-check-button");
+const usernameMessage = document.getElementById("username-check-message");
+
+usernameInput.addEventListener("input", function () {
+    // 아이디가 달라지면 이전 확인 결과를 그대로 사용하지 않습니다.
+    usernameMessage.textContent = "";
+    usernameMessage.className = "help-text";
+    usernameInput.setCustomValidity("");
+});
+
+usernameCheckButton.addEventListener("click", function () {
+    usernameInput.setCustomValidity("");
+    if (!usernameInput.checkValidity()) {
+        usernameInput.reportValidity();
+        return;
+    }
+
+    const checkedUsername = usernameInput.value;
+    const url = usernameCheckButton.getAttribute("data-check-url")
+            + "?username=" + encodeURIComponent(checkedUsername);
+    usernameCheckButton.disabled = true;
+    usernameMessage.textContent = "확인 중입니다.";
+    usernameMessage.className = "help-text";
+
+    fetch(url, { headers: { "Accept": "application/json" } })
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("아이디 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+            }
+            return response.json();
+        })
+        .then(function (result) {
+            // 응답을 기다리는 동안 입력값이 바뀌었다면 이전 결과는 표시하지 않습니다.
+            if (usernameInput.value !== checkedUsername) return;
+            usernameMessage.textContent = result.message;
+            if (result.available) {
+                usernameMessage.className = "help-text success";
+                usernameInput.setCustomValidity("");
+            } else {
+                usernameMessage.className = "help-text error";
+                usernameInput.setCustomValidity(result.message);
+            }
+        })
+        .catch(function (error) {
+            if (usernameInput.value !== checkedUsername) return;
+            usernameMessage.textContent = error.message;
+            usernameMessage.className = "help-text error";
+        })
+        .finally(function () {
+            usernameCheckButton.disabled = false;
+        });
+});

@@ -11,29 +11,7 @@ header {
     background-color: var(--color-surface);       /*  공통 표면 색상 사용 */
     z-index: 1000;
 }
-.header {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 12px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.header_name {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--color-primary);
-    margin: 0;
-    cursor: pointer;
-}
-.search {
-    display: flex;
-    align-items: center;
-    flex-grow: 1;
-    max-width: 460px;
-    margin: 0 50px;
-    gap: 16px;
-}
+
 .header-text-box, .item-register-form input, .item-register-form select {
     border: 1px solid var(--color-border); /*  팀 공통 */
     border-radius: var(--control-radius);   /*  통일 */
@@ -60,11 +38,6 @@ header {
 }
 .heaber-button:hover, .item-register-form button:hover, .content-area button:hover {
     background-color: var(--color-primary-hover); /* 공통 적용 */
-}
-.auth-links {
-    display: flex;
-    gap: 15px;
-    font-size: 14px;
 }
 .main-wrapper {
     max-width: 1200px;
