@@ -1,5 +1,7 @@
 package com.example.project.item.service;
 
+import com.example.project.item.dto.itemListDto;
+import org.springframework.data.domain.Pageable;
 import com.example.project.item.entity.CategoryEntity;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
@@ -9,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -39,6 +42,21 @@ public class ItemService {
         public List<ItemEntity> findItemsByCategory(Long categoryId,org.springframework.data.domain.Pageable pageable) {
             return itemRepository.findByCategoryId(categoryId, pageable);
         }
+
+    // 카테고리별 상품 목록을 DTO로 변환
+    public List<itemListDto> findItemList(Long categoryId, Pageable pageable) {
+
+        List<ItemEntity> items =
+                itemRepository.findByCategoryId(categoryId, pageable);
+
+        List<itemListDto> result = new ArrayList<>();
+
+        for (ItemEntity item : items) {
+            result.add(new itemListDto(item));
+        }
+
+        return result;
+    }
 
 //     물건 상세 조회
     public ItemEntity findById(Long id) {

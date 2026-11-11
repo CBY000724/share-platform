@@ -30,7 +30,10 @@ public class SecurityConfig {
 
         // 공개 물품 상세에서도 로그인 정보와 찜 폼의 CSRF 토큰을 사용합니다.
         http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
-                "/reviews", "/reviews/**", "/items/item/{id}", "/categories/category-page", "/api/members/username-availability");
+
+                "/reviews", "/reviews/**", "/items/item/{id}",
+                "/items/**", "/categories/category-page");
+
 
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/members/username-availability").permitAll()
@@ -42,6 +45,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/**").permitAll()
                 // 등록, 수정, 삭제 등 앞의 공개 조회 규칙에 해당하지 않는 요청은 로그인이 필요합니다.
                 .requestMatchers("/reviews", "/reviews/**").authenticated()
+                .requestMatchers(HttpMethod.POST, "/items/add").authenticated()
                 .anyRequest().permitAll());
 
         // 일반 회원 요청은 CSRF 보호를 유지합니다. 개발용 H2 콘솔만 제외합니다.
