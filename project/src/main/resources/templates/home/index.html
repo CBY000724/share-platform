@@ -46,7 +46,7 @@
             <h2 id="category-title">카테고리로 둘러보기</h2>
             <div class="home-category-grid">
                 <a class="home-category" th:each="category : ${categories}"
-                   th:href="@{/browse/{id}(id=${category.id})}">
+                   th:href="@{/categories/category-page(categoryId=${category.id})}">
                     <img class="home-category-icon" th:src="@{${categoryIcons[category.name]}}" alt="" width="40" height="40">
                     <span th:text="${category.name}">카테고리</span>
                 </a>
