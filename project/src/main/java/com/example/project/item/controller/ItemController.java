@@ -1,11 +1,15 @@
 package com.example.project.item.controller;
 
+import com.example.project.member.entity.MemberEntity;
 import lombok.RequiredArgsConstructor;
 import com.example.project.item.service.ItemService;
 import com.example.project.item.entity.ItemEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
+import com.example.project.member.service.MemberService;
 import java.util.List;
 
 @Controller
@@ -15,6 +19,7 @@ import java.util.List;
 public class ItemController {
 
     private final ItemService itemService;
+    private final MemberService memberService;
 
     @GetMapping("/item/{id}")
     public String showItemDetail(@PathVariable("id") Long id, Model model) {
@@ -26,17 +31,28 @@ public class ItemController {
         return "item/ItemDetail";
     }
     @PostMapping("/add")
-    public String createItem(@RequestParam("title") String title,
-                             @RequestParam("description") String description,
-                             @RequestParam("price") Integer price,
-                             @RequestParam("categoryId") Long categoryId,
-                             @SessionAttribute(name = "loginMemberId", required = false) Long memberId) {
-        if (memberId == null) {
-            return "redirect:/login";
-        }
-        Long itemId = itemService.createItem(title, description, price, categoryId, memberId);
+    @ResponseBody
+    public ResponseEntity<?> createItem(
+            @RequestParam("title") String title,
+            @RequestParam("description") String description,
+            @RequestParam("price") Integer price,
+            @RequestParam("categoryId") Long categoryId,
+            Principal principal) {
 
-        return "redirect:/items/item/" + itemId;
+        if (principal == null) {
+            System.out.println("로그인 정보가 없습니다!");
+            return ResponseEntity.status(401).body("로그인이 필요합니다.");
+        }
+
+        System.out.println("로그인 사용자: " + principal.getName());
+
+        MemberEntity member = memberService.findByUsername(principal.getName());
+
+        Long itemId = itemService.createItem(
+                title, description, price, categoryId, member.getId()
+        );
+
+        return ResponseEntity.ok(itemId);
     }
 
     @GetMapping

@@ -98,32 +98,50 @@ function loadItemList(categoryId) {
     hasMoreItems = true;
     isPageLoading = false;
 
+    displayArea.innerHTML = "";
+
     fetch("/categories/" + categoryId + "/items?page=0")
-        .then(response => response.json())
-        .then(items => {
-            displayArea.innerHTML = "";
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("상품 목록을 불러오지 못했습니다.");
+            }
+            return response.json();
+        })
+        .then(function (items) {
             if (items.length === 0) {
-                displayArea.innerHTML = `<div style="width:100%; text-align:center; padding:60px 0; color:#888;">현재 등록된 물건이 없습니다.</div>`;
+                hasMoreItems = false;
+                displayArea.innerHTML = `
+                    <div style="width:100%; text-align:center; padding:60px 0; color:#888;">
+                        현재 등록된 물건이 없습니다.
+                    </div>`;
                 return;
             }
 
             items.forEach(item => {
                 displayArea.innerHTML += createCardHtml(item);
             });
+        })
+        .catch(function (error) {
+            displayArea.textContent = error.message;
         });
 }
-
 function appendNextItemList(categoryId, page) {
+    if (isPageLoading || !hasMoreItems) return;
+
     isPageLoading = true;
 
     fetch("/categories/" + categoryId + "/items?page=" + page)
-        .then(response => response.json())
-        .then(items => {
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("상품 목록을 불러오지 못했습니다.");
+            }
+            return response.json();
+        })
+        .then(function (items) {
             const displayArea = document.getElementById("itemList");
 
             if (items.length === 0) {
                 hasMoreItems = false;
-                isPageLoading = false;
                 return;
             }
 
@@ -131,14 +149,19 @@ function appendNextItemList(categoryId, page) {
                 displayArea.innerHTML += createCardHtml(item);
             });
 
-            isPageLoading = false;
+            currentPage = page;
         })
-        .catch(() => { isPageLoading = false; });
+        .catch(function (error) {
+            console.error(error);
+        })
+        .finally(function () {
+            isPageLoading = false;
+        });
 }
 function createCardHtml(item) {
     return `
         <div class="item-card-box">
-            <img src="${item.description ? item.description : 'https://placehold.co'}" class="item-card-image">
+            <img src="${item.imageUrl ? item.imageUrl : 'https://placehold.co/300x200'}" class="item-card-image">
             <div class="item-card-content">
                 <p class="item-card-title">${item.title}</p>
                 <p class="item-card-price">${Number(item.price).toLocaleString()}원</p>
@@ -151,7 +174,6 @@ function createNewItem() {
     const titleInput = document.getElementById("inputTitle");
     const priceInput = document.getElementById("inputPrice");
     const descriptionInput = document.getElementById("inputDescription");
-    const fileInput = document.getElementById("inputFile");
 
     if (titleInput.value.trim() === "" || priceInput.value.trim() === "") {
         alert("상품 이름과 가격을 입력해 주세요!");
@@ -159,26 +181,44 @@ function createNewItem() {
     }
 
     const dataBucket = new FormData();
+
     dataBucket.append("title", titleInput.value);
     dataBucket.append("description", descriptionInput.value);
     dataBucket.append("price", priceInput.value);
     dataBucket.append("categoryId", categorySelect.value);
-    dataBucket.append("file", fileInput.files[0]);
 
-    fetch("/items/add", { method: "POST", body: dataBucket })
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+    fetch("/items/add", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            [csrfHeader]: csrfToken
+        },
+        body: dataBucket
+    })
         .then(response => {
-            if (response.ok) {
-                alert("DB에 상품 등록 성공!");
-                titleInput.value = "";
-                priceInput.value = "";
-                descriptionInput.value = "";
-                fileInput.value = "";
-                closeModal();
-                loadItemList(Number(categorySelect.value));
+            if (!response.ok) {
+                throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
             }
+            return response.json();
+        })
+        .then(itemId => {
+            alert("상품 등록 성공!");
+
+            titleInput.value = "";
+            priceInput.value = "";
+            descriptionInput.value = "";
+
+            closeModal();
+            loadItemList(Number(categorySelect.value));
+        })
+        .catch(error => {
+            alert(error.message);
+            console.error(error);
         });
 }
-
 function addNewCategoryInModal() {
     const newName = prompt("새로 추가할 카테고리 이름을 입력해 주세요:");
     if (!newName || newName.trim() === "") return;
@@ -194,3 +234,13 @@ function addNewCategoryInModal() {
         }
     });
 }
+window.addEventListener("scroll", function () {
+    if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 200
+    ) {
+        if (hasMoreItems && !isPageLoading) {
+            appendNextItemList(currentCategoryId, currentPage + 1);
+        }
+    }
+});

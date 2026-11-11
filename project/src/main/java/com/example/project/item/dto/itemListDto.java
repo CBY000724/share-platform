@@ -1,0 +1,22 @@
+package com.example.project.item.dto;
+
+import com.example.project.item.entity.ItemEntity;
+import lombok.Getter;
+
+@Getter
+public class itemListDto {
+
+    private final Long id;
+    private final String title;
+    private final String description;
+    private final Integer price;
+    private final String imageUrl;
+
+    public itemListDto(ItemEntity item) {
+        this.id = item.getId();
+        this.title = item.getTitle();
+        this.description = item.getDescription();
+        this.price = item.getPrice();
+        this.imageUrl = item.getImageUrl();
+    }
+}
