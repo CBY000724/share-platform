@@ -30,10 +30,13 @@ public class SecurityConfig {
 
         // 공개 물품 상세에서도 로그인 정보와 찜 폼의 CSRF 토큰을 사용합니다.
         http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
+
                 "/reviews", "/reviews/**", "/items/item/{id}",
                 "/items/**", "/categories/category-page");
 
+
         http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/members/username-availability").permitAll()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers("/member/signup", "/member/login", "/member/suspended", "/css/**", "/h2-console/**").permitAll()
                 .requestMatchers("/member/me/**", "/rental/**").authenticated()
