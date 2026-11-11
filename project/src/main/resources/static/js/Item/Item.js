@@ -2,9 +2,8 @@ let currentCategoryId = 1;
 let isManagementMode = false;
 
 let currentPage = 0;
-let isPageLoading = false;
 let hasMoreItems = true;
-
+let isPageLoading = false;
 document.addEventListener("DOMContentLoaded", function () {
     loadCategoriesFromServer();
 });
@@ -110,7 +109,7 @@ function loadItemList(categoryId) {
 
     currentPage = 0;
     hasMoreItems = true;
-    isPageLoading = false;
+    isPageLoading =  true;
 
     displayArea.innerHTML = "";
 
@@ -130,46 +129,81 @@ function loadItemList(categoryId) {
                     </div>`;
                 return;
             }
-
+            console.log("다음 페이지 상품 추가 완료:", items.length);
             items.forEach(item => {
                 displayArea.innerHTML += createCardHtml(item);
             });
         })
         .catch(function (error) {
             displayArea.textContent = error.message;
+        })
+        .finally(function () {
+            isPageLoading = false;
+            loadNextPageIfNeeded();
         });
 }
+function loadNextPageIfNeeded() {
+    const displayArea = document.getElementById("itemList");
+
+    if (!displayArea) return;
+
+    const itemListBottom = displayArea.getBoundingClientRect().bottom;
+
+    if (
+        hasMoreItems &&
+        !isPageLoading &&
+        itemListBottom <= window.innerHeight + 200
+    ) {
+        appendNextItemList(currentCategoryId, currentPage + 1);
+    }
+}
 function appendNextItemList(categoryId, page) {
-    if (isPageLoading || !hasMoreItems) return;
+    if (isPageLoading) return;
 
     isPageLoading = true;
 
-    fetch("/categories/" + categoryId + "/items?page=" + page)
-        .then(function (response) {
-            if (!response.ok) {
-                throw new Error("상품 목록을 불러오지 못했습니다.");
-            }
-            return response.json();
-        })
-        .then(function (items) {
-            const displayArea = document.getElementById("itemList");
+    function fetchItems(targetPage) {
+        return fetch("/categories/" + categoryId + "/items?page=" + targetPage)
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("상품 목록을 불러오지 못했습니다.");
+                }
+                return response.json();
+            })
+            .then(function (items) {
 
-            if (items.length === 0) {
-                hasMoreItems = false;
-                return;
-            }
+                // 마지막 페이지라면 첫 페이지로 돌아가기
+                if (items.length === 0 && targetPage !== 0) {
+                    return fetchItems(0);
+                }
 
-            items.forEach(item => {
-                displayArea.innerHTML += createCardHtml(item);
+                // 상품 자체가 하나도 없다면 종료
+                if (items.length === 0) {
+                    hasMoreItems = false;
+                    return;
+                }
+
+                const displayArea = document.getElementById("itemList");
+
+                items.forEach(item => {
+                    displayArea.insertAdjacentHTML(
+                        "beforeend",
+                        createCardHtml(item)
+                    );
+                });
+
+                currentPage = targetPage;
+                hasMoreItems = true;
             });
+    }
 
-            currentPage = page;
-        })
+    fetchItems(page)
         .catch(function (error) {
             console.error(error);
         })
         .finally(function () {
             isPageLoading = false;
+            loadNextPageIfNeeded();
         });
 }
 function createCardHtml(item) {
@@ -254,12 +288,17 @@ function addNewCategoryInModal() {
     });
 }
 window.addEventListener("scroll", function () {
+    const scrollBottom =
+        window.innerHeight + window.scrollY;
+
+    const pageHeight =
+        document.documentElement.scrollHeight;
+
     if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 200
+        scrollBottom >= pageHeight - 200 &&
+        hasMoreItems &&
+        !isPageLoading
     ) {
-        if (hasMoreItems && !isPageLoading) {
-            appendNextItemList(currentCategoryId, currentPage + 1);
-        }
+        appendNextItemList(currentCategoryId, currentPage + 1);
     }
 });
