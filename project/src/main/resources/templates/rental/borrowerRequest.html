@@ -24,23 +24,28 @@
             <div class="item-summary">
                 <span class="summary-label">신청할 물품</span>
                 <strong th:text="${itemTitle}">물품 이름</strong>
-                <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>
+<!--                <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>-->
             </div>
 
             <form class="rental-form" th:action="@{/rental/request/{itemId}(itemId=${itemId})}" method="post">
                 <div class="form-grid">
                     <label class="field">
                         <span>대여 시작일</span>
-                        <input type="datetime-local" name="rentalStartDate" required>
+                        <!--  선택창에 년/월/일 만 표시/입력  -->
+                        <input type="date" id="rentalStartDateInput" required>
+                        <!--  서버는 날짜/시간을 함께 받아 서버에 맞는 형식으로 데이터 전달   -->
+                        <!--  제출 시 시작일에는 00:00 종료일에는 23:59를 붙여 전송   -->
+                        <input type="hidden" name="rentalStartDate" id="rentalStartDate">
                     </label>
                     <label class="field">
                         <span>대여 종료일</span>
-                        <input type="datetime-local" name="rentalEndDate" required>
+                        <input type="date" id="rentalEndDateInput" required>
+                        <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </label>
                 </div>
                 <label class="field">
                     <span>신청 내용</span>
-                    <textarea name="requestContent" rows="5" maxlength="500" required
+                    <textarea name="requestContent" rows="5" maxlength="500"
                               placeholder="대여 목적이나 전달할 내용을 입력해 주세요."></textarea>
                     <span class="field-hint">최대 500자</span>
                 </label>
@@ -52,5 +57,14 @@
         </section>
     </main>
 </div>
+<script>
+    document.querySelector('.rental-form').addEventListener('submit', function () {
+        const startDate = document.getElementById('rentalStartDateInput').value;
+        const endDate = document.getElementById('rentalEndDateInput').value;
+
+        document.getElementById('rentalStartDate').value = startDate ? `${startDate}T00:00` : '';
+        document.getElementById('rentalEndDate').value = endDate ? `${endDate}T23:59` : '';
+    });
+</script>
 </body>
 </html>

@@ -31,18 +31,23 @@
                 <div class="form-grid">
                     <label class="field">
                         <span>대여 시작일</span>
-                        <input type="datetime-local" name="rentalStartDate" required
-                               th:value="${#temporals.format(request.rentalStartDate, 'yyyy-MM-dd''T''HH:mm')}">
+                        <!--  선택창에 년/월/일 만 표시/입력  -->
+                        <input type="date" id="rentalStartDateInput" required
+                               th:value="${#temporals.format(request.rentalStartDate, 'yyyy-MM-dd')}">
+                        <!--  서버는 날짜/시간을 함께 받아 서버에 맞는 형식으로 데이터 전달   -->
+                        <!--  제출 시 시작일에는 00:00 종료일에는 23:59를 붙여 전송   -->
+                        <input type="hidden" name="rentalStartDate" id="rentalStartDate">
                     </label>
                     <label class="field">
                         <span>대여 종료일</span>
-                        <input type="datetime-local" name="rentalEndDate" required
-                               th:value="${#temporals.format(request.rentalEndDate, 'yyyy-MM-dd''T''HH:mm')}">
+                        <input type="date" id="rentalEndDateInput" required
+                               th:value="${#temporals.format(request.rentalEndDate, 'yyyy-MM-dd')}">
+                        <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </label>
                 </div>
                 <label class="field">
                     <span>신청 내용</span>
-                    <textarea name="requestContent" rows="5" maxlength="500" required
+                    <textarea name="requestContent" rows="5" maxlength="500"
                               th:text="${request.requestContent}"></textarea>
                     <span class="field-hint">최대 500자</span>
                 </label>
@@ -55,5 +60,14 @@
     </main>
 </div>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<script>
+    document.querySelector('.rental-form').addEventListener('submit', function () {
+        const startDate = document.getElementById('rentalStartDateInput').value;
+        const endDate = document.getElementById('rentalEndDateInput').value;
+
+        document.getElementById('rentalStartDate').value = startDate ? `${startDate}T00:00` : '';
+        document.getElementById('rentalEndDate').value = endDate ? `${endDate}T23:59` : '';
+    });
+</script>
 </body>
 </html>
