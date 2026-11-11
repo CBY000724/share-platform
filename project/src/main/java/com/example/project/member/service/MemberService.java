@@ -43,9 +43,7 @@ public class MemberService {
     }
 
     public void signup(String username, String password, String passwordConfirm, String name, String email) {
-        if (username == null || !username.matches("[A-Za-z0-9_]{4,40}")) {
-            throw new IllegalArgumentException("아이디는 영문, 숫자, 밑줄로 4~40자 입력하세요.");
-        }
+        validateUsername(username);
         validatePassword(password);
         // 확인용 비밀번호는 비교할 때만 사용하고 DB에는 저장하지 않습니다.
         if (!password.equals(passwordConfirm)) {
@@ -63,6 +61,18 @@ public class MemberService {
         // 여기서 DB에 반영하여 중복 아이디 제약 오류를 Controller에서 처리하게 합니다.
         repository.saveAndFlush(member);
     }
+    @Transactional(readOnly = true)
+    public boolean isUsernameAvailable(String username) {
+        validateUsername(username);
+        return !repository.existsByUsername(username);
+    }
+
+    private void validateUsername(String username) {
+        if (username == null || !username.matches("[A-Za-z0-9_]{4,40}")) {
+            throw new IllegalArgumentException("아이디는 영문, 숫자, 밑줄로 4~40자 입력하세요.");
+        }
+    }
+
     @Transactional(readOnly = true)
     public MemberEntity findByUsername(String username) {
         Optional<MemberEntity> result = repository.findByUsername(username);
