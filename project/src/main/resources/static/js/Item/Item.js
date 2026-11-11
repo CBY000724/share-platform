@@ -23,6 +23,17 @@ function loadCategoriesFromServer() {
             selectBox.innerHTML = "";
             if (categories.length === 0) return;
 
+            // 메인 아이콘에서 보낸 카테고리 번호를 읽습니다.
+            const parameters = new URLSearchParams(window.location.search);
+            const requestedCategoryId = parameters.get("categoryId");
+            let initialCategoryId = categories[0].id;
+            for (let i = 0; i < categories.length; i++) {
+                if (String(categories[i].id) === requestedCategoryId) {
+                    initialCategoryId = categories[i].id;
+                    break;
+                }
+            }
+
             categories.forEach((category, index) => {
                 const menuRow = document.createElement("div");
 
@@ -33,7 +44,7 @@ function loadCategoriesFromServer() {
                 const pTag = document.createElement("p");
                 pTag.textContent = category.name;
 
-                if (index === 0 && !isManagementMode) {
+                if (category.id === initialCategoryId && !isManagementMode) {
                     pTag.classList.add("active");
                     currentCategoryId = category.id;
                     loadItemList(category.id);
@@ -50,6 +61,9 @@ function loadCategoriesFromServer() {
                 sidebar.appendChild(menuRow);
                 selectBox.innerHTML += `<option value="${category.id}">${category.name}</option>`;
             });
+
+            // 등록 창의 카테고리도 현재 선택과 맞춥니다.
+            selectBox.value = String(currentCategoryId);
 
             const modeButton = document.createElement("button");
             modeButton.className = "heaber-button";
@@ -160,8 +174,13 @@ function appendNextItemList(categoryId, page) {
 }
 function createCardHtml(item) {
     return `
-        <div class="item-card-box">
-            <img src="${item.imageUrl ? item.imageUrl : 'https://placehold.co/300x200'}" class="item-card-image">
+        <div class="item-card-box"
+             onclick="location.href='/items/item/${item.id}'"
+             style="cursor: pointer;">
+
+            <img src="${item.imageUrl ? item.imageUrl : 'https://placehold.co/300x200'}"
+                 class="item-card-image">
+
             <div class="item-card-content">
                 <p class="item-card-title">${item.title}</p>
                 <p class="item-card-price">${Number(item.price).toLocaleString()}원</p>
