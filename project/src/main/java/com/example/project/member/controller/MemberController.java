@@ -89,6 +89,7 @@ public class MemberController {
         MemberEntity member = service.findByUsername(principal.getName());
         Long id = member.getId();
         model.addAttribute("member", member);
+        model.addAttribute("headerMember", member);
         // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
         List<MemberReviewDto> myReviews = service.findMyReviews(id);
         model.addAttribute("myReviews", myReviews);
