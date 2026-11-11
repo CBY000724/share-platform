@@ -17,7 +17,10 @@
             <h1 th:if="${detail != true and myReviewList != true}" th:text="${itemId != null ? '물품별 후기 목록' : '전체 후기 목록'}">전체 후기 목록</h1>
             <span class="text-muted" th:unless="${detail == true}" th:text="${'후기 ' + #lists.size(reviews) + '건'}">후기 0건</span>
         </div>
-        <p class="text-muted" th:if="${itemId != null}" th:text="${itemId + '번 물품을 빌린 이용자들의 후기예요.'}">이 물품의 이용 후기예요.</p>
+        <p th:if="${itemId != null}">
+            <a th:href="@{/items/item/{id}(id=${itemId})}" th:text="${itemTitle}">물품명</a>
+            <span class="text-muted">이용 후기</span>
+        </p>
         <p class="text-muted" th:if="${myReviewList == true}">내가 작성한 후기를 모아 볼 수 있어요.</p>
         <p class="text-muted" th:if="${itemId == null and detail != true and myReviewList != true}">물품을 빌려 본 이용자들의 경험을 확인해 보세요.</p>
     </header>

@@ -89,3 +89,30 @@
         flex: 1 1 120px;
     }
 }
+.review-summary-link {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.review-summary-link:hover {
+    border-color: var(--color-primary);
+}
+
+.review-summary-score {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.review-summary-more {
+    color: var(--color-primary);
+    font-size: 0.875rem;
+}

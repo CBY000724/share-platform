@@ -3,6 +3,7 @@ package com.example.project.item.controller;
 import lombok.RequiredArgsConstructor;
 import com.example.project.item.service.ItemService;
 import com.example.project.item.entity.ItemEntity;
+import com.example.project.review.service.ReviewService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import java.util.List;
 public class ItemController {
 
     private final ItemService itemService;
+    private final ReviewService reviewService;
 
     @GetMapping("/item/{id}")
     public String showItemDetail(@PathVariable("id") Long id, Model model) {
@@ -22,6 +24,7 @@ public class ItemController {
         ItemEntity item = itemService.findById(id);
 
         model.addAttribute("item", item);
+        model.addAttribute("reviewSummary", reviewService.getReviewSummary(id));
 
         return "item/ItemDetail";
     }
