@@ -16,7 +16,7 @@
         <p>이메일: <span th:text="${member.email}"></span></p>
         <form method="post" th:action="@{/member/me/edit}">
 
-            <label>닉네임<input name="name" th:value="${member.name}" required maxlength="50"></label>
+            <label>이름<input name="name" th:value="${member.name}" required maxlength="50"></label>
             <button>저장</button>
         </form>
         <nav class="actions">
