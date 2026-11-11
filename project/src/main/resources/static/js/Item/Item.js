@@ -160,8 +160,13 @@ function appendNextItemList(categoryId, page) {
 }
 function createCardHtml(item) {
     return `
-        <div class="item-card-box">
-            <img src="${item.imageUrl ? item.imageUrl : 'https://placehold.co/300x200'}" class="item-card-image">
+        <div class="item-card-box"
+             onclick="location.href='/items/item/${item.id}'"
+             style="cursor: pointer;">
+
+            <img src="${item.imageUrl ? item.imageUrl : 'https://placehold.co/300x200'}"
+                 class="item-card-image">
+
             <div class="item-card-content">
                 <p class="item-card-title">${item.title}</p>
                 <p class="item-card-price">${Number(item.price).toLocaleString()}원</p>
