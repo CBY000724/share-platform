@@ -93,13 +93,10 @@
                 </section>
 
                 <section class="card mypage-panel" id="my-items" aria-labelledby="my-items-title">
-                        <div class="mypage-section-header">
-                            <h2 id="my-items-title">내가 등록한 물품</h2>
-                            <span class="mypage-badge">준비 중</span>
-                        </div>
-                        <p class="text-muted">내 물품을 확인하고 등록·수정하는 공간입니다.</p>
-                        <button class="btn-outline" type="button" disabled>연결 준비 중</button>
-                                    </section>
+                    <h2 id="my-items-title">내가 등록한 물품</h2>
+                    <p class="text-muted">내가 등록한 물품을 확인하고 상세 화면에서 관리하세요.</p>
+                    <a class="btn btn-outline" th:href="@{/member/me/items}">내 등록 물품 보기</a>
+                </section>
 
                 <section class="card mypage-panel" id="lending" aria-labelledby="lending-title">
                         <div class="mypage-section-header">
@@ -118,18 +115,14 @@
                                     </section>
 
                 <section class="card mypage-panel" id="favorites" aria-labelledby="favorites-title">
-                        <div class="mypage-section-header">
-                            <h2 id="favorites-title">찜한 물품</h2>
-                            <span class="mypage-badge">준비 중</span>
-                        </div>
-                        <p class="text-muted">찜 기능이 연결되면 관심 있는 콘텐츠를 확인할 수 있습니다.</p>
-                        <button class="btn-outline" type="button" disabled>연결 준비 중</button>
-                                    </section>
+                    <h2 id="favorites-title">찜한 물품</h2>
+                    <p class="text-muted">관심 있는 물품을 모아 보고 찜을 해제할 수 있습니다.</p>
+                    <a class="btn btn-outline" th:href="@{/member/me/favorites}">내 찜 목록 보기</a>
+                </section>
 
                 <section class="card mypage-reviews mypage-panel" id="reviews" aria-labelledby="reviews-title">
                     <div class="mypage-section-header">
                         <h2 id="reviews-title">내가 작성한 후기</h2>
-                        <span class="mypage-badge" th:text="${#lists.size(myReviews)} + '개'">0개</span>
                     </div>
                             <p class="text-muted" th:if="${#lists.isEmpty(myReviews)}">아직 작성한 리뷰가 없습니다.</p>
                             <ul class="mypage-review-list" th:unless="${#lists.isEmpty(myReviews)}">

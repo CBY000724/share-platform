@@ -29,6 +29,6 @@ public class FavoriteController {
     @PostMapping("/{itemId}/delete")
     public String remove(@PathVariable Long itemId, Principal principal) {
         favoriteService.removeFavorite(principal.getName(), itemId);
-        return "redirect:/member/me/favorites";
+        return "redirect:/items/item/" + itemId;
     }
 }

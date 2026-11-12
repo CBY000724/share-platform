@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>내가 등록한 물품 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+</head>
+<body class="footer-layout">
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main class="container stack">
+        <h1>내가 등록한 물품</h1>
+        <p class="text-muted">물품을 선택하면 상세 화면으로 이동합니다.</p>
+        <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+            <p>아직 등록한 물품이 없습니다.</p>
+            <a class="btn" th:href="@{/categories/category-page}">물품 등록하러 가기</a>
+        </div>
+        <div class="grid" th:unless="${#lists.isEmpty(items)}">
+            <article class="card stack" th:each="item : ${items}">
+                <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
+                <p th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}">가격</p>
+                <a class="btn btn-outline" th:href="@{/items/item/{id}(id=${item.id})}">물품 상세 보기</a>
+            </article>
+        </div>
+        <a th:href="@{/member/me#my-items}">마이페이지로</a>
+    </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
