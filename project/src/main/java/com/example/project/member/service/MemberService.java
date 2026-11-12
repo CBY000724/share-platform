@@ -4,6 +4,8 @@ import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.dto.MemberReviewDto;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
+import com.example.project.item.entity.ItemEntity;
+import com.example.project.item.repository.ItemRepository;
 import java.util.List;
 import java.util.ArrayList;
 import com.example.project.member.repository.MemberRepository;
@@ -24,6 +26,12 @@ public class MemberService {
     private final PasswordEncoder passwords;
     private final ProfileImageProcessor imageProcessor;
     private final ReviewRepository reviewRepository;
+    private final ItemRepository itemRepository;
+
+    @Transactional(readOnly = true)
+    public List<ItemEntity> findMyItems(Long memberId) {
+        return itemRepository.findByMemberIdOrderByIdDesc(memberId);
+    }
 
     @Transactional(readOnly = true)
     public List<MemberReviewDto> findMyReviews(Long memberId) {
