@@ -96,6 +96,18 @@ public class MemberController {
         return "member/me";
     }
 
+    // 요청의 회원 번호 대신 로그인한 회원의 번호로 물품을 조회합니다.
+    @GetMapping("/me/items")
+    public String myItems(Principal principal, Model model) {
+        if (principal == null) {
+            return "redirect:/member/login";
+        }
+        MemberEntity member = service.findByUsername(principal.getName());
+        model.addAttribute("headerMember", member);
+        model.addAttribute("items", service.findMyItems(member.getId()));
+        return "item/myItem";
+    }
+
     // 회원 정보 수정 화면
     @GetMapping("/me/edit")
     public String editForm(Principal principal, Model model) {
