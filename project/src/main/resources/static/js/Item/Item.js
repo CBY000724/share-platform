@@ -227,6 +227,7 @@ function createNewItem() {
     const titleInput = document.getElementById("inputTitle");
     const priceInput = document.getElementById("inputPrice");
     const descriptionInput = document.getElementById("inputDescription");
+    const fileInput = document.getElementById("inputFile");
 
     if (titleInput.value.trim() === "" || priceInput.value.trim() === "") {
         alert("상품 이름과 가격을 입력해 주세요!");
@@ -240,6 +241,14 @@ function createNewItem() {
     dataBucket.append("price", priceInput.value);
     dataBucket.append("categoryId", categorySelect.value);
 
+    if (fileInput.files.length > 0) {
+        if (fileInput.files[0].size > 2 * 1024 * 1024) {
+            alert("사진은 2MB 이하로 선택해 주세요.");
+            return;
+        }
+        dataBucket.append("image", fileInput.files[0]);
+    }
+
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -252,18 +261,19 @@ function createNewItem() {
         body: dataBucket
     })
         .then(response => {
-            if (!response.ok) {
-                throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
-            }
-            return response.json();
-        })
+    if (!response.ok) {
+        if (response.status === 400) {
+            return response.text().then(message => { throw new Error(message); });
+        }
+        throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
+    }
         .then(itemId => {
             alert("상품 등록 성공!");
 
             titleInput.value = "";
             priceInput.value = "";
             descriptionInput.value = "";
-
+            fileInput.value = "";
             closeModal();
             loadItemList(Number(categorySelect.value));
         })
