@@ -76,6 +76,18 @@ private String saveImage(MultipartFile image) {
         public List<ItemEntity> findItemsByCategory(Long categoryId,org.springframework.data.domain.Pageable pageable) {
             return itemRepository.findByCategoryId(categoryId, pageable);
         }
+    // 전체 상품 목록을 DTO로 변환 (전체보기용)
+    public List<itemListDto> findAllItemList(Pageable pageable) {
+        List<ItemEntity> items = itemRepository.findAll(pageable).getContent();
+        List<itemListDto> result = new ArrayList<>();
+
+        for (ItemEntity item : items) {
+            result.add(new itemListDto(item));
+        }
+
+        return result;
+    }
+
 
     // 카테고리별 상품 목록을 DTO로 변환
     public List<itemListDto> findItemList(Long categoryId, Pageable pageable) {
