@@ -9,8 +9,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
+import org.springframework.web.multipart.MultipartFile;
 import com.example.project.member.service.MemberService;
 import com.example.project.review.service.ReviewService;
+import com.example.project.review.favorite.service.FavoriteService;
 import java.util.List;
 
 @Controller
@@ -22,6 +24,7 @@ public class ItemController {
     private final ItemService itemService;
     private final MemberService memberService;
     private final ReviewService reviewService;
+    private final FavoriteService favoriteService;
 
     @GetMapping("/item/{id}")
     public String showItemDetail(
@@ -31,14 +34,23 @@ public class ItemController {
 
         ItemEntity item = itemService.findById(id);
 
+        // 상품 등록자 확인
         boolean owner = principal != null
                 && itemService.isOwner(id, principal.getName());
 
+        // 찜 상태 확인
+        Boolean favorite = null;
+
+        if (principal != null) {
+            favorite = favoriteService.isFavorite(principal.getName(), id);
+        }
+
         model.addAttribute("item", item);
         model.addAttribute("owner", owner);
-        model.addAttribute("favorite", null);
+        model.addAttribute("favorite", favorite);
         model.addAttribute("itemId", id);
 
+        // 리뷰 요약 정보
         model.addAttribute("reviewSummary",
                 reviewService.getReviewSummary(id));
 
@@ -51,6 +63,7 @@ public class ItemController {
             @RequestParam("description") String description,
             @RequestParam("price") Integer price,
             @RequestParam("categoryId") Long categoryId,
+            @RequestParam(value = "image", required = false) MultipartFile image,
             Principal principal) {
 
         if (principal == null) {
@@ -62,20 +75,26 @@ public class ItemController {
 
         MemberEntity member = memberService.findByUsername(principal.getName());
 
-        Long itemId = itemService.createItem(
-                title, description, price, categoryId, member.getId()
-        );
-
-        return ResponseEntity.ok(itemId);
+        try {
+            Long itemId = itemService.createItem(
+                    title, description, price, categoryId, member.getId(), image);
+            return ResponseEntity.ok(itemId);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
-
     @GetMapping
-    public String showItemList(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
+    public String showItemList(@RequestParam(value = "keyword", required = false) String keyword, Model model, Principal principal) {
+        MemberEntity member = null;
+        if (principal != null) {
+            member = memberService.findByUsername(principal.getName());
+        }
+        model.addAttribute("headerMember",member);
         List<ItemEntity> items;
 
         if (keyword != null && !keyword.trim().isEmpty()) {
-            items = itemService.findItemsByTitle(keyword);
-            model.addAttribute("keyword", keyword);
+            items = itemService.findItemsByTitle(keyword.trim());
+            model.addAttribute("keyword", keyword.trim());
         } else {
             items = itemService.findAllItems();
         }

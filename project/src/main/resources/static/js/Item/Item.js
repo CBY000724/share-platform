@@ -2,9 +2,8 @@ let currentCategoryId = 1;
 let isManagementMode = false;
 
 let currentPage = 0;
-let isPageLoading = false;
 let hasMoreItems = true;
-
+let isPageLoading = false;
 document.addEventListener("DOMContentLoaded", function () {
     loadCategoriesFromServer();
 });
@@ -23,16 +22,33 @@ function loadCategoriesFromServer() {
             selectBox.innerHTML = "";
             if (categories.length === 0) return;
 
-            // 메인 아이콘에서 보낸 카테고리 번호를 읽습니다.
             const parameters = new URLSearchParams(window.location.search);
             const requestedCategoryId = parameters.get("categoryId");
-            let initialCategoryId = categories[0].id;
-            for (let i = 0; i < categories.length; i++) {
-                if (String(categories[i].id) === requestedCategoryId) {
-                    initialCategoryId = categories[i].id;
-                    break;
-                }
+            let initialCategoryId =  requestedCategoryId ||"all";
+
+            const allMenuRow = document.createElement("div");
+            const allPTag = document.createElement("p");
+
+            allPTag.textContent = "전체보기";
+
+            if (initialCategoryId === "all" && !isManagementMode) {
+                allPTag.classList.add("active");
+                currentCategoryId = "all";
+                loadItemList("all");
             }
+
+            allPTag.addEventListener("click", function () {
+                if (isManagementMode) return;
+
+                document.querySelectorAll(".sidebar-menu p")
+                    .forEach(p => p.classList.remove("active"));
+
+                allPTag.classList.add("active");
+                loadItemList("all");
+            });
+
+            allMenuRow.appendChild(allPTag);
+            sidebar.appendChild(allMenuRow);
 
             categories.forEach((category, index) => {
                 const menuRow = document.createElement("div");
@@ -44,7 +60,7 @@ function loadCategoriesFromServer() {
                 const pTag = document.createElement("p");
                 pTag.textContent = category.name;
 
-                if (category.id === initialCategoryId && !isManagementMode) {
+                if (String(category.id) === initialCategoryId && !isManagementMode) {
                     pTag.classList.add("active");
                     currentCategoryId = category.id;
                     loadItemList(category.id);
@@ -63,7 +79,9 @@ function loadCategoriesFromServer() {
             });
 
             // 등록 창의 카테고리도 현재 선택과 맞춥니다.
-            selectBox.value = String(currentCategoryId);
+            selectBox.value = currentCategoryId === "all"
+                ? String(categories[0].id)
+                : String(currentCategoryId);
 
             const modeButton = document.createElement("button");
             modeButton.className = "heaber-button";
@@ -110,11 +128,15 @@ function loadItemList(categoryId) {
 
     currentPage = 0;
     hasMoreItems = true;
-    isPageLoading = false;
+    isPageLoading =  true;
 
     displayArea.innerHTML = "";
 
-    fetch("/categories/" + categoryId + "/items?page=0")
+    const url = categoryId === "all"
+        ? "/categories/all/items?page=0"
+        : "/categories/" + categoryId + "/items?page=0";
+
+    fetch(url)
         .then(function (response) {
             if (!response.ok) {
                 throw new Error("상품 목록을 불러오지 못했습니다.");
@@ -130,46 +152,85 @@ function loadItemList(categoryId) {
                     </div>`;
                 return;
             }
-
+            console.log("다음 페이지 상품 추가 완료:", items.length);
             items.forEach(item => {
                 displayArea.innerHTML += createCardHtml(item);
             });
         })
         .catch(function (error) {
             displayArea.textContent = error.message;
+        })
+        .finally(function () {
+            isPageLoading = false;
+            loadNextPageIfNeeded();
         });
 }
+function loadNextPageIfNeeded() {
+    const displayArea = document.getElementById("itemList");
+
+    if (!displayArea) return;
+
+    const itemListBottom = displayArea.getBoundingClientRect().bottom;
+
+    if (
+        hasMoreItems &&
+        !isPageLoading &&
+        itemListBottom <= window.innerHeight + 200
+    ) {
+        appendNextItemList(currentCategoryId, currentPage + 1);
+    }
+}
 function appendNextItemList(categoryId, page) {
-    if (isPageLoading || !hasMoreItems) return;
+    if (isPageLoading) return;
 
     isPageLoading = true;
 
-    fetch("/categories/" + categoryId + "/items?page=" + page)
-        .then(function (response) {
-            if (!response.ok) {
-                throw new Error("상품 목록을 불러오지 못했습니다.");
-            }
-            return response.json();
-        })
-        .then(function (items) {
-            const displayArea = document.getElementById("itemList");
+    function fetchItems(targetPage) {
+        const url = categoryId === "all"
+            ? "/categories/all/items?page=" + targetPage
+            : "/categories/" + categoryId + "/items?page=" + targetPage;
 
-            if (items.length === 0) {
-                hasMoreItems = false;
-                return;
-            }
+        return fetch(url)
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("상품 목록을 불러오지 못했습니다.");
+                }
+                return response.json();
+            })
+            .then(function (items) {
 
-            items.forEach(item => {
-                displayArea.innerHTML += createCardHtml(item);
+                // 마지막 페이지라면 첫 페이지로 돌아가기
+                if (items.length === 0 && targetPage !== 0) {
+                    return fetchItems(0);
+                }
+
+                // 상품 자체가 하나도 없다면 종료
+                if (items.length === 0) {
+                    hasMoreItems = false;
+                    return;
+                }
+
+                const displayArea = document.getElementById("itemList");
+
+                items.forEach(item => {
+                    displayArea.insertAdjacentHTML(
+                        "beforeend",
+                        createCardHtml(item)
+                    );
+                });
+
+                currentPage = targetPage;
+                hasMoreItems = true;
             });
+    }
 
-            currentPage = page;
-        })
+    fetchItems(page)
         .catch(function (error) {
             console.error(error);
         })
         .finally(function () {
             isPageLoading = false;
+            loadNextPageIfNeeded();
         });
 }
 function createCardHtml(item) {
@@ -193,6 +254,7 @@ function createNewItem() {
     const titleInput = document.getElementById("inputTitle");
     const priceInput = document.getElementById("inputPrice");
     const descriptionInput = document.getElementById("inputDescription");
+    const fileInput = document.getElementById("inputFile");
 
     if (titleInput.value.trim() === "" || priceInput.value.trim() === "") {
         alert("상품 이름과 가격을 입력해 주세요!");
@@ -205,6 +267,14 @@ function createNewItem() {
     dataBucket.append("description", descriptionInput.value);
     dataBucket.append("price", priceInput.value);
     dataBucket.append("categoryId", categorySelect.value);
+
+    if (fileInput.files.length > 0) {
+        if (fileInput.files[0].size > 2 * 1024 * 1024) {
+            alert("사진은 2MB 이하로 선택해 주세요.");
+            return;
+        }
+        dataBucket.append("image", fileInput.files[0]);
+    }
 
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
@@ -219,6 +289,11 @@ function createNewItem() {
     })
         .then(response => {
             if (!response.ok) {
+                if (response.status === 400) {
+                    return response.text().then(message => {
+                        throw new Error(message);
+                    });
+                }
                 throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
             }
             return response.json();
@@ -229,7 +304,9 @@ function createNewItem() {
             titleInput.value = "";
             priceInput.value = "";
             descriptionInput.value = "";
-
+            if(fileInput) {
+                fileInput.value = "";
+            }
             closeModal();
             loadItemList(Number(categorySelect.value));
         })
@@ -254,12 +331,17 @@ function addNewCategoryInModal() {
     });
 }
 window.addEventListener("scroll", function () {
+    const scrollBottom =
+        window.innerHeight + window.scrollY;
+
+    const pageHeight =
+        document.documentElement.scrollHeight;
+
     if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 200
+        scrollBottom >= pageHeight - 200 &&
+        hasMoreItems &&
+        !isPageLoading
     ) {
-        if (hasMoreItems && !isPageLoading) {
-            appendNextItemList(currentCategoryId, currentPage + 1);
-        }
+        appendNextItemList(currentCategoryId, currentPage + 1);
     }
 });
