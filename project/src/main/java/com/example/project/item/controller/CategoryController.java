@@ -6,6 +6,8 @@ import com.example.project.item.service.ItemService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.service.MemberService;
 import java.security.Principal;
+
+import org.springframework.data.web.PageableDefault;
 import org.springframework.ui.Model;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -70,6 +72,13 @@ public class CategoryController {
 
         return ResponseEntity.ok(items);
     }
+    @GetMapping("all/items")
+    @ResponseBody
+    public List<itemListDto> getAllItems(
+            @PageableDefault(size = 12, sort= "id",direction = Sort.Direction.DESC) Pageable pageable) {
+        return itemService.findAllItemList(pageable);
+    }
+
 
     // 카테고리 수정
     @PutMapping("/{categoryId}")
