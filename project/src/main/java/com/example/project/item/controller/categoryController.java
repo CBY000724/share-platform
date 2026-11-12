@@ -1,6 +1,5 @@
 package com.example.project.item.controller;
 import com.example.project.item.entity.CategoryEntity;
-import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.CategoryService;
 import com.example.project.item.service.ItemService;
 import com.example.project.member.entity.MemberEntity;
@@ -24,7 +23,7 @@ import java.util.Map;
 @Controller
 @RequestMapping("/categories")
 @RequiredArgsConstructor
-public class CategoryController {
+public class categoryController {
 
     private final CategoryService categoryService;
     private final ItemService itemService;
