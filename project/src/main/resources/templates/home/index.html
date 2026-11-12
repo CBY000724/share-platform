@@ -19,6 +19,7 @@
             <div class="home-account" th:unless="${member == null}">
                 <span class="home-greeting"><strong th:text="${member.name}"></strong>님</span>
                 <a th:href="@{/member/me}">마이페이지</a>
+                <a th:href="@{/member/me/favorites}">내 찜목록</a>
                 <a th:if="${member.role == 'ADMIN'}" th:href="@{/admin}">관리자</a>
                 <form method="post" th:action="@{/member/logout}">
                     <button class="home-logout" type="submit">로그아웃</button>
