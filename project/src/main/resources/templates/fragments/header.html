@@ -11,6 +11,7 @@
             <form class="site-header-search" role="search" method="get" th:action="@{/items}">
                 <input type="search" name="keyword" aria-label="물품 검색" placeholder="물품 검색" th:value="${keyword}">
                 <button type="submit">검색</button>
+            </form>
         </div>
         <nav class="site-header-account" aria-label="회원 메뉴">
             <div class="site-header-menu" th:if="${headerMember == null}">
