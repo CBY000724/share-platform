@@ -34,7 +34,7 @@ public class MemberLoginSuccessHandler implements AuthenticationSuccessHandler {
         }
         request.getSession().setAttribute(LOGIN_PASSWORD_HASH, member.getPasswordHash());
         request.getSession().removeAttribute(NOTICE_MEMBER_ID);
-        response.sendRedirect(request.getContextPath() + "/member/me");
+        response.sendRedirect(request.getContextPath() + "/");
     }
 
     public void showSuspension(HttpServletRequest request, HttpServletResponse response,
