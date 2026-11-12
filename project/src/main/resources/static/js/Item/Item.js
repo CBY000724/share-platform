@@ -22,16 +22,33 @@ function loadCategoriesFromServer() {
             selectBox.innerHTML = "";
             if (categories.length === 0) return;
 
-            // 메인 아이콘에서 보낸 카테고리 번호를 읽습니다.
             const parameters = new URLSearchParams(window.location.search);
             const requestedCategoryId = parameters.get("categoryId");
-            let initialCategoryId = categories[0].id;
-            for (let i = 0; i < categories.length; i++) {
-                if (String(categories[i].id) === requestedCategoryId) {
-                    initialCategoryId = categories[i].id;
-                    break;
-                }
+            let initialCategoryId =  requestedCategoryId ||"all";
+
+            const allMenuRow = document.createElement("div");
+            const allPTag = document.createElement("p");
+
+            allPTag.textContent = "전체보기";
+
+            if (initialCategoryId === "all" && !isManagementMode) {
+                allPTag.classList.add("active");
+                currentCategoryId = "all";
+                loadItemList("all");
             }
+
+            allPTag.addEventListener("click", function () {
+                if (isManagementMode) return;
+
+                document.querySelectorAll(".sidebar-menu p")
+                    .forEach(p => p.classList.remove("active"));
+
+                allPTag.classList.add("active");
+                loadItemList("all");
+            });
+
+            allMenuRow.appendChild(allPTag);
+            sidebar.appendChild(allMenuRow);
 
             categories.forEach((category, index) => {
                 const menuRow = document.createElement("div");
@@ -43,7 +60,7 @@ function loadCategoriesFromServer() {
                 const pTag = document.createElement("p");
                 pTag.textContent = category.name;
 
-                if (category.id === initialCategoryId && !isManagementMode) {
+                if (String(category.id) === initialCategoryId && !isManagementMode) {
                     pTag.classList.add("active");
                     currentCategoryId = category.id;
                     loadItemList(category.id);
@@ -62,7 +79,9 @@ function loadCategoriesFromServer() {
             });
 
             // 등록 창의 카테고리도 현재 선택과 맞춥니다.
-            selectBox.value = String(currentCategoryId);
+            selectBox.value = currentCategoryId === "all"
+                ? String(categories[0].id)
+                : String(currentCategoryId);
 
             const modeButton = document.createElement("button");
             modeButton.className = "heaber-button";
@@ -113,7 +132,11 @@ function loadItemList(categoryId) {
 
     displayArea.innerHTML = "";
 
-    fetch("/categories/" + categoryId + "/items?page=0")
+    const url = categoryId === "all"
+        ? "/categories/all/items?page=0"
+        : "/categories/" + categoryId + "/items?page=0";
+
+    fetch(url)
         .then(function (response) {
             if (!response.ok) {
                 throw new Error("상품 목록을 불러오지 못했습니다.");
@@ -163,7 +186,11 @@ function appendNextItemList(categoryId, page) {
     isPageLoading = true;
 
     function fetchItems(targetPage) {
-        return fetch("/categories/" + categoryId + "/items?page=" + targetPage)
+        const url = categoryId === "all"
+            ? "/categories/all/items?page=" + targetPage
+            : "/categories/" + categoryId + "/items?page=" + targetPage;
+
+        return fetch(url)
             .then(function (response) {
                 if (!response.ok) {
                     throw new Error("상품 목록을 불러오지 못했습니다.");
@@ -261,19 +288,25 @@ function createNewItem() {
         body: dataBucket
     })
         .then(response => {
-    if (!response.ok) {
-        if (response.status === 400) {
-            return response.text().then(message => { throw new Error(message); });
-        }
-        throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
-    }
+            if (!response.ok) {
+                if (response.status === 400) {
+                    return response.text().then(message => {
+                        throw new Error(message);
+                    });
+                }
+                throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
+            }
+            return response.json();
+        })
         .then(itemId => {
             alert("상품 등록 성공!");
 
             titleInput.value = "";
             priceInput.value = "";
             descriptionInput.value = "";
-            fileInput.value = "";
+            if(fileInput) {
+                fileInput.value = "";
+            }
             closeModal();
             loadItemList(Number(categorySelect.value));
         })
