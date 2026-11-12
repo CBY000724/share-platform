@@ -46,9 +46,9 @@
                 </div>
                 <div class="detail-grid detail-grid--joined">
                     <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
-                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
                 </div>
                 <div class="message-box">
                     <span>신청 내용</span>
@@ -95,12 +95,12 @@
                 </div>
                 <div class="detail-grid detail-grid--joined">
                     <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
-                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
                     <div class="detail" th:if="${rental.returnedAt != null}">
                         <span>반납 완료</span>
-                        <strong th:text="${#temporals.format(rental.returnedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong>
+                        <strong th:text="${#temporals.format(rental.returnedAt, 'yyyy-MM-dd')}">날짜</strong>
                     </div>
                 </div>
                 <div class="message-box">

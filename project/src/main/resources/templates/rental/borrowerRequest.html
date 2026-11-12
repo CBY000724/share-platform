@@ -24,7 +24,7 @@
             <div class="item-summary">
                 <span class="summary-label">신청할 물품</span>
                 <strong th:text="${itemTitle}">물품 이름</strong>
-<!--                <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>-->
+                <!--  <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>  -->
             </div>
 
             <form class="rental-form" th:action="@{/rental/request/{itemId}(itemId=${itemId})}" method="post">
