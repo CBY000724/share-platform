@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+</head>
+<body class="bg-white">
+<header th:replace="~{fragments/header :: header}"></header>
+<div class="main-wrapper">
+    <div class="sidebar-menu"></div>
+    <div class="content-area stack">
+        <div class="actions" style="justify-content: space-between;">
+            <h3 style="margin: 0;" th:if="${keyword != null}">
+                '<span th:text="${keyword}"></span>' 검색 결과 (<span th:text="${#lists.size(items)}">0</span>건)
+            </h3>
+            <h3 style="margin: 0;" th:if="${keyword == null}">전체 물건</h3>
+        </div>
+        <div id="itemList">
+            <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+                <p>검색 결과가 없습니다.</p>
+                <p class="text-muted">다른 검색어로 다시 찾아보세요.</p>
+            </div>
+
+            <!-- 카테고리 화면(Item.js의 createCardHtml)과 같은 카드 모양입니다. -->
+            <a class="item-card-box" th:each="item : ${items}"
+               th:href="@{/items/item/{id}(id=${item.id})}"
+               style="cursor: pointer; text-decoration: none; color: inherit;">
+                <img th:src="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)} ? ${item.imageUrl} : 'https://placehold.co/300x200'"
+                     th:alt="${item.title}"
+                     class="item-card-image">
+                <div class="item-card-content">
+                    <p class="item-card-title" th:text="${item.title}">상품 이름</p>
+                    <p class="item-card-price"
+                       th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}">0원</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 왼쪽 카테고리 메뉴: 누르면 카테고리 화면으로 이동합니다.
+    fetch("/categories")
+        .then(response => response.json())
+        .then(categories => {
+            const sidebar = document.querySelector(".sidebar-menu");
+            categories.forEach(category => {
+                const menuRow = document.createElement("div");
+                const pTag = document.createElement("p");
+                pTag.textContent = category.name;
+                pTag.addEventListener("click", function () {
+                    location.href = "/categories/category-page?categoryId=" + category.id;
+                });
+                menuRow.appendChild(pTag);
+                sidebar.appendChild(menuRow);
+            });
+        });
+</script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

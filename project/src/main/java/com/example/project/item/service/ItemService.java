@@ -10,7 +10,13 @@ import com.example.project.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Map;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,16 +30,44 @@ public class ItemService {
         private final MemberRepository memberRepository;
 //아이템 등록
         @Transactional
-        public Long createItem(String title, String description, Integer price, Long categoryId, Long memberId) {
+        public Long createItem(String title, String description, Integer price, Long categoryId, Long memberId,MultipartFile image) {
             // 카테고리 조회
             CategoryEntity category = categoryService.findById(categoryId);
             MemberEntity member = memberRepository.findById(memberId)
                     .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다. id=" + memberId));
             ItemEntity item = new ItemEntity(title, description, price, category,member);
+
+            // 사진이 있으면 파일로 저장하고 경로를 기록
+            if (image != null && !image.isEmpty()) {
+                item.updateImageUrl(saveImage(image));
+            }
+
             ItemEntity savedItem = itemRepository.save(item);
 
             return savedItem.getId();
         }
+
+// 사진 저장 (uploads/item 폴더)
+private String saveImage(MultipartFile image) {
+    Map<String, String> allowed = Map.of(
+            "image/jpeg", ".jpg",
+            "image/png", ".png",
+            "image/gif", ".gif",
+            "image/webp", ".webp");
+    String extension = allowed.get(image.getContentType());
+    if (extension == null) {
+        throw new IllegalArgumentException("jpg, png, gif, webp 사진만 등록할 수 있습니다.");
+    }
+    try {
+        Path directory = Paths.get("uploads", "item");
+        Files.createDirectories(directory);
+        String fileName = UUID.randomUUID() + extension;
+        image.transferTo(directory.resolve(fileName).toAbsolutePath());
+        return "/uploads/item/" + fileName;
+    } catch (IOException e) {
+        throw new IllegalStateException("사진 저장에 실패했습니다.", e);
+    }
+}
 // 전체 아이템 목록 조회
         public List<ItemEntity> findAllItems() {
             return itemRepository.findAll();
