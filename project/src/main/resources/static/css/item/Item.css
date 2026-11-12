@@ -26,16 +26,16 @@ header {
     background-color: #f2f2f2;
     border: none;
 }
-.heaber-button, .item-register-form button, .content-area button {
-    border: none;
-    background-color: var(--color-primary); /*  공통  */
-    color: #ffffff;
-    padding: 10px 20px;
-    border-radius: var(--control-radius);
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
+/*.heaber-button, .item-register-form button, .content-area button {*/
+/*    border: none;*/
+/*    background-color: var(--color-primary); !*  공통  *!*/
+/*    color: #ffffff;*/
+/*    padding: 10px 20px;*/
+/*    border-radius: var(--control-radius);*/
+/*    font-weight: 600;*/
+/*    cursor: pointer;*/
+/*    white-space: nowrap;*/
+/*}*/
 .heaber-button:hover, .item-register-form button:hover, .content-area button:hover {
     background-color: var(--color-primary-hover); /* 공통 적용 */
 }
