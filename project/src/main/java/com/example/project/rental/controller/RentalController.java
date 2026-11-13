@@ -4,6 +4,7 @@ import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.ItemService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.service.MemberService;
+import com.example.project.rental.dto.RentalBorrowerResponseDto;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.service.RentalRequestService;
 import com.example.project.rental.service.RentalSelectService;
@@ -63,6 +64,7 @@ public class RentalController {
 
         request.setItemId(itemId);
 
+        // 날짜 검증 try/catch
         try {
             rentalRequestService.saveRentalRequest(request,principal.getName());
 
@@ -111,13 +113,28 @@ public class RentalController {
 
             return "redirect:/rental/borrower-list";
         } catch (IllegalArgumentException e) {
-            // DB에 저장된 기존 신청 내용을 다시 조히
-            RentalRequestDto savedRequest = rentalRequestService.requestEditForm(rentalId,principal.getName());
-            // 검증 실패 시 오류메세지를 전달하고 기존 내용이 담긴 수정폼을 보여줌
-            model.addAttribute("request",savedRequest);
-            model.addAttribute("errorMessage",e.getMessage());
+            // 상태 검증 try/catch
+            if ("대기 중인 신청만 수정/취소할 수 있습니다.".equals(e.getMessage())){
+                String username = principal.getName();
+                // return값이 borrowerList 화면을 반환하기 때문에 전달할 데이터를 다시 불러옴
+                model.addAttribute("username",username);
+                model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
+                model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
+                // 에러메세지
+                model.addAttribute("errorMessage",e.getMessage());
 
-            return "rental/borrowerRequestEdit";
+                return "rental/borrowerList";
+            } else {
+                // 날짜 검증 try/catch
+                // DB에 저장된 기존 신청 내용을 다시 조회
+                RentalRequestDto savedRequest = rentalRequestService.requestEditForm(rentalId,principal.getName());
+                // 검증 실패 시 오류메세지를 전달하고 기존 내용이 담긴 수정폼을 보여줌
+                model.addAttribute("request",savedRequest);
+                // 에러메세지
+                model.addAttribute("errorMessage",e.getMessage());
+
+                return "rental/borrowerRequestEdit";
+            }
         }
     }
 
@@ -153,6 +170,7 @@ public class RentalController {
         rentalSelectService.borrowerRequestSelectOne(rentalId,username)
                 .ifPresent(requestDetail -> {
                     model.addAttribute("detail", requestDetail);
+                    // 반납 상태이면 리뷰 조회를 진행
                     if ("반납".equals(requestDetail.getRentalStatus())) {
                         reviewService.findMyReviewId(rentalId, username)
                                 .ifPresent(id -> model.addAttribute("existingReviewId", id));
@@ -170,8 +188,7 @@ public class RentalController {
             Principal principal) {
 
         rentalRequestService.deleteRequest(
-                rentalId,
-                principal.getName()
+                rentalId, principal.getName()
         );
 
         return "redirect:/rental/borrower-list";
@@ -185,8 +202,7 @@ public class RentalController {
             Principal principal) {
 
         rentalRequestService.cancelRequest(
-                rentalId,
-                principal.getName()
+                rentalId,principal.getName()
         );
 
         return "redirect:/rental/borrower-list";
