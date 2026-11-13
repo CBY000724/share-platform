@@ -43,9 +43,9 @@ public class RentalController {
     public String rentalRequestForm(
             @PathVariable Long itemId,
             Model model){
-        model.addAttribute("itemId",itemId);
 
         ItemEntity item = itemService.findById(itemId);
+        model.addAttribute("itemId",itemId);
         model.addAttribute("itemTitle", item.getTitle());
 
         return "rental/borrowerRequest";
@@ -57,12 +57,26 @@ public class RentalController {
     public String rentalRequest(
             @PathVariable Long itemId,
             @ModelAttribute RentalRequestDto request,
-            Principal principal){
+            Principal principal,
+            Model model){
+        // 오류 메세지를 화면에 전달하기 위해 Model model 에 담음
 
         request.setItemId(itemId);
 
-        rentalRequestService.saveRentalRequest(request,principal.getName());
-        return "redirect:/rental/borrower-list";
+        try {
+            rentalRequestService.saveRentalRequest(request,principal.getName());
+
+            return "redirect:/rental/borrower-list";
+        } catch (IllegalArgumentException e) {
+            // 신청서를 작성하기 위해 필요한 데이터들을 넘겨줌
+            ItemEntity item = itemService.findById(itemId);
+            model.addAttribute("itemId",itemId);
+            model.addAttribute("itemTitle",item.getTitle());
+            // 보여줄 오류 메세지/각 검증로직의 오류에 대한 메세지가 나옴
+            model.addAttribute("errorMessage",e.getMessage());
+            // 날짜가 비어있는 오류를 발견하면 다시 신청폼으로 넘겨줌
+            return "rental/borrowerRequest";
+        }
     }
 
     // UPDATE FORM
@@ -77,20 +91,34 @@ public class RentalController {
         RentalRequestDto request=rentalRequestService.requestEditForm(rentalId,principal.getName());
         // HTML에 전달
         model.addAttribute("request",request);
+
         return "rental/borrowerRequestEdit";
     }
 
     // UPDATE
     // 대여 신청서 수정
+    // 대여 신청서 수정 완료 -> 대여 신청 목록 >> 지금은 이 상태
+    // 대여 신청서 수정 완료 -> 신청서 상세페이지
     @PostMapping("/request-edit/{rentalId}")
     public String requestEdit(
             @PathVariable Long rentalId,
             @ModelAttribute RentalRequestDto request,
-            Principal principal){
+            Principal principal,
+            Model model){
 
-        rentalRequestService.updateRequestEdit(rentalId,request,principal.getName());
+        try {
+            rentalRequestService.updateRequestEdit(rentalId, request, principal.getName());
 
-        return "redirect:/rental/borrower-list";
+            return "redirect:/rental/borrower-list";
+        } catch (IllegalArgumentException e) {
+            // DB에 저장된 기존 신청 내용을 다시 조히
+            RentalRequestDto savedRequest = rentalRequestService.requestEditForm(rentalId,principal.getName());
+            // 검증 실패 시 오류메세지를 전달하고 기존 내용이 담긴 수정폼을 보여줌
+            model.addAttribute("request",savedRequest);
+            model.addAttribute("errorMessage",e.getMessage());
+
+            return "rental/borrowerRequestEdit";
+        }
     }
 
     // SELECT(대여하는 회원)

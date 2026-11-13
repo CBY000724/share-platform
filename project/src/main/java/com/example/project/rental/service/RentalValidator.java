@@ -18,7 +18,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class RentalValidator {
-    // 검증 관련 로직 임시 클래스
+    // 검증 관련 로직 클래스 (코드 간소화)
     private final MemberRepository memberRepository;
     private final RentalRepository rentalRepository;
 
@@ -45,7 +45,7 @@ public class RentalValidator {
         return rental;
     }
 
-    // 대여 신청 시 대여기간 설정 관련 검증
+    // 대여 신청 및 수정 시 대여기간 설정 관련 검증
     @Transactional(readOnly = true)
     public void validatorRentalPeriod(Long itemId, RentalRequestDto request){
         log.info("대여 기간 검증 시작: itemId={}", itemId);
@@ -90,10 +90,10 @@ public class RentalValidator {
         log.info("대여 기간 검증 통과: itemId={}", itemId);
     }
 
-    // 물품 소유자가 대여 신청서 상대 변경 관련 검증
+    // 물품 소유자가 대여 신청서 상태 변경 관련 검증
     @Transactional(readOnly = true)
     public RentalEntity validateRentalOwner(Long rentalId,String username){
-        log.info("대여 기간 검증 시작: username={}", username);
+        log.info("물품 소유자 검증 시작: username={}", username);
 
         // 1. 로그인한 회원 조회
         MemberEntity member = memberRepository.findByUsername(username)
@@ -111,7 +111,7 @@ public class RentalValidator {
             throw new IllegalArgumentException("본인의 물품에 들어온 신청만 상태를 변경할 수 있습니다.");
         }
 
-        log.info("대여 기간 검증 통과: username={}", username);
+        log.info("물품 소유자 검증 통과: username={}", username);
 
         return rental;
     }
