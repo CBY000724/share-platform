@@ -58,10 +58,47 @@
     </main>
 </div>
 <script>
+    // 입력칸을 찾음
+    const startInput = document.getElementById('rentalStartDateInput');
+    const endInput = document.getElementById('rentalEndDateInput');
+    // 오늘 날짜,시간을 알아옴
+    const today = new Date();
+    // 날짜를 글자로 바꿔줌 (년,월,일을 배열화)
+    // 2026 + 11 + 13 -> "2026-11-13" 이라는 글자로 만들어 줌
+    const todayString = [
+        today.getFullYear(),
+        // .padStart(2,'0'):
+        // 글자에만 사용할 수 있음, getMonth()를 글자로 바꿔서 한 자리 숫자(글자) 앞에 0을 붙여 두 자리 숫자(글자)로 만듬
+        // .getMonth()는 월을 0부터 세기 때문에 +1을 해서 1월로 맞춰주어야 함
+        String(today.getMonth()+1).padStart(2,'0'),
+        String(today.getDate()).padStart(2,'0')
+        ].join('-');
+    // (시작일,종료일) 오늘보다 이전 날짜 선택 못함
+    startInput.min = todayString;
+    endInput.min = todayString;
+    // 시작일보다 종료일이 빠를 수 없음
+    startInput.addEventListener('change',() => {
+        endInput.min = startInput.value || todayString;
+        if (endInput.value && endInput.value < startInput.value){
+            endInput.value = startInput.value;
+        }
+    });
+    // 폼을 보낼 때 날짜를 바꾸기
+    /*
+     * document: 현재 HTML 문서
+     * querySelector('.rental-form'): class="rental-form"이라는 요소를 찾음(. 클래스 이름으로 찾는다.)
+     * .addEventListener('submit', ...): 이 폼이 제출될 때 실행할 코드를 등록
+     * function () { ... }: 안의 내용을 제출 시 실행
+     */
     document.querySelector('.rental-form').addEventListener('submit', function () {
-        const startDate = document.getElementById('rentalStartDateInput').value;
-        const endDate = document.getElementById('rentalEndDateInput').value;
+        // (화면에 보이는 입력란)
+        // id가 rentalStartDateInput 이라는 입력칸을 찾아 사용자가 입력하거나 선택한 값(.value)을 startDate에 담음
+        const startDate = startInput.value;
+        const endDate = endInput.value;
 
+        // (숨어있는 입력란/서버에 넘기는 값)
+        // id가 rentalStartDate 라는 입력칸을 찾아 startDate에 값이 있으면 값1 없으면 값2를 서버에 보냄
+        // 화면에선 년/월/일 만 선택할 수 있지만 서버(name=rentalStartDate)에는 시간을 임의로 설정해서 함께 보냄
         document.getElementById('rentalStartDate').value = startDate ? `${startDate}T00:00` : '';
         document.getElementById('rentalEndDate').value = endDate ? `${endDate}T23:59` : '';
     });
