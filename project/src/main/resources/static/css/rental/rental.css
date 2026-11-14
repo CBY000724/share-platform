@@ -296,6 +296,23 @@
     font-size: 14px;
 }
 
+/* 예약 기간과 겹칠 때 날짜 입력란 아래에 안내를 표시합니다. */
+#dateError {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #fda4af;
+    border-radius: var(--control-radius);
+    background: var(--color-danger-background);
+    color: var(--color-danger);
+    font-size: 14px;
+}
+
+/* hidden 속성이 있을 때 다른 스타일에 덮여 표시되지 않도록 합니다. */
+#dateError[hidden],
+#reservedPeriods[hidden] {
+    display: none !important;
+}
+
 /* 대여 상태를 작은 라벨로 보여줍니다. */
 .status-pill {
     display: inline-flex;

@@ -22,7 +22,7 @@ public class RentalStatusService {
     @Transactional
     public void approveRental(Long rentalId,String username) {
 
-        // 대여 신청 시 대여기간 설정 관련 검증
+        // 소유자 검증
         RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 대기 상태인지 확인
@@ -60,7 +60,7 @@ public class RentalStatusService {
     @Transactional
     public void rejectRental(Long rentalId, String username) {
 
-        // 대여 신청 시 대여기간 설정 관련 검증
+        // 소유자 검증
         RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 대기 상태인지 확인
@@ -76,7 +76,7 @@ public class RentalStatusService {
     @Transactional
     public void startRental(Long rentalId,String username){
 
-        // 대여 신청 시 대여기간 설정 관련 검증
+        // 소유자 검증
         RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 승인 상태인지 확인
@@ -91,7 +91,7 @@ public class RentalStatusService {
     @Transactional
     public void renting(Long rentalId,String username){
 
-        // 대여 신청 시 대여기간 설정 관련 검증
+        // 소유자 검증
         RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 승인 상태인지 확인
@@ -106,7 +106,7 @@ public class RentalStatusService {
     @Transactional
     public void returnRental(Long rentalId,String username){
 
-        // 대여 신청 시 대여기간 설정 관련 검증
+        // 소유자 검증
         RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
 
         // 4. 대여중 상태인지 확인

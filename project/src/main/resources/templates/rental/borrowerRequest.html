@@ -43,6 +43,17 @@
                         <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </label>
                 </div>
+                <p id="dateError" hidden>
+                    이미 예약되어 있는 기간입니다. 다른 날짜를 선택해주세요.
+                </p>
+                <!--  기존 예약기간을 담아둠/보이지 않음  -->
+                <div id="reservedPeriods" hidden>
+                    <span th:each="rental : ${reversedPeriods}"
+                    th:attr="
+                    data-start=${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')},
+                    data-end=${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">
+                    </span>
+                </div>
                 <label class="field">
                     <span>신청 내용</span>
                     <textarea name="requestContent" rows="5" maxlength="500"
@@ -114,6 +125,46 @@
         document.getElementById('rentalStartDate').value = startDate ? `${startDate}T00:00` : '';
         document.getElementById('rentalEndDate').value = endDate ? `${endDate}T23:59` : '';
     });
+
+    // Array.from(...): JS가 하나씩 살펴볼 수 있는 목록으로 바꿔줌
+    const reservedPeriods = Array.from(document.querySelectorAll('#reservedPeriods span'));
+    const dateError = document.getElementById('dateError');
+
+    function checkReservedPeriod() {
+        // 시작일과 종료일 입력칸에서 고른 날짜를 가져옴
+        const startDate = startInput.value;
+        const endDate = endInput.value;
+
+        // 날짜를 덜 골랐을 때의 상황
+        // 둘 중 하나라도 고르지 않았다면 안내문구(dateError)를 숨김
+        if (!startDate || !endDate) {
+            dateError.hidden = true;
+            return;
+        }
+
+        // 예약 기간 목록을 하나씩 살펴보고 겹치는 기간이 있는지 확인
+        // .some(...): 목록 중 조건을 만족하는 것이 하나라도 있는지 찾음
+        const hasOverlap = reservedPeriods.some(period => {
+            // HTML의 담아 둔 날짜를 읽음
+            const reservedStart = period.dataset.start;
+            const reservedEnd = period.dataset.end;
+            // 시작일과 종료일 중 기존 예약기간과 하나라도 겹치는게 있는지 확인(둘 중 하나라도 겹치면 안됨)
+            return startDate <= reservedEnd && endDate >= reservedStart;
+        });
+
+        // if (hasOverlap) {
+        //     dateError.hidden = false;
+        //     // 안내문을 보여줌
+        // }else {
+        //     dateError.hidden = true;
+        //     // 안내문을 숨김
+        // }
+        dateError.hidden = !hasOverlap;
+    }
+
+    // 입력한 날짜들이 바뀌면 중복검사도 다시 실행
+    startInput.addEventListener('change', checkReservedPeriod);
+    endInput.addEventListener('change', checkReservedPeriod);
 </script>
 </body>
 </html>

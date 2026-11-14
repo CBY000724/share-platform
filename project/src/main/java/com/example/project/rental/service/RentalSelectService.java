@@ -142,4 +142,9 @@ public class RentalSelectService {
 
         return Optional.of(new RentalLenderResponseDto(rental));
     }
+
+    @Transactional(readOnly = true)
+    public List<RentalEntity> reversedPeriods(Long itemId){
+      return rentalRepository.findByItem_IdAndRentalStatusIn(itemId,List.of("승인","대여시작","대여중"));
+    }
 }

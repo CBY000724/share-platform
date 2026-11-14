@@ -45,6 +45,8 @@ public class RentalController {
         ItemEntity item = itemService.findById(itemId);
         model.addAttribute("itemId",itemId);
         model.addAttribute("itemTitle", item.getTitle());
+        // 기존 대여중인 신청서와 중복을 막음
+        model.addAttribute("reversedPeriods",rentalSelectService.reversedPeriods(itemId));
 
         return "rental/borrowerRequest";
     }
