@@ -166,5 +166,9 @@
     startInput.addEventListener('change', checkReservedPeriod);
     endInput.addEventListener('change', checkReservedPeriod);
 </script>
+<!--  예외처리 팝업  -->
+<script th:if="${errorMessage != null}" th:inline="javascript">
+    alert([[${errorMessage}]]);
+</script>
 </body>
 </html>
