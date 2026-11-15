@@ -24,6 +24,7 @@ public class RentalController {
     private final RentalRequestService rentalRequestService;
     private final RentalSelectService rentalSelectService;
     private final RentalStatusService rentalStatusService;
+
     private final ItemService itemService;
     private final ReviewService reviewService;
     private final MemberService memberService;
@@ -94,6 +95,10 @@ public class RentalController {
         RentalRequestDto request=rentalRequestService.requestEditForm(rentalId,principal.getName());
         // HTML에 전달
         model.addAttribute("request",request);
+        // 기존 대여중인 신청서와 중복을 막음
+        model.addAttribute("reversedPeriods",
+                rentalSelectService.reversedPeriods(request.getItemId())
+        );
 
         return "rental/borrowerRequestEdit";
     }
@@ -121,7 +126,7 @@ public class RentalController {
                 model.addAttribute("username",username);
                 model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
                 model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
-                // 에러메세지
+                // 대여 상태 관련 로직 오류 팝업
                 model.addAttribute("errorMessage",e.getMessage());
 
                 return "rental/borrowerList";
@@ -131,7 +136,11 @@ public class RentalController {
                 RentalRequestDto savedRequest = rentalRequestService.requestEditForm(rentalId,principal.getName());
                 // 검증 실패 시 오류메세지를 전달하고 기존 내용이 담긴 수정폼을 보여줌
                 model.addAttribute("request",savedRequest);
-                // 에러메세지
+                // 기존 대여중인 신청서와 중복을 막음
+                model.addAttribute("reversedPeriods",
+                        rentalSelectService.reversedPeriods(savedRequest.getItemId())
+                );
+                // 날짜관련 검증 로직 오류 팝업
                 model.addAttribute("errorMessage",e.getMessage());
 
                 return "rental/borrowerRequestEdit";

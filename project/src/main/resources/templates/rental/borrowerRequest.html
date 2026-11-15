@@ -43,6 +43,7 @@
                         <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </label>
                 </div>
+                <!--  이미 대여중인 기간을 알려주고 메세지를 화면으로 전달해줌  -->
                 <p id="dateError" hidden></p>
                 <!--  기존 예약기간을 담아둠/보이지 않음  -->
                 <div id="reservedPeriods" hidden>
@@ -66,6 +67,7 @@
         </section>
     </main>
 </div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 <script>
     // 입력칸을 찾음
     const startInput = document.getElementById('rentalStartDateInput');
@@ -146,8 +148,8 @@
         // .filter(...): 목록에서 조건에 맞는 것만 고름
         const hasOverlap = reservedPeriods.filter(period => {
             // HTML의 담아 둔 날짜를 읽음
-            const reservedStart = period.dataset.start;
-            const reservedEnd = period.dataset.end;
+            const reservedStart = period.dataset.start; // HTML의 data-start 값
+            const reservedEnd = period.dataset.end; // HTML의 data-end 값
             // 시작일과 종료일 중 기존 예약기간과 하나라도 겹치는게 있는지 확인(둘 중 하나라도 겹치면 안됨)
             return startDate <= reservedEnd && endDate >= reservedStart;
         });
