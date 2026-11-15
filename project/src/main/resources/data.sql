@@ -110,7 +110,7 @@ VALUES
 
 INSERT INTO rental (item_id, member_id, requested_at, rental_start_date, rental_end_date, rental_status, approved_at, request_content)
 VALUES
-    ((SELECT item_id FROM item WHERE title='박지호의 전동 드릴 세트'), (SELECT id FROM member WHERE username='test4'), TIMESTAMP '2026-10-21 09:00:00', TIMESTAMP '2026-11-19 09:00:00', TIMESTAMP '2026-11-21 18:00:00', '대여시작', TIMESTAMP '2026-10-22 10:00:00', '물품 전달을 시작한 상태입니다.');
+    ((SELECT item_id FROM item WHERE title='박지호의 전동 드릴 세트'), (SELECT id FROM member WHERE username='test4'), TIMESTAMP '2026-10-21 09:00:00', TIMESTAMP '2026-11-19 09:00:00', TIMESTAMP '2026-11-21 18:00:00', '대여중', TIMESTAMP '2026-10-22 10:00:00', '현재 대여 중인 상태입니다.');
 
 INSERT INTO rental (item_id, member_id, requested_at, rental_start_date, rental_end_date, rental_status, approved_at, request_content)
 VALUES

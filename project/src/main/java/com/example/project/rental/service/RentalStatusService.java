@@ -72,7 +72,7 @@ public class RentalStatusService {
         rental.updateRentalStatus("대여불가");
     }
 
-    // 승인 후 대여시작 처리 (대여 신청자 대여신청 취소 가능)
+    // 승인 후 대여중 처리 (대여 신청자 대여신청 취소 불가능)
     @Transactional
     public void startRental(Long rentalId,String username){
 
@@ -82,21 +82,6 @@ public class RentalStatusService {
         // 4. 승인 상태인지 확인
         if(!"승인".equals(rental.getRentalStatus())){
             throw new IllegalArgumentException("승인 상태인 신청만 변경할 수 있습니다.");
-        }
-
-        // 5. 대여시작 처리
-        rental.updateRentalStatus("대여시작");
-    }
-    // 승인 후 대여중 처리 (대여 신청자 대여신청 취소 불가능)
-    @Transactional
-    public void renting(Long rentalId,String username){
-
-        // 소유자 검증
-        RentalEntity rental = rentalValidator.validateRentalOwner(rentalId,username);
-
-        // 4. 승인 상태인지 확인
-        if(!"대여시작".equals(rental.getRentalStatus())){
-            throw new IllegalArgumentException("대여시작 상태인 신청만 변경할 수 있습니다.");
         }
 
         // 5. 대여중 처리

@@ -205,7 +205,7 @@ public class RentalController {
     }
 
     // UPDATE
-    // 대여 신청 취소 (승인,대여시작 상태)
+    // 대여 신청 취소 (승인 상태)
     @PostMapping("/borrower-list/cancel")
     public String cancel(
             @RequestParam Long rentalId,
@@ -279,7 +279,6 @@ public class RentalController {
         return "redirect:/rental/lender-list";
     }
     // UPDATE(물건을 소유한 회원)-승인 상태의 신청
-    // 대여시작
     // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
     @PostMapping("/lender-pending/approved/start-rental")
     public String startRental(
@@ -288,19 +287,6 @@ public class RentalController {
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
         rentalStatusService.startRental(rentalId,principal.getName());
-
-        return "redirect:/rental/lender-list";
-    }
-    // UPDATE(물건을 소유한 회원)-승인 상태의 신청
-    // 대여시작
-    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
-    @PostMapping("/lender-pending/approved/renting")
-    public String renting(
-            @RequestParam Long rentalId,
-            Principal principal){
-
-        // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalStatusService.renting(rentalId,principal.getName());
 
         return "redirect:/rental/lender-list";
     }

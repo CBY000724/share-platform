@@ -26,7 +26,7 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
     // 같은 물건에 들어온 상태 중 하나의 신청 목록 조회
     List<RentalEntity> findByItem_IdAndRentalStatus(Long itemId, String rentalStatus);
 
-    // 해당 물품의 대여 기록 중 이 상태(대기,승인,대여시작,대여중,반납)에 있는 기록을 찾음
+    // 해당 물품의 대여 기록 중 이 상태(승인,대여중,반납)에 있는 기록을 찾음
     List<RentalEntity> findByItem_IdAndRentalStatusIn(
             Long itemId, List<String> statuses
     );

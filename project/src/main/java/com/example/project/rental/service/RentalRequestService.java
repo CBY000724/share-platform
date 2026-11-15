@@ -107,8 +107,8 @@ public class RentalRequestService {
         RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
 
         // 4. 승인,대여 시작 상태인지 확인
-        if (!"승인".equals(rental.getRentalStatus()) && !"대여시작".equals(rental.getRentalStatus())) {
-            throw new IllegalArgumentException("승인/대여시작 상태인 신청만 취소할 수 있습니다.");
+        if (!"승인".equals(rental.getRentalStatus())) {
+            throw new IllegalArgumentException("승인 상태인 신청만 취소할 수 있습니다.");
         }
 
         // 5. 취소 처리

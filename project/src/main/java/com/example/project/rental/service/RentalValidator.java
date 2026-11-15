@@ -79,7 +79,7 @@ public class RentalValidator {
         // 4. 이미 승인,대여중인 기간과 겹치지않게 함
         List<RentalEntity> overlappingRentals= rentalRepository.findOverlappingRentals(
                 itemId,
-                List.of("승인","대여시작","대여중"),
+                List.of("승인", "대여중"),
                 startDate,
                 endDate
         );

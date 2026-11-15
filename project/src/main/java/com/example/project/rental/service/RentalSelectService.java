@@ -50,7 +50,9 @@ public class RentalSelectService {
         // 회원 고유 ID 가져오기
         Long memberId=member.getId();
         // Entity → DTO 변환
-        List<RentalEntity> rentalEntityList = rentalRepository.findByMember_IdAndRentalStatusIn(memberId,List.of("승인","대여시작","대여중","반납","대여불가","취소"));
+        List<RentalEntity> rentalEntityList = rentalRepository
+                .findByMember_IdAndRentalStatusIn(memberId,
+                        List.of("승인", "대여중", "반납", "대여불가", "취소"));
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
         for(RentalEntity rental:rentalEntityList){
             rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
@@ -111,7 +113,7 @@ public class RentalSelectService {
         List<RentalEntity> rentalEntityList =
                 rentalRepository.findByItem_Member_IdAndRentalStatusIn(
                         memberId,
-                        List.of("승인", "대여시작","대여중", "반납", "대여불가", "취소")
+                        List.of("승인", "대여중", "반납", "대여불가", "취소")
                 );
         // Entity → DTO 변환
         List<RentalLenderResponseDto> rentalLenderResponseDtoList = new ArrayList<>();
@@ -145,6 +147,6 @@ public class RentalSelectService {
 
     @Transactional(readOnly = true)
     public List<RentalEntity> reversedPeriods(Long itemId){
-      return rentalRepository.findByItem_IdAndRentalStatusIn(itemId,List.of("승인","대여시작","대여중"));
+      return rentalRepository.findByItem_IdAndRentalStatusIn(itemId,List.of("승인", "대여중"));
     }
 }

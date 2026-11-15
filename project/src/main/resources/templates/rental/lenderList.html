@@ -115,12 +115,6 @@
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">대여 시작</button>
                     </form>
-                    <form th:if="${rental.rentalStatus == '대여시작'}"
-                          th:action="@{/rental/lender-pending/approved/renting}" method="post"
-                          onsubmit="return confirm('대여를 확정할까요?');">
-                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
-                        <button class="btn rental-small" type="submit">대여 확정</button>
-                    </form>
                     <form th:if="${rental.rentalStatus == '대여중'}"
                           th:action="@{/rental/lender-pending/approved/return-rental}" method="post"
                           onsubmit="return confirm('반납 처리할까요??');">
