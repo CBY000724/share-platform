@@ -112,8 +112,35 @@
                         <div class="mypage-section-header">
                             <h2 id="rentals-title">내가 빌린 물품</h2>
                         </div>
-                        <p class="text-muted">내가 신청한 대여 내역과 진행 상태를 확인하세요.</p>
-                        <a class="btn btn-outline" th:href="@{/rental/borrower-list}">내가 빌린 물품 보기</a>
+                        <!--  간략한 대여 목록 표시  -->
+                        <p class="text-muted" th:if="${#lists.isEmpty(borrowerRequest)}">
+                            내가 신청한 대여 내역과 진행 상태를 확인하세요.
+                        </p>
+                        <!--  대기 상태  -->
+                        <ul class="mypage-review-list"
+                            th:unless="${#lists.isEmpty(borrowerRequest)}">
+                            <li th:each="rental:${borrowerRequest}">
+                                <a th:href="@{/items/item/{id}(id=${rental.itemId})}"
+                                   th:text="${rental.itemTitle}">물품명</a>
+                                <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
+                                <p class="mypage-review-content" th:text="${rental.rentalStartDate}+' ~ '+${rental.rentalEndDate}">대여 기간</p>
+                                <a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
+                            </li>
+                        </ul>
+                        <!--  승인 이후 상태  -->
+                        <ul class="mypage-review-list"
+                            th:unless="${#lists.isEmpty(borrowerRentals)}">
+                            <li th:each="rental:${borrowerRentals}">
+                                <a th:href="@{/items/item/{id}(id=${rental.itemId})}"
+                                   th:text="${rental.itemTitle}">물품명</a>
+                                <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
+                                <p class="mypage-review-content" th:text="${rental.rentalStartDate}+' ~ '+${rental.rentalEndDate}">대여 기간</p>
+                                <a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
+                            </li>
+                        </ul>
+                        <div class="actions mypage-review-actions">
+                            <a class="btn btn-outline" th:href="@{/rental/borrower-list}">내가 빌린 물품 전체 보기</a>
+                        </div>
                                     </section>
 
                 <section class="card mypage-panel" id="favorites" aria-labelledby="favorites-title">

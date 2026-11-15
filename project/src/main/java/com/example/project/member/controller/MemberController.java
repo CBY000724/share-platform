@@ -1,5 +1,6 @@
 package com.example.project.member.controller;
 
+import com.example.project.rental.service.*;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpSession;
 import com.example.project.member.security.MemberLoginSuccessHandler;
@@ -27,6 +28,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 @RequestMapping("/member")
 public class MemberController {
     private final MemberService service;
+    private final RentalSelectService rentalSelectService;
 
 
     // 회원가입 화면
@@ -93,6 +95,9 @@ public class MemberController {
         // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
         List<MemberReviewDto> myReviews = service.findMyReviews(id);
         model.addAttribute("myReviews", myReviews);
+        // 내가 빌린 물품 간략하게 조회
+        model.addAttribute("borrowerRequest",rentalSelectService.getAllRequestList(member.getUsername()));
+        model.addAttribute("borrowerRentals",rentalSelectService.getAllRentalList(member.getUsername()));
         return "member/me";
     }
 
