@@ -43,9 +43,7 @@
                         <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </label>
                 </div>
-                <p id="dateError" hidden>
-                    이미 예약되어 있는 기간입니다. 다른 날짜를 선택해주세요.
-                </p>
+                <p id="dateError" hidden></p>
                 <!--  기존 예약기간을 담아둠/보이지 않음  -->
                 <div id="reservedPeriods" hidden>
                     <span th:each="rental : ${reversedPeriods}"
@@ -127,6 +125,7 @@
     });
 
     // Array.from(...): JS가 하나씩 살펴볼 수 있는 목록으로 바꿔줌
+    // reservedPeriods: 기존 예약 기간들의 목록
     const reservedPeriods = Array.from(document.querySelectorAll('#reservedPeriods span'));
     const dateError = document.getElementById('dateError');
 
@@ -144,7 +143,8 @@
 
         // 예약 기간 목록을 하나씩 살펴보고 겹치는 기간이 있는지 확인
         // .some(...): 목록 중 조건을 만족하는 것이 하나라도 있는지 찾음
-        const hasOverlap = reservedPeriods.some(period => {
+        // .filter(...): 목록에서 조건에 맞는 것만 고름
+        const hasOverlap = reservedPeriods.filter(period => {
             // HTML의 담아 둔 날짜를 읽음
             const reservedStart = period.dataset.start;
             const reservedEnd = period.dataset.end;
@@ -152,21 +152,24 @@
             return startDate <= reservedEnd && endDate >= reservedStart;
         });
 
-        // if (hasOverlap) {
-        //     dateError.hidden = false;
-        //     // 안내문을 보여줌
-        // }else {
-        //     dateError.hidden = true;
-        //     // 안내문을 숨김
-        // }
-        dateError.hidden = !hasOverlap;
+        // 겹치는 예약기간이 하나라도 있으면 아래 내용을 실행
+        if (hasOverlap.length > 0) {
+            const periodText = hasOverlap
+                .map(period => `${period.dataset.start} ~ ${period.dataset.end}`).join(',');
+            dateError.textContent = `이미 예약된 기간( ${periodText} )과 겹칩니다. 다른 날짜를 선택해 주세요.`;
+            dateError.hidden = false;
+            // 안내문을 보여줌
+        }else {
+            dateError.hidden = true;
+            // 안내문을 숨김
+        }
     }
 
     // 입력한 날짜들이 바뀌면 중복검사도 다시 실행
     startInput.addEventListener('change', checkReservedPeriod);
     endInput.addEventListener('change', checkReservedPeriod);
 </script>
-<!--  예외처리 팝업  -->
+<!--  서버 저장 전 오류 검증을 해주는 예외처리 팝업  -->
 <script th:if="${errorMessage != null}" th:inline="javascript">
     alert([[${errorMessage}]]);
 </script>
