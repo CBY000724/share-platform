@@ -73,6 +73,8 @@ public class RentalController {
             ItemEntity item = itemService.findById(itemId);
             model.addAttribute("itemId",itemId);
             model.addAttribute("itemTitle",item.getTitle());
+            // 기존 대여중인 신청서와 중복을 막음
+            model.addAttribute("reversedPeriods",rentalSelectService.reversedPeriods(itemId));
             // 보여줄 오류 메세지/각 검증로직의 오류에 대한 메세지가 나옴
             model.addAttribute("errorMessage",e.getMessage());
             // 날짜가 비어있는 오류를 발견하면 다시 신청폼으로 넘겨줌
