@@ -26,10 +26,21 @@ public class RentalApiController {
             rentalStatusService.approveRental(rentalId,principal.getName());
 
             return "대여 신청을 승인했습니다.";
+
         } else if ("대여불가".equals(request.getStatus())){
             rentalStatusService.rejectRental(rentalId,principal.getName());
 
             return "대여 신청을 대여불가 처리했습니다.";
+
+        } else if ("대여중".equals(request.getStatus())) {
+            rentalStatusService.startRental(rentalId, principal.getName());
+
+            return "대여를 시작했습니다.";
+
+        } else if ("반납".equals(request.getStatus())) {
+            rentalStatusService.returnRental(rentalId, principal.getName());
+
+            return "반납 완료했습니다.";
         }
 
         return "처리할 수 없는 상태입니다.";
