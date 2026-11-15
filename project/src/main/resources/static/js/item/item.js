@@ -83,12 +83,6 @@ function loadCategoriesFromServer() {
                 ? String(categories[0].id)
                 : String(currentCategoryId);
 
-            const modeButton = document.createElement("button");
-            modeButton.className = "heaber-button";
-            modeButton.style.width = "100%";
-            modeButton.style.marginTop = "20px";
-            modeButton.textContent = isManagementMode ? " 선택 삭제 " : "🗑️";
-
             modeButton.addEventListener("click", function () {
                 if (!isManagementMode) {
                     isManagementMode = true;
