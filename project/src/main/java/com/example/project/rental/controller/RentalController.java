@@ -5,9 +5,7 @@ import com.example.project.item.service.ItemService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.service.MemberService;
 import com.example.project.rental.dto.RentalRequestDto;
-import com.example.project.rental.service.RentalRequestService;
-import com.example.project.rental.service.RentalSelectService;
-import com.example.project.rental.service.RentalStatusService;
+import com.example.project.rental.service.*;
 import com.example.project.review.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -26,6 +24,7 @@ public class RentalController {
     private final RentalRequestService rentalRequestService;
     private final RentalSelectService rentalSelectService;
     private final RentalStatusService rentalStatusService;
+
     private final ItemService itemService;
     private final ReviewService reviewService;
     private final MemberService memberService;
@@ -43,10 +42,12 @@ public class RentalController {
     public String rentalRequestForm(
             @PathVariable Long itemId,
             Model model){
-        model.addAttribute("itemId",itemId);
 
         ItemEntity item = itemService.findById(itemId);
+        model.addAttribute("itemId",itemId);
         model.addAttribute("itemTitle", item.getTitle());
+        // 기존 대여중인 신청서와 중복을 막음
+        model.addAttribute("reversedPeriods",rentalSelectService.reversedPeriods(itemId));
 
         return "rental/borrowerRequest";
     }
@@ -57,12 +58,29 @@ public class RentalController {
     public String rentalRequest(
             @PathVariable Long itemId,
             @ModelAttribute RentalRequestDto request,
-            Principal principal){
+            Principal principal,
+            Model model){
+        // 오류 메세지를 화면에 전달하기 위해 Model model 에 담음
 
         request.setItemId(itemId);
 
-        rentalRequestService.saveRentalRequest(request,principal.getName());
-        return "redirect:/rental/borrower-list";
+        // 날짜 검증 try/catch
+        try {
+            rentalRequestService.saveRentalRequest(request,principal.getName());
+
+            return "redirect:/rental/borrower-list";
+        } catch (IllegalArgumentException e) {
+            // 신청서를 작성하기 위해 필요한 데이터들을 넘겨줌
+            ItemEntity item = itemService.findById(itemId);
+            model.addAttribute("itemId",itemId);
+            model.addAttribute("itemTitle",item.getTitle());
+            // 기존 대여중인 신청서와 중복을 막음
+            model.addAttribute("reversedPeriods",rentalSelectService.reversedPeriods(itemId));
+            // 보여줄 오류 메세지/각 검증로직의 오류에 대한 메세지가 나옴
+            model.addAttribute("errorMessage",e.getMessage());
+            // 날짜가 비어있는 오류를 발견하면 다시 신청폼으로 넘겨줌
+            return "rental/borrowerRequest";
+        }
     }
 
     // UPDATE FORM
@@ -77,20 +95,57 @@ public class RentalController {
         RentalRequestDto request=rentalRequestService.requestEditForm(rentalId,principal.getName());
         // HTML에 전달
         model.addAttribute("request",request);
+        // 기존 대여중인 신청서와 중복을 막음
+        model.addAttribute("reversedPeriods",
+                rentalSelectService.reversedPeriods(request.getItemId())
+        );
+
         return "rental/borrowerRequestEdit";
     }
 
     // UPDATE
     // 대여 신청서 수정
+    // 대여 신청서 수정 완료 -> 대여 신청 목록 >> 지금은 이 상태
+    // 대여 신청서 수정 완료 -> 신청서 상세페이지
     @PostMapping("/request-edit/{rentalId}")
     public String requestEdit(
             @PathVariable Long rentalId,
             @ModelAttribute RentalRequestDto request,
-            Principal principal){
+            Principal principal,
+            Model model){
 
-        rentalRequestService.updateRequestEdit(rentalId,request,principal.getName());
+        try {
+            rentalRequestService.updateRequestEdit(rentalId, request, principal.getName());
 
-        return "redirect:/rental/borrower-list";
+            return "redirect:/rental/borrower-list";
+        } catch (IllegalArgumentException e) {
+            // 상태 검증 try/catch
+            if ("대기 중인 신청만 수정/취소할 수 있습니다.".equals(e.getMessage())){
+                String username = principal.getName();
+                // return값이 borrowerList 화면을 반환하기 때문에 전달할 데이터를 다시 불러옴
+                model.addAttribute("username",username);
+                model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
+                model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
+                // 대여 상태 관련 로직 오류 팝업
+                model.addAttribute("errorMessage",e.getMessage());
+
+                return "rental/borrowerList";
+            } else {
+                // 날짜 검증 try/catch
+                // DB에 저장된 기존 신청 내용을 다시 조회
+                RentalRequestDto savedRequest = rentalRequestService.requestEditForm(rentalId,principal.getName());
+                // 검증 실패 시 오류메세지를 전달하고 기존 내용이 담긴 수정폼을 보여줌
+                model.addAttribute("request",savedRequest);
+                // 기존 대여중인 신청서와 중복을 막음
+                model.addAttribute("reversedPeriods",
+                        rentalSelectService.reversedPeriods(savedRequest.getItemId())
+                );
+                // 날짜관련 검증 로직 오류 팝업
+                model.addAttribute("errorMessage",e.getMessage());
+
+                return "rental/borrowerRequestEdit";
+            }
+        }
     }
 
     // SELECT(대여하는 회원)
@@ -125,6 +180,7 @@ public class RentalController {
         rentalSelectService.borrowerRequestSelectOne(rentalId,username)
                 .ifPresent(requestDetail -> {
                     model.addAttribute("detail", requestDetail);
+                    // 반납 상태이면 리뷰 조회를 진행
                     if ("반납".equals(requestDetail.getRentalStatus())) {
                         reviewService.findMyReviewId(rentalId, username)
                                 .ifPresent(id -> model.addAttribute("existingReviewId", id));
@@ -142,23 +198,21 @@ public class RentalController {
             Principal principal) {
 
         rentalRequestService.deleteRequest(
-                rentalId,
-                principal.getName()
+                rentalId, principal.getName()
         );
 
         return "redirect:/rental/borrower-list";
     }
 
     // UPDATE
-    // 대여 신청 취소 (승인,대여시작 상태)
+    // 대여 신청 취소 (승인 상태)
     @PostMapping("/borrower-list/cancel")
     public String cancel(
             @RequestParam Long rentalId,
             Principal principal) {
 
         rentalRequestService.cancelRequest(
-                rentalId,
-                principal.getName()
+                rentalId,principal.getName()
         );
 
         return "redirect:/rental/borrower-list";
@@ -225,7 +279,6 @@ public class RentalController {
         return "redirect:/rental/lender-list";
     }
     // UPDATE(물건을 소유한 회원)-승인 상태의 신청
-    // 대여시작
     // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
     @PostMapping("/lender-pending/approved/start-rental")
     public String startRental(
@@ -234,19 +287,6 @@ public class RentalController {
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
         rentalStatusService.startRental(rentalId,principal.getName());
-
-        return "redirect:/rental/lender-list";
-    }
-    // UPDATE(물건을 소유한 회원)-승인 상태의 신청
-    // 대여시작
-    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
-    @PostMapping("/lender-pending/approved/renting")
-    public String renting(
-            @RequestParam Long rentalId,
-            Principal principal){
-
-        // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalStatusService.renting(rentalId,principal.getName());
 
         return "redirect:/rental/lender-list";
     }

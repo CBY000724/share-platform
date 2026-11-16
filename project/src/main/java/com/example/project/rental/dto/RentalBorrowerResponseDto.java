@@ -32,7 +32,7 @@ public class RentalBorrowerResponseDto {
         this.itemId=rental.getItem().getId();
         this.memberId=rental.getMember().getId();
 
-        this.lenderUsername=rental.getItem().getMember().getName();
+        this.lenderName=rental.getItem().getMember().getName();
         this.lenderUsername=rental.getItem().getMember().getUsername();
         this.itemTitle=rental.getItem().getTitle();
         this.requestedAt=rental.getRequestedAt();

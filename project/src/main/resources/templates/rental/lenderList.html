@@ -46,9 +46,9 @@
                 </div>
                 <div class="detail-grid detail-grid--joined">
                     <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
-                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
                 </div>
                 <div class="message-box">
                     <span>신청 내용</span>
@@ -56,12 +56,21 @@
                 </div>
                 <div class="card-actions">
                     <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
-                    <form th:action="@{/rental/lender-pending/approve}" method="post"
-                          onsubmit="return confirm('이 신청을 승인할까요?. 겹치는 대기 신청은 대여불가 처리됩니다.');">
+                    <form class="rental-status-form"
+                          th:action="@{/rental/lender-pending/approve}"
+                          method="post"
+                          th:attr="data-rental-id=${rental.rentalId}"
+                          data-status="승인"
+                          onsubmit="return confirm(
+                              '이 신청을 승인할까요?. 겹치는 대기 신청은 대여불가 처리됩니다.');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">승인</button>
                     </form>
-                    <form th:action="@{/rental/lender-pending/reject}" method="post"
+                    <form class="rental-status-form"
+                          th:action="@{/rental/lender-pending/reject}"
+                          method="post"
+                          th:attr="data-rental-id=${rental.rentalId}"
+                          data-status="대여불가"
                           onsubmit="return confirm('이 신청을 대여불가 처리할까요?');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn btn-secondary rental-small" type="submit">대여불가</button>
@@ -95,12 +104,12 @@
                 </div>
                 <div class="detail-grid detail-grid--joined">
                     <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
-                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                    <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
                     <div class="detail" th:if="${rental.returnedAt != null}">
                         <span>반납 완료</span>
-                        <strong th:text="${#temporals.format(rental.returnedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong>
+                        <strong th:text="${#temporals.format(rental.returnedAt, 'yyyy-MM-dd')}">날짜</strong>
                     </div>
                 </div>
                 <div class="message-box">
@@ -109,20 +118,22 @@
                 </div>
                 <div class="card-actions">
                     <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
-                    <form th:if="${rental.rentalStatus == '승인'}"
-                          th:action="@{/rental/lender-pending/approved/start-rental}" method="post"
+                    <form class="rental-status-form"
+                          th:if="${rental.rentalStatus == '승인'}"
+                          th:action="@{/rental/lender-pending/approved/start-rental}"
+                          method="post"
+                          th:attr="data-rental-id=${rental.rentalId}"
+                          data-status="대여중"
                           onsubmit="return confirm('대여를 시작할까요?');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">대여 시작</button>
                     </form>
-                    <form th:if="${rental.rentalStatus == '대여시작'}"
-                          th:action="@{/rental/lender-pending/approved/renting}" method="post"
-                          onsubmit="return confirm('대여를 확정할까요?');">
-                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
-                        <button class="btn rental-small" type="submit">대여 확정</button>
-                    </form>
-                    <form th:if="${rental.rentalStatus == '대여중'}"
-                          th:action="@{/rental/lender-pending/approved/return-rental}" method="post"
+                    <form class="rental-status-form"
+                          th:if="${rental.rentalStatus == '대여중'}"
+                          th:action="@{/rental/lender-pending/approved/return-rental}"
+                          method="post"
+                          th:attr="data-rental-id=${rental.rentalId}"
+                          data-status="반납"
                           onsubmit="return confirm('반납 처리할까요??');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">반납</button>
@@ -133,5 +144,32 @@
     </main>
 </div>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<script>
+    document.querySelectorAll(".rental-status-form").forEach(form => {
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const rentalId = form.dataset.rentalId;
+            const status = form.dataset.status;
+
+            const url = `/api/rental/${rentalId}/status`;
+
+            const csrfToken = form.querySelector('input[name="_csrf"]').value;
+
+            fetch(url, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                },
+                body: JSON.stringify({ status: status })
+            })
+                .then(response => response.text())
+                .then(message => {
+                    alert(message);
+                    location.reload();
+                });
+        });
+    });
+</script>
 </body>
 </html>

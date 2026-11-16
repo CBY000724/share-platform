@@ -30,9 +30,9 @@
             </div>
             <div class="detail-grid detail-grid--stacked">
                 <div class="detail"><span>대여 신청자</span><strong th:text="${detail.borrowerName}">회원</strong></div>
-                <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                <div class="detail"><span>대여 시작 희망</span><strong th:text="${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
-                <div class="detail"><span>대여 종료 희망</span><strong th:text="${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd HH:mm')}">날짜</strong></div>
+                <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
+                <div class="detail"><span>대여 시작 희망</span><strong th:text="${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                <div class="detail"><span>대여 종료 희망</span><strong th:text="${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
             </div>
             <div class="message-box">
                 <span>신청 내용</span>

@@ -29,7 +29,7 @@ public class SecurityConfig {
             MemberLoginSuccessHandler loginHandler) throws Exception {
 
         // 공개 물품 상세에서도 로그인 정보와 찜 폼의 CSRF 토큰을 사용합니다.
-        http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/h2-console/**", "/css/**",
+        http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/api/rental/**", "/h2-console/**", "/css/**",
 
                 "/reviews", "/reviews/**", "/items/item/{id}",
                 "/items/**", "/categories/category-page");
@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/members/username-availability").permitAll()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers("/member/signup", "/member/login", "/member/suspended", "/css/**", "/h2-console/**").permitAll()
-                .requestMatchers("/member/me/**", "/rental/**").authenticated()
+                .requestMatchers("/member/me/**", "/rental/**", "/api/rental/**").authenticated()
                 // 작성 화면도 GET이므로 공개 조회 규칙보다 먼저 검사합니다.
                 .requestMatchers("/reviews/page", "/reviews/*/edit", "/reviews/my", "/reviews/my/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/**").permitAll()
