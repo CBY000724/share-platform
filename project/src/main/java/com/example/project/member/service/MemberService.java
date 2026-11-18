@@ -28,28 +28,9 @@ public class MemberService {
     private final ReviewRepository reviewRepository;
     private final ItemRepository itemRepository;
 
-    @Transactional(readOnly = true)
-    public List<ItemEntity> findMyItems(Long memberId) {
-        return itemRepository.findByMemberIdOrderByIdDesc(memberId);
-    }
+    // 1. 회원가입과 아이디 중복 확인
 
-    @Transactional(readOnly = true)
-    public List<MemberReviewDto> findMyReviews(Long memberId) {
-        List<ReviewEntity> reviews = reviewRepository.findMyReviews(memberId);
-        List<MemberReviewDto> result = new ArrayList<>();
-
-        // 조회한 리뷰를 하나씩 읽어 화면에서 사용할 정보로 옮깁니다.
-        for (ReviewEntity review : reviews) {
-            Long itemId = review.getItem().getId();
-            String itemTitle = review.getItem().getTitle();
-            String content = review.getContent();
-            int rating = review.getRating();
-            MemberReviewDto dto = new MemberReviewDto(review.getId(), itemId, itemTitle, content, rating);
-            result.add(dto);
-        }
-        return result;
-    }
-
+    // 가입 입력값을 검사하고 비밀번호 해시를 만든 뒤 새 회원을 저장합니다.
     public void signup(String username, String password, String passwordConfirm, String name, String email) {
         validateUsername(username);
         validatePassword(password);
@@ -69,18 +50,32 @@ public class MemberService {
         // 여기서 DB에 반영하여 중복 아이디 제약 오류를 Controller에서 처리하게 합니다.
         repository.saveAndFlush(member);
     }
+
+    // 형식이 올바른 아이디가 DB에 없으면 true를 반환합니다.
     @Transactional(readOnly = true)
     public boolean isUsernameAvailable(String username) {
         validateUsername(username);
         return !repository.existsByUsername(username);
     }
 
+    // 가입과 중복 확인에서 함께 사용하는 아이디 형식 검사입니다.
     private void validateUsername(String username) {
         if (username == null || !username.matches("[A-Za-z0-9_]{4,40}")) {
             throw new IllegalArgumentException("아이디는 영문, 숫자, 밑줄로 4~40자 입력하세요.");
         }
     }
 
+    // 회원가입에 필요한 닉네임과 이메일을 검사합니다. 닉네임 검사는 validateName을 재사용합니다.
+    private void validateProfile(String name, String email) {
+        validateName(name);
+        if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+            throw new IllegalArgumentException("올바른 이메일을 입력하세요.");
+        }
+    }
+
+    // 2. 회원 조회
+
+    // 로그인 아이디(username)로 회원을 조회합니다. 결과가 없으면 예외로 알립니다.
     @Transactional(readOnly = true)
     public MemberEntity findByUsername(String username) {
         Optional<MemberEntity> result = repository.findByUsername(username);
@@ -90,6 +85,7 @@ public class MemberService {
         return result.get();
     }
 
+    // 회원 번호(id)로 회원을 조회합니다. 수정·이미지·탈퇴 처리에서도 재사용합니다.
     @Transactional(readOnly = true)
     public MemberEntity find(Long id) {
         Optional<MemberEntity> result = repository.findById(id);
@@ -98,6 +94,10 @@ public class MemberService {
         }
         return result.get();
     }
+
+    // 3. 닉네임 수정
+
+    // 닉네임만 수정합니다. 로그인 아이디와 이메일은 변경하지 않습니다.
     public void updateName(Long id, String name) {
         validateName(name);
         MemberEntity member = find(id);
@@ -105,6 +105,16 @@ public class MemberService {
         repository.save(member);
     }
 
+    // 가입과 닉네임 수정에서 함께 사용하는 검사입니다. 공백과 최대 길이를 확인합니다.
+    private void validateName(String name) {
+        if (name == null || name.isBlank() || name.trim().length() > 50) {
+            throw new IllegalArgumentException("닉네임은 1~50자 입력하세요.");
+        }
+    }
+
+    // 4. 현재 비밀번호 확인과 새 비밀번호 저장
+
+    // 현재 비밀번호를 matches로 확인하고, 서버의 재확인 기록에 사용할 당시 해시를 반환합니다.
     @Transactional(readOnly = true)
     public String verifyCurrentPassword(Long id, String currentPassword) {
         MemberEntity member = find(id);
@@ -117,6 +127,7 @@ public class MemberService {
         return member.getPasswordHash();
     }
 
+    // 확인 당시 해시가 여전히 같은지 검사한 뒤 새 비밀번호를 해시로 저장합니다.
     public void changePassword(Long id, String verifiedHash, String newPassword, String passwordConfirm) {
         MemberEntity member = find(id);
         if (!member.getPasswordHash().equals(verifiedHash)) {
@@ -130,6 +141,7 @@ public class MemberService {
         repository.saveAndFlush(member);
     }
 
+    // 가입과 비밀번호 변경에서 함께 사용합니다. 글자 수와 BCrypt의 72바이트 제한을 검사합니다.
     private void validatePassword(String password) {
         if (password == null || password.length() < 8 || password.length() > 128) {
             throw new IllegalArgumentException("비밀번호는 8~128자 입력하세요.");
@@ -138,6 +150,10 @@ public class MemberService {
             throw new IllegalArgumentException("비밀번호는 영문·숫자 기준 최대 72자, 한글은 더 짧게 입력해 주세요.");
         }
     }
+
+    // 5. 프로필 이미지 저장·조회·삭제
+
+    // 이미지 처리기가 검사·변환한 PNG 바이트를 회원 정보에 저장합니다.
     public void uploadProfileImage(Long id, MultipartFile image) {
         MemberEntity member = find(id);
         // 실제 이미지 검사와 크기 조절은 기존 전용 처리기에 맡깁니다.
@@ -146,16 +162,49 @@ public class MemberService {
         repository.save(member);
     }
 
-    public void deleteProfileImage(Long id) {
-        MemberEntity member = find(id);
-        member.changeProfileImage(null);
-        repository.save(member);
-    }
+    // DB에 저장된 이미지 바이트를 반환합니다. Controller가 PNG 응답으로 전달합니다.
     @Transactional(readOnly = true)
     public byte[] profileImage(Long id) {
         MemberEntity member = find(id);
         return member.getProfileImage();
     }
+
+    // 이미지 값을 null로 바꿔 기본 프로필이 표시되도록 합니다.
+    public void deleteProfileImage(Long id) {
+        MemberEntity member = find(id);
+        member.changeProfileImage(null);
+        repository.save(member);
+    }
+
+    // 6. 마이페이지의 내 활동 조회
+
+    // Controller가 확인한 로그인 회원 번호로 등록 물품을 최신 번호순으로 조회합니다.
+    @Transactional(readOnly = true)
+    public List<ItemEntity> findMyItems(Long memberId) {
+        return itemRepository.findByMemberIdOrderByIdDesc(memberId);
+    }
+
+    // 로그인 회원의 후기를 조회하고 화면에 필요한 값만 MemberReviewDto 목록으로 옮깁니다.
+    @Transactional(readOnly = true)
+    public List<MemberReviewDto> findMyReviews(Long memberId) {
+        List<ReviewEntity> reviews = reviewRepository.findMyReviews(memberId);
+        List<MemberReviewDto> result = new ArrayList<>();
+
+        // 조회한 리뷰를 하나씩 읽어 화면에서 사용할 정보로 옮깁니다.
+        for (ReviewEntity review : reviews) {
+            Long itemId = review.getItem().getId();
+            String itemTitle = review.getItem().getTitle();
+            String content = review.getContent();
+            int rating = review.getRating();
+            MemberReviewDto dto = new MemberReviewDto(review.getId(), itemId, itemTitle, content, rating);
+            result.add(dto);
+        }
+        return result;
+    }
+
+    // 7. 회원 탈퇴
+
+    // 현재 비밀번호가 맞는지 확인한 뒤 회원 삭제를 요청합니다. 인증 종료는 Controller에서 처리합니다.
     public void delete(Long id, String password) {
         MemberEntity member = find(id);
         if (password == null || password.length() > 128) {
@@ -166,17 +215,5 @@ public class MemberService {
             throw new IllegalArgumentException("비밀번호를 확인하세요.");
         }
         repository.delete(member);
-    }
-    private void validateName(String name) {
-        if (name == null || name.isBlank() || name.trim().length() > 50) {
-            throw new IllegalArgumentException("닉네임은 1~50자 입력하세요.");
-        }
-    }
-
-    private void validateProfile(String name, String email) {
-        validateName(name);
-        if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-            throw new IllegalArgumentException("올바른 이메일을 입력하세요.");
-        }
     }
 }
