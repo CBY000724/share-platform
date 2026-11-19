@@ -152,7 +152,7 @@ public class ReviewService {
 
     // 4. 수정 (Update)
     @Transactional
-    public ReviewResponse updateReview(Long id, String username, ReviewUpdateRequest request) {
+    public void updateReview(Long id, String username, ReviewUpdateRequest request) {
         ReviewEntity review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
 
@@ -162,8 +162,6 @@ public class ReviewService {
 
         // JPA Dirty Checking(변경 감지)을 통한 수정
         review.updateContentAndRating(request.getContent(), request.getRating());
-
-        return new ReviewResponse(review);
     }
 
     // 5. 삭제 (Delete)
