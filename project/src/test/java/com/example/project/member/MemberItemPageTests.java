@@ -1,6 +1,11 @@
 package com.example.project.member;
 
 import com.example.project.item.entity.ItemEntity;
+import com.example.project.item.entity.CategoryEntity;
+import com.example.project.item.repository.CategoryRepository;
+import com.example.project.member.service.MemberService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceUnitUtil;
 import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
@@ -15,6 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -31,6 +37,9 @@ class MemberItemPageTests {
     @Autowired WebApplicationContext context;
     @Autowired MemberRepository members;
     @Autowired ItemRepository items;
+    @Autowired CategoryRepository categories;
+    @Autowired MemberService memberService;
+    @Autowired EntityManager entityManager;
     @Autowired FavoriteRepository favorites;
     MockMvc mvc;
     MemberEntity owner;
@@ -73,4 +82,37 @@ class MemberItemPageTests {
                 .andExpect(status().isOk()).andExpect(view().name("review/favorite/list"))
                 .andExpect(content().string(containsString("FavoriteItem")));
     }
+    @Test void categoryFilterKeepsOnlyOwnItemsInSelectedCategory() throws Exception {
+        CategoryEntity camping = categories.saveAndFlush(new CategoryEntity("CampingFilter"));
+        CategoryEntity camera = categories.saveAndFlush(new CategoryEntity("CameraFilter"));
+        MemberEntity other = members.saveAndFlush(new MemberEntity("anotherowner", "unused-hash", "Other", "another@example.com"));
+        items.saveAndFlush(new ItemEntity("OwnCampingItem", "description", 1500, camping, owner));
+        items.saveAndFlush(new ItemEntity("OwnCameraItem", "description", 2500, camera, owner));
+        items.saveAndFlush(new ItemEntity("OtherCampingItem", "description", 3500, camping, other));
+        mvc.perform(get("/member/me/items").param("categoryId", camping.getId().toString())
+                        .with(user(owner.getUsername())))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("categories", "selectedCategoryId"))
+                .andExpect(content().string(containsString("OwnCampingItem")))
+                .andExpect(content().string(not(containsString("OwnCameraItem"))))
+                .andExpect(content().string(not(containsString("OtherCampingItem"))))
+                .andExpect(content().string(containsString("favorites-sidebar")))
+                .andExpect(content().string(containsString("favorite-thumbnail")));
+    }
+
+    @Test void categoriesAreLoadedAndUncategorizedItemsRemainInAllList() {
+        CategoryEntity category = categories.saveAndFlush(new CategoryEntity("LoadedCategory"));
+        items.saveAndFlush(new ItemEntity("CategorizedItem", "description", 1000, category, owner));
+        items.saveAndFlush(new ItemEntity("UncategorizedItem", "description", null, null, owner));
+        Long memberId = owner.getId();
+        entityManager.clear();
+        java.util.List<ItemEntity> result = memberService.findMyItems(memberId, null);
+        assertThat(result).hasSize(2);
+        PersistenceUnitUtil util = entityManager.getEntityManagerFactory().getPersistenceUnitUtil();
+        for (ItemEntity item : result) {
+            assertThat(util.isLoaded(item, "category")).isTrue();
+        }
+        assertThat(result.get(0).getTitle()).isEqualTo("UncategorizedItem");
+    }
+
 }
