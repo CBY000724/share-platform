@@ -22,8 +22,8 @@ public class FavoriteService {
     private final MemberRepository memberRepository;
     private final ItemRepository itemRepository;
 
-    public List<ItemEntity> getFavorites(String username) {
-        return favoriteRepository.findItemsByMemberId(findMember(username).getId());
+    public List<ItemEntity> getFavorites(String username, Long categoryId) {
+        return favoriteRepository.findItemsByMemberId(findMember(username).getId(), categoryId);
     }
 
     public boolean isFavorite(String username, Long itemId) {

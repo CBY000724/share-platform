@@ -10,8 +10,12 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface FavoriteRepository extends JpaRepository<FavoriteEntity, Long> {
-    @Query("select i from FavoriteEntity f join f.item i where f.member.id = :memberId order by f.id desc")
-    List<ItemEntity> findItemsByMemberId(@Param("memberId") Long memberId);
+    @Query("""
+            select i from FavoriteEntity f join f.item i left join fetch i.category c
+            where f.member.id = :memberId and (:categoryId is null or c.id = :categoryId)
+            order by f.id desc
+            """)
+    List<ItemEntity> findItemsByMemberId(@Param("memberId") Long memberId, @Param("categoryId") Long categoryId);
 
     boolean existsByMemberIdAndItemId(Long memberId, Long itemId);
 

@@ -7,21 +7,47 @@
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
-    <link rel="stylesheet" th:href="@{/css/review/review.css}">
+    <link rel="stylesheet" th:href="@{/css/review/favorite.css}">
 </head>
 <body class="footer-layout">
 <header th:replace="~{fragments/header :: header}"></header>
-<main class="container review-page stack">
-    <h1>내 찜 목록</h1>
-    <p th:if="${#lists.isEmpty(items)}">아직 찜한 물품이 없습니다.</p>
-    <article class="card stack" th:each="item : ${items}">
-        <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
-        <p th:if="${item.price != null}" th:text="${item.price + '원'}">가격</p>
-        <form class="actions" th:action="@{/member/me/favorites/{itemId}/delete(itemId=${item.id})}" method="post">
-            <button type="submit" class="btn btn-secondary">찜 해제</button>
-        </form>
-    </article>
-    <a th:href="@{/member/me}">마이페이지로</a>
+<main class="container favorites-page">
+    <aside class="card card-rounded favorites-sidebar" aria-labelledby="favorites-category-title">
+        <h2 id="favorites-category-title">카테고리</h2>
+        <nav class="favorites-categories" aria-label="찜 목록 카테고리">
+            <a class="btn" th:href="@{/member/me/favorites/items(view='html')}"
+               th:attr="aria-current=${selectedCategoryId == null ? 'page' : null}">전체</a>
+            <a class="btn" th:each="category : ${categories}"
+               th:href="@{/member/me/favorites/items(view='html',categoryId=${category.id})}"
+               th:attr="aria-current=${selectedCategoryId == category.id ? 'page' : null}"
+               th:text="${category.name}">카테고리</a>
+        </nav>
+    </aside>
+    <section class="stack" aria-labelledby="favorites-title">
+        <header class="favorites-heading">
+            <h1 id="favorites-title">내 찜 목록</h1>
+            <p class="text-muted" th:text="|찜한 물품 ${#lists.size(items)}개|">찜한 물품 0개</p>
+        </header>
+        <div class="stack">
+            <p class="card card-rounded text-muted favorites-empty" th:if="${#lists.isEmpty(items)}"
+               th:text="${selectedCategoryId == null ? '아직 찜한 물품이 없습니다.' : '이 카테고리에 찜한 물품이 없습니다.'}">아직 찜한 물품이 없습니다.</p>
+            <article class="card card-rounded favorite-item" th:each="item : ${items}"
+                     th:with="hasImage=${!#strings.isEmpty(item.imageUrl)}">
+                <a class="favorite-thumbnail card-rounded" th:href="@{/items/item/{id}(id=${item.id})}" th:attr="aria-label=${item.title}">
+                    <img th:if="${hasImage}" th:src="${item.imageUrl}" alt="" loading="lazy">
+                    <span th:unless="${hasImage}">사진 없음</span>
+                </a>
+                <div class="favorite-info">
+                    <p class="text-muted" th:text="${item.category != null ? item.category.name : '미분류'}">카테고리</p>
+                    <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
+                    <p class="favorite-price" th:if="${item.price != null}" th:text="|${#numbers.formatInteger(item.price, 1, 'COMMA')}원|">가격</p>
+                </div>
+                <form th:action="@{/member/me/favorites/{itemId}/delete(itemId=${item.id})}" method="post">
+                    <button type="submit" class="btn btn-outline">찜 해제</button>
+                </form>
+            </article>
+        </div>
+    </section>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
