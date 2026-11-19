@@ -17,10 +17,6 @@
     font-size: 0.875rem;
 }
 
-.review-context-nav:empty {
-    display: none;
-}
-
 .review-heading h1,
 .review-empty h2 {
     margin: 0;
@@ -98,6 +94,35 @@
 .review-form-page .review-item span {
     display: block;
     font-size: 0.875rem;
+}
+
+.review-item-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.review-item-preview:hover {
+    border-color: var(--color-primary);
+}
+
+.review-item-thumbnail {
+    width: 88px;
+    height: 66px;
+    flex: none;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+.review-item-no-photo {
+    display: grid;
+    place-items: center;
+    background: var(--color-layout-background);
+    color: var(--color-muted);
+    font-size: 0.75rem;
 }
 
 .review-field label {
