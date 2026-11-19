@@ -189,7 +189,7 @@
                                        th:text="${review.itemTitle}">물품명</a>
                                     <span class="mypage-review-rating" th:text="'평점 ' + ${review.rating} + ' / 5'">평점</span>
                                     <p class="mypage-review-content" th:text="${review.content}">리뷰 내용</p>
-                                    <a th:href="@{/reviews/my/{id}(id=${review.reviewId})}">후기 상세 보기</a>
+                                    <a th:href="@{/reviews/{id}(id=${review.reviewId})}">후기 상세 보기</a>
                                 </li>
                             </ul>
                     <div class="actions mypage-review-actions">

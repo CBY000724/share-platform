@@ -16,6 +16,7 @@ public class ReviewResponse {
     private String content;
     private int rating;
     private String itemTitle;
+    private String itemImageUrl;
     private LocalDateTime rentalStartDate;
     private LocalDateTime rentalEndDate;
 
@@ -25,6 +26,8 @@ public class ReviewResponse {
         this.memberName = reviewEntity.getMember().getName();
         this.itemId = reviewEntity.getItem().getId();
         this.rentalId = reviewEntity.getRental().getId();
+        this.rentalStartDate = reviewEntity.getRental().getRentalStartDate();
+        this.rentalEndDate = reviewEntity.getRental().getRentalEndDate();
         this.content = reviewEntity.getContent();
         this.rating = reviewEntity.getRating();
     }
@@ -32,8 +35,7 @@ public class ReviewResponse {
     public static ReviewResponse withRentalDetails(ReviewEntity review) {
         ReviewResponse response = new ReviewResponse(review);
         response.itemTitle = review.getItem().getTitle();
-        response.rentalStartDate = review.getRental().getRentalStartDate();
-        response.rentalEndDate = review.getRental().getRentalEndDate();
+        response.itemImageUrl = review.getItem().getImageUrl();
         return response;
     }
 }

@@ -5,6 +5,8 @@ import com.example.project.review.dto.ReviewResponse;
 import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.service.ReviewService;
 import com.example.project.item.service.ItemService;
+import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -25,6 +27,12 @@ public class ReviewViewController {
 
     private final ReviewService reviewService;
     private final ItemService itemService;
+    private final MemberService memberService;
+
+    @ModelAttribute("headerMember")
+    public MemberEntity headerMember(Principal principal) {
+        return principal == null ? null : memberService.findByUsername(principal.getName());
+    }
 
     // 후기 작성 페이지 렌더링 (GET /reviews/page?rentalId=...)
     @GetMapping("/page")
@@ -36,7 +44,7 @@ public class ReviewViewController {
         }
         Optional<Long> existingReviewId = reviewService.findMyReviewId(rentalId, principal.getName());
         if (existingReviewId.isPresent()) {
-            return "redirect:/reviews/my/" + existingReviewId.get();
+            return "redirect:/reviews/" + existingReviewId.get();
         }
 
         // 작성 화면에서도 대여자, 반납 상태, 중복 여부를 검사합니다.
@@ -69,7 +77,7 @@ public class ReviewViewController {
             }
             reviewId = existingReviewId.get();
         }
-        return "redirect:/reviews/my/" + reviewId;
+        return "redirect:/reviews/" + reviewId;
     }
 
     @GetMapping("/my")
@@ -79,16 +87,15 @@ public class ReviewViewController {
     }
 
     @GetMapping("/my/{id}")
-    public String myReviewDetail(@PathVariable Long id, Principal principal, Model model) {
-        model.addAttribute("detail", true);
-        model.addAttribute("manageReview", true);
-        return showReviews(List.of(reviewService.getMyReview(id, principal.getName())), model);
+    public String redirectOldReviewDetail(@PathVariable Long id) {
+        return "redirect:/reviews/" + id;
     }
 
     @GetMapping("/{id}/edit")
     public String editPage(@PathVariable Long id, Principal principal, Model model) {
         ReviewResponse review = reviewService.getMyReview(id, principal.getName());
         model.addAttribute("reviewId", id);
+        model.addAttribute("itemTitle", review.getItemTitle());
         if (!model.containsAttribute("content")) {
             model.addAttribute("content", review.getContent());
             model.addAttribute("rating", review.getRating());
@@ -111,7 +118,7 @@ public class ReviewViewController {
             return "redirect:/reviews/" + id + "/edit";
         }
         flash.addFlashAttribute("message", "후기가 수정되었습니다.");
-        return "redirect:/reviews/my/" + id;
+        return "redirect:/reviews/" + id;
     }
 
     @PostMapping("/{id}/delete")
@@ -131,7 +138,6 @@ public class ReviewViewController {
     public String reviewDetail(@PathVariable Long id, Model model) {
         ReviewResponse review = reviewService.getReview(id);
         model.addAttribute("detail", true);
-        model.addAttribute("detailItemId", review.getItemId());
         return showReviews(List.of(review), model);
     }
 
