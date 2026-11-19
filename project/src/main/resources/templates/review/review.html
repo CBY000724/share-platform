@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${reviewId != null ? '후기 수정' : '후기 작성'}">후기 작성</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
-<body>
+<body class="footer-layout">
+<header th:replace="~{fragments/header :: header}"></header>
 <main class="container review-page review-form-page">
-    <div class="card stack">
-        <header class="review-heading">
-            <p class="review-label">물품 후기</p>
-            <h1 th:text="${reviewId != null ? '후기 수정하기' : '후기 작성하기'}">후기 작성하기</h1>
-            <p class="text-muted"
-               th:text="${reviewId != null ? '평점과 내용을 수정할 수 있어요.' : '빌린 물품은 어땠나요? 다음 이용자에게 경험을 공유해 주세요.'}">
-                빌린 물품은 어땠나요?
-            </p>
-        </header>
+    <header class="review-heading">
+        <p class="review-label" th:text="${reviewId != null ? '내 후기 관리' : '물품 후기'}">물품 후기</p>
+        <h1 th:text="${reviewId != null ? '후기 수정하기' : '후기 작성하기'}">후기 작성하기</h1>
+        <p class="text-muted" th:text="${reviewId != null ? '작성한 후기의 평점과 내용을 수정할 수 있어요.' : '빌린 물품은 어땠나요? 다음 이용자에게 경험을 공유해 주세요.'}">빌린 물품은 어땠나요? 다음 이용자에게 경험을 공유해 주세요.</p>
+    </header>
+    <div class="card card-rounded stack">
 
         <div th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></div>
 
-        <div class="review-item" th:if="${itemTitle != null}">
+        <div class="review-item card-rounded" th:if="${itemTitle != null}">
             <span class="text-muted">대여한 물품</span>
             <strong th:text="${itemTitle}">물품명</strong>
         </div>
@@ -47,13 +47,14 @@
             </div>
 
             <div class="actions review-form-actions">
-                <a th:href="${reviewId != null} ? @{/reviews/my/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
+                <a th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
                    class="btn btn-outline">취소</a>
                 <button type="submit" class="btn" th:text="${reviewId != null ? '후기 수정' : '후기 등록'}">후기 등록</button>
             </div>
         </form>
     </div>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 
 </body>
 </html>

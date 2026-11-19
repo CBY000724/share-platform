@@ -1,6 +1,7 @@
 package com.example.project.review.favorite.controller;
 
 import com.example.project.review.favorite.service.FavoriteService;
+import com.example.project.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,9 +14,11 @@ import java.security.Principal;
 @RequestMapping("/member/me/favorites")
 public class FavoriteController {
     private final FavoriteService favoriteService;
+    private final MemberService memberService;
 
     @GetMapping
     public String list(Principal principal, Model model) {
+        model.addAttribute("headerMember", memberService.findByUsername(principal.getName()));
         model.addAttribute("items", favoriteService.getFavorites(principal.getName()));
         return "review/favorite/list";
     }
