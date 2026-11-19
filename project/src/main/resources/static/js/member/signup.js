@@ -1,9 +1,15 @@
-// HTML 아래에서 스크립트를 불러오므로 입력칸을 바로 찾을 수 있습니다.
+// 회원가입 화면: 비밀번호 비교는 브라우저에서, 아이디 중복 조회는 서버에서 처리합니다.
+// 1. HTML 요소 찾기: HTML 아래에서 이 파일을 불러오므로 입력칸과 버튼을 바로 찾습니다.
 const signupForm = document.getElementById("signup-form");
 const password = document.getElementById("password");
 const passwordConfirm = document.getElementById("password-confirm");
 const passwordMessage = document.getElementById("password-match-message");
 
+const usernameInput = document.getElementById("username");
+const usernameCheckButton = document.getElementById("username-check-button");
+const usernameMessage = document.getElementById("username-check-message");
+
+// 2. 비밀번호 일치 검사: 같으면 true, 다르면 false를 반환하고 문구·색상을 바꿉니다.
 function checkPasswords() {
     // 확인란을 입력하기 전에는 오류를 표시하지 않습니다.
     if (passwordConfirm.value === "") {
@@ -13,6 +19,7 @@ function checkPasswords() {
         return true;
     }
 
+    // value는 입력값, textContent는 안내 문구, className은 적용할 CSS 클래스입니다.
     if (password.value === passwordConfirm.value) {
         passwordMessage.textContent = "비밀번호가 일치합니다.";
         passwordMessage.className = "help-text success";
@@ -27,10 +34,12 @@ function checkPasswords() {
     return false;
 }
 
+// 3. 비밀번호 입력·제출 이벤트 연결
 // 어느 쪽을 고쳐도 현재 입력값으로 다시 비교합니다.
 password.addEventListener("input", checkPasswords);
 passwordConfirm.addEventListener("input", checkPasswords);
 
+// 제출 직전에도 비교합니다. 불일치하면 전송을 막고 브라우저 오류 안내를 표시합니다.
 signupForm.addEventListener("submit", function (event) {
     if (!checkPasswords()) {
         event.preventDefault();
@@ -38,10 +47,7 @@ signupForm.addEventListener("submit", function (event) {
     }
 });
 
-// 아이디 중복 확인은 페이지 이동 없이 GET API로 조회합니다.
-const usernameInput = document.getElementById("username");
-const usernameCheckButton = document.getElementById("username-check-button");
-const usernameMessage = document.getElementById("username-check-message");
+// 4. 아이디 입력 변경: 이전 아이디의 중복 확인 문구·오류를 초기화합니다.
 
 usernameInput.addEventListener("input", function () {
     // 아이디가 달라지면 이전 확인 결과를 그대로 사용하지 않습니다.
@@ -50,27 +56,34 @@ usernameInput.addEventListener("input", function () {
     usernameInput.setCustomValidity("");
 });
 
+// 5. 중복 확인 클릭: 입력 검사 -> GET 요청 -> 응답 표시 -> 버튼 복구
 usernameCheckButton.addEventListener("click", function () {
+    // 이전 중복 오류를 먼저 해제한 뒤 required·pattern 등 HTML 조건을 검사합니다.
     usernameInput.setCustomValidity("");
     if (!usernameInput.checkValidity()) {
         usernameInput.reportValidity();
         return;
     }
 
+    // 요청 당시 아이디를 보관하고, HTML의 data-check-url로 요청 주소를 만듭니다.
     const checkedUsername = usernameInput.value;
     const url = usernameCheckButton.getAttribute("data-check-url")
             + "?username=" + encodeURIComponent(checkedUsername);
+    // 응답을 기다리는 동안 중복 클릭을 막고 진행 문구를 표시합니다.
     usernameCheckButton.disabled = true;
     usernameMessage.textContent = "확인 중입니다.";
     usernameMessage.className = "help-text";
 
+    // method 생략 시 기본은 GET입니다. Accept는 JSON 응답을 받고 싶다는 뜻입니다.
     fetch(url, { headers: { "Accept": "application/json" } })
+        // 첫 번째 then: 응답 상태를 확인하고 JSON 본문을 읽습니다.
         .then(function (response) {
             if (!response.ok) {
                 throw new Error("아이디 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
             }
             return response.json();
         })
+        // 두 번째 then: 앞에서 읽은 데이터의 available·message를 화면에 반영합니다.
         .then(function (result) {
             // 응답을 기다리는 동안 입력값이 바뀌었다면 이전 결과는 표시하지 않습니다.
             if (usernameInput.value !== checkedUsername) return;
@@ -83,11 +96,13 @@ usernameCheckButton.addEventListener("click", function () {
                 usernameInput.setCustomValidity(result.message);
             }
         })
+        // 요청·응답 처리 실패를 안내합니다. 위에서 거절한 HTTP 응답도 여기로 옵니다.
         .catch(function (error) {
             if (usernameInput.value !== checkedUsername) return;
             usernameMessage.textContent = error.message;
             usernameMessage.className = "help-text error";
         })
+        // 성공·실패와 관계없이 중복 확인 버튼을 다시 사용할 수 있게 합니다.
         .finally(function () {
             usernameCheckButton.disabled = false;
         });
