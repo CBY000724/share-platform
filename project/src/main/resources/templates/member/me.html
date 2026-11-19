@@ -116,7 +116,7 @@
                                    th:text="${rental.itemTitle}">물품명</a>
                                 <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
                                 <p class="mypage-review-content" th:text="${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')}+' ~ '+${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">대여 기간</p>
-                                <a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
+                                <a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
                             </li>
                         </ul>
                         <!--  승인 이후 상태  -->
@@ -127,7 +127,7 @@
                                    th:text="${rental.itemTitle}">물품명</a>
                                 <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
                                 <p class="mypage-review-content" th:text="${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')}+' ~ '+${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">대여 기간</p>
-                                <a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
+                                <a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
                             </li>
                         </ul>
                     <div class="actions mypage-review-actions">
