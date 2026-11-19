@@ -180,8 +180,19 @@ public class MemberService {
 
     // Controller가 확인한 로그인 회원 번호로 등록 물품을 최신 번호순으로 조회합니다.
     @Transactional(readOnly = true)
-    public List<ItemEntity> findMyItems(Long memberId) {
-        return itemRepository.findByMemberIdOrderByIdDesc(memberId);
+    public List<ItemEntity> findMyItems(Long memberId, Long categoryId) {
+        List<ItemEntity> items = itemRepository.findByMemberIdOrderByIdDesc(memberId);
+        if (categoryId == null) {
+            return items;
+        }
+        // 본인 물품 중 선택한 카테고리만 남깁니다. 다른 회원의 물품은 조회하지 않습니다.
+        List<ItemEntity> result = new ArrayList<>();
+        for (ItemEntity item : items) {
+            if (item.getCategory() != null && categoryId.equals(item.getCategory().getId())) {
+                result.add(item);
+            }
+        }
+        return result;
     }
 
     // 로그인 회원의 후기를 조회하고 화면에 필요한 값만 MemberReviewDto 목록으로 옮깁니다.

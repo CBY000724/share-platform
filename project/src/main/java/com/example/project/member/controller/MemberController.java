@@ -1,6 +1,7 @@
 package com.example.project.member.controller;
 
 import com.example.project.rental.service.*;
+import com.example.project.item.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpSession;
 import com.example.project.member.security.MemberLoginSuccessHandler;
@@ -29,6 +30,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 public class MemberController {
     private final MemberService service;
     private final RentalSelectService rentalSelectService;
+    private final CategoryService categoryService;
 
     // 1. 회원가입
 
@@ -93,13 +95,16 @@ public class MemberController {
 
     // 요청으로 받은 임의 회원 번호 대신 로그인 회원 번호로 내 물품만 조회합니다.
     @GetMapping("/me/items")
-    public String myItems(Principal principal, Model model) {
+    public String myItems(@RequestParam(required = false) Long categoryId,
+                          Principal principal, Model model) {
         if (principal == null) {
             return "redirect:/member/login";
         }
         MemberEntity member = service.findByUsername(principal.getName());
         model.addAttribute("headerMember", member);
-        model.addAttribute("items", service.findMyItems(member.getId()));
+        model.addAttribute("items", service.findMyItems(member.getId(), categoryId));
+        model.addAttribute("categories", categoryService.findAllCategories());
+        model.addAttribute("selectedCategoryId", categoryId);
         return "item/myItem";
     }
 
