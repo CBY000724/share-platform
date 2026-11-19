@@ -138,7 +138,6 @@ public class ReviewViewController {
     public String reviewDetail(@PathVariable Long id, Model model) {
         ReviewResponse review = reviewService.getReview(id);
         model.addAttribute("detail", true);
-        model.addAttribute("detailItemId", review.getItemId());
         return showReviews(List.of(review), model);
     }
 

@@ -119,7 +119,7 @@ public class ReviewService {
     public ReviewResponse getReview(Long id) {
         ReviewEntity review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 후기입니다."));
-        return new ReviewResponse(review);
+        return ReviewResponse.withRentalDetails(review);
     }
 
     public List<ReviewResponse> getMyReviews(String username) {

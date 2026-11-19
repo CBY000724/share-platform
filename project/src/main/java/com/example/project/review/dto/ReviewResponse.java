@@ -16,6 +16,7 @@ public class ReviewResponse {
     private String content;
     private int rating;
     private String itemTitle;
+    private String itemImageUrl;
     private LocalDateTime rentalStartDate;
     private LocalDateTime rentalEndDate;
 
@@ -34,6 +35,7 @@ public class ReviewResponse {
     public static ReviewResponse withRentalDetails(ReviewEntity review) {
         ReviewResponse response = new ReviewResponse(review);
         response.itemTitle = review.getItem().getTitle();
+        response.itemImageUrl = review.getItem().getImageUrl();
         return response;
     }
 }
