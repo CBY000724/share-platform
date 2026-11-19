@@ -32,11 +32,14 @@ public class FavoriteService {
 
     public void addFavorite(String username, Long itemId) {
         MemberEntity member = findMember(username);
+        ItemEntity item = itemRepository.findById(itemId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "물품을 찾을 수 없습니다."));
+        if (item.getMember() != null && member.getId().equals(item.getMember().getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인이 등록한 물품은 찜할 수 없습니다.");
+        }
         if (favoriteRepository.existsByMemberIdAndItemId(member.getId(), itemId)) {
             return;
         }
-        ItemEntity item = itemRepository.findById(itemId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "물품을 찾을 수 없습니다."));
         try {
             favoriteRepository.saveAndFlush(new FavoriteEntity(member, item));
         } catch (DataIntegrityViolationException error) {
