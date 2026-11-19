@@ -108,9 +108,6 @@ public class MemberController {
     // 기존 회원 정보를 수정 폼에 표시합니다. 로그인 아이디와 이메일은 조회용입니다.
     @GetMapping("/me/edit")
     public String editForm(Principal principal, Model model) {
-        if (principal == null) {
-            return "redirect:/member/login";
-        }
         // 로그인 아이디로 회원을 한 번만 조회합니다.
         MemberEntity member = service.findByUsername(principal.getName());
         model.addAttribute("member", member);
