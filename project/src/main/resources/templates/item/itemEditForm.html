@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>물품 수정 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="home-brand" th:href="@{/}"
+           style="text-decoration: none; font-weight: 800; font-size: 20px;">Sharing Platform</a>
+        <nav class="site-header-nav" aria-label="주요 메뉴">
+            <a th:href="@{/categories/category-page}">물품 둘러보기</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container container-sm">
+    <form class="card stack item-register-form" method="post"
+          th:action="@{/items/item/{id}/edit(id=${itemId})}">
+        <h2>물품 수정</h2>
+        <label>상품 이름
+            <input type="text" name="title" th:value="${item.title}" required>
+        </label>
+        <label>가격
+            <input type="number" name="price" th:value="${item.price}" required>
+        </label>
+        <label>상품 설명
+            <textarea name="description" th:text="${item.description}"></textarea>
+        </label>
+        <div class="actions">
+            <button class="btn" type="submit">저장</button>
+            <a class="btn btn-secondary" th:href="@{/items/item/{id}(id=${itemId})}">취소</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

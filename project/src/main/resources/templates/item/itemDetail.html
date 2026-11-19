@@ -65,7 +65,15 @@
             <div class="actions">
                 <a class="btn" th:if="${owner == false}"
                    th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청</a>
+                <a class="btn btn-secondary" th:if="${owner == true}"
+                   th:href="@{/items/item/{id}/edit(id=${item.id})}">수정</a>
 
+                <form th:if="${owner == true}"
+                      th:action="@{/items/item/{id}/delete(id=${item.id})}"
+                      method="post"
+                      onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                    <button class="btn btn-danger" type="submit">삭제</button>
+                </form>
                 <a th:if="${favorite == null}"
                    th:href="@{/member/login}">로그인 후 찜하기</a>
 

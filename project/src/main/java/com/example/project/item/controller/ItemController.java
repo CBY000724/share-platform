@@ -38,6 +38,12 @@ public class ItemController {
         boolean owner = principal != null
                 && itemService.isOwner(id, principal.getName());
 
+        // 관리자도 수정/삭제할 수 있도록 확인
+        boolean admin = false;
+        if (principal != null) {
+            admin = "ADMIN".equals(memberService.findByUsername(principal.getName()).getRole());
+        }
+        model.addAttribute("canManage", owner || admin);
         // 찜 상태 확인
         Boolean favorite = null;
 
@@ -56,6 +62,7 @@ public class ItemController {
 
         return "item/ItemDetail";
     }
+
     @PostMapping("/add")
     @ResponseBody
     public ResponseEntity<?> createItem(
@@ -83,13 +90,14 @@ public class ItemController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
     @GetMapping
     public String showItemList(@RequestParam(value = "keyword", required = false) String keyword, Model model, Principal principal) {
         MemberEntity member = null;
         if (principal != null) {
             member = memberService.findByUsername(principal.getName());
         }
-        model.addAttribute("headerMember",member);
+        model.addAttribute("headerMember", member);
         List<ItemEntity> items;
 
         if (keyword != null && !keyword.trim().isEmpty()) {
@@ -102,25 +110,37 @@ public class ItemController {
         model.addAttribute("items", items);
         return "item/ItemList";
     }
+
     @GetMapping("/item/{id}/edit")
-    public String showEditForm(@PathVariable("id") Long id, Model model) {
+    public String showEditForm(@PathVariable("id") Long id, Model model, Principal principal) {
+        if (principal == null || !itemService.isOwner(id, principal.getName())) {
+            return "redirect:/items/item/" + id;
+        }
         model.addAttribute("itemId", id);
-        return "item/ItemEditForm";
+        model.addAttribute("item", itemService.findById(id));
+        return "item/itemEditForm";
     }
 
     @PostMapping("/item/{id}/edit")
     public String updateItem(@PathVariable("id") Long id,
                              @RequestParam("title") String title,
                              @RequestParam("description") String description,
-                             @RequestParam("price") Integer price) {
-         itemService.updateItem(id, title, description, price);
+                             @RequestParam("price") Integer price,
+                             Principal principal) {
+        if (principal == null || !itemService.isOwner(id, principal.getName())) {
+            return "redirect:/items/item/" + id;
+        }
+        itemService.updateItem(id, title, description, price);
 
         return "redirect:/items/item/" + id;
     }
 
     @PostMapping("/item/{id}/delete")
-    public String deleteItem(@PathVariable("id") Long id) {
-         itemService.deleteItem(id);
+    public String deleteItem(@PathVariable("id") Long id, Principal principal) {
+        if (principal == null || !itemService.isOwner(id, principal.getName())) {
+            return "redirect:/items/item/" + id;
+        }
+        itemService.deleteItem(id);
         return "redirect:/items";
     }
 }
