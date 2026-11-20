@@ -2,6 +2,8 @@ package com.example.project.item.repository;
 
 import com.example.project.item.entity.ItemEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import org.springframework.data.domain.Pageable;
@@ -16,7 +18,9 @@ public interface ItemRepository  extends JpaRepository<ItemEntity, Long> {
     List<ItemEntity> findByCategoryId(Long categoryId);
 
     // 마이페이지: 등록한 회원의 물품만 최신순으로 조회합니다.
-    List<ItemEntity> findByMemberIdOrderByIdDesc(Long memberId);
+    // 카테고리 이름도 화면에서 사용하므로 함께 조회합니다. 미분류 물품도 유지합니다.
+    @Query("SELECT i FROM ItemEntity i LEFT JOIN FETCH i.category WHERE i.member.id = :memberId ORDER BY i.id DESC")
+    List<ItemEntity> findByMemberIdOrderByIdDesc(@Param("memberId") Long memberId);
 
     // 제목으로 아이템 검색
     List<ItemEntity> findByTitleContaining(String title);

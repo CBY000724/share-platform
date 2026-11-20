@@ -7,25 +7,50 @@
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/review/favorite.css}">
 </head>
 <body class="footer-layout">
-    <header th:replace="~{fragments/header :: header}"></header>
-    <main class="container stack">
-        <h1>내가 등록한 물품</h1>
-        <p class="text-muted">물품을 선택하면 상세 화면으로 이동합니다.</p>
-        <div class="empty-state" th:if="${#lists.isEmpty(items)}">
-            <p>아직 등록한 물품이 없습니다.</p>
-            <a class="btn" th:href="@{/categories/category-page}">물품 등록하러 가기</a>
-        </div>
-        <div class="grid" th:unless="${#lists.isEmpty(items)}">
-            <article class="card stack" th:each="item : ${items}">
-                <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
-                <p th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}">가격</p>
-                <a class="btn btn-outline" th:href="@{/items/item/{id}(id=${item.id})}">물품 상세 보기</a>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container favorites-page">
+    <aside class="card card-rounded favorites-sidebar" aria-labelledby="my-items-category-title">
+        <h2 id="my-items-category-title">카테고리</h2>
+        <nav class="favorites-categories" aria-label="내 등록 물품 카테고리">
+            <a class="btn" th:href="@{/member/me/items}"
+               th:attr="aria-current=${selectedCategoryId == null ? 'page' : null}">전체</a>
+            <a class="btn" th:each="category : ${categories}"
+               th:href="@{/member/me/items(categoryId=${category.id})}"
+               th:attr="aria-current=${selectedCategoryId == category.id ? 'page' : null}"
+               th:text="${category.name}">카테고리</a>
+        </nav>
+    </aside>
+    <section class="stack" aria-labelledby="my-items-title">
+        <header class="favorites-heading">
+            <h1 id="my-items-title">내가 등록한 물품</h1>
+            <p class="text-muted" th:text="|등록한 물품 ${#lists.size(items)}개|">등록한 물품 0개</p>
+        </header>
+        <div class="stack">
+            <p class="card card-rounded text-muted favorites-empty" th:if="${#lists.isEmpty(items)}"
+               th:text="${selectedCategoryId == null ? '아직 등록한 물품이 없습니다.' : '이 카테고리에 등록한 물품이 없습니다.'}">아직 등록한 물품이 없습니다.</p>
+            <article class="card card-rounded favorite-item" th:each="item : ${items}"
+                     th:with="hasImage=${!#strings.isEmpty(item.imageUrl)}">
+                <a class="favorite-thumbnail card-rounded" th:href="@{/items/item/{id}(id=${item.id})}" th:attr="aria-label=${item.title}">
+                    <img th:if="${hasImage}" th:src="${item.imageUrl}" alt="" loading="lazy">
+                    <span th:unless="${hasImage}">사진 없음</span>
+                </a>
+                <div class="favorite-info">
+                    <p class="text-muted" th:text="${item.category != null ? item.category.name : '미분류'}">카테고리</p>
+                    <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
+                    <p class="favorite-price" th:if="${item.price != null}" th:text="|${#numbers.formatInteger(item.price, 1, 'COMMA')}원|">가격</p>
+                </div>
+                <a class="btn btn-outline" th:href="@{/items/item/{id}(id=${item.id})}">상세 보기</a>
             </article>
         </div>
-        <a th:href="@{/member/me#my-items}">마이페이지로</a>
-    </main>
-    <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div class="actions">
+            <a class="btn" th:href="@{/categories/category-page}">물품 등록하러 가기</a>
+            <a th:href="@{/member/me#my-items}">마이페이지로</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
