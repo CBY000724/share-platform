@@ -1,7 +1,7 @@
-package com.example.project.review.favorite.repository;
+package com.example.project.favorite.repository;
 
 import com.example.project.item.entity.ItemEntity;
-import com.example.project.review.favorite.entity.FavoriteEntity;
+import com.example.project.favorite.entity.FavoriteEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

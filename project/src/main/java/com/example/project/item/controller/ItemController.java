@@ -12,7 +12,7 @@ import java.security.Principal;
 import org.springframework.web.multipart.MultipartFile;
 import com.example.project.member.service.MemberService;
 import com.example.project.review.service.ReviewService;
-import com.example.project.review.favorite.service.FavoriteService;
+import com.example.project.favorite.service.FavoriteService;
 import java.util.List;
 
 @Controller

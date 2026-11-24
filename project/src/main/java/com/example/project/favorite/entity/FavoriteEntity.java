@@ -1,4 +1,4 @@
-package com.example.project.review.favorite.entity;
+package com.example.project.favorite.entity;
 
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.member.entity.MemberEntity;

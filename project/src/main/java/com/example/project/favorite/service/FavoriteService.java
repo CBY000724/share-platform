@@ -1,11 +1,11 @@
-package com.example.project.review.favorite.service;
+package com.example.project.favorite.service;
 
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
-import com.example.project.review.favorite.entity.FavoriteEntity;
-import com.example.project.review.favorite.repository.FavoriteRepository;
+import com.example.project.favorite.entity.FavoriteEntity;
+import com.example.project.favorite.repository.FavoriteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
