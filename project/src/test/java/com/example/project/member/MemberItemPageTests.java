@@ -9,8 +9,8 @@ import jakarta.persistence.PersistenceUnitUtil;
 import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
-import com.example.project.review.favorite.entity.FavoriteEntity;
-import com.example.project.review.favorite.repository.FavoriteRepository;
+import com.example.project.favorite.entity.FavoriteEntity;
+import com.example.project.favorite.repository.FavoriteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +79,7 @@ class MemberItemPageTests {
         ItemEntity item = items.saveAndFlush(new ItemEntity("FavoriteItem", "description", 3000, null, owner));
         favorites.saveAndFlush(new FavoriteEntity(owner, item));
         mvc.perform(get("/member/me/favorites").with(user(owner.getUsername())))
-                .andExpect(status().isOk()).andExpect(view().name("review/favorite/list"))
+                .andExpect(status().isOk()).andExpect(view().name("favorite/list"))
                 .andExpect(content().string(containsString("FavoriteItem")));
     }
     @Test void categoryFilterKeepsOnlyOwnItemsInSelectedCategory() throws Exception {

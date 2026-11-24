@@ -1,8 +1,8 @@
-package com.example.project.review.favorite.controller;
+package com.example.project.favorite.controller;
 
 import com.example.project.item.service.CategoryService;
 import com.example.project.item.entity.ItemEntity;
-import com.example.project.review.favorite.service.FavoriteService;
+import com.example.project.favorite.service.FavoriteService;
 import com.example.project.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -32,7 +32,7 @@ public class FavoriteController {
         model.addAttribute("items", favoriteService.getFavorites(principal.getName(), categoryId));
         model.addAttribute("categories", categoryService.findAllCategories());
         model.addAttribute("selectedCategoryId", categoryId);
-        return "review/favorite/list";
+        return "favorite/list";
     }
 
     @GetMapping(value = "/items", params = "!view", produces = "application/json")
