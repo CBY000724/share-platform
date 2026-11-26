@@ -70,6 +70,14 @@
                         <div><dt>아이디</dt><dd th:text="${member.username}">아이디</dd></div>
                         <div><dt>이름</dt><dd th:text="${member.name}">이름</dd></div>
                         <div><dt>이메일</dt><dd th:text="${member.email}">이메일</dd></div>
+                        <!-- 기존 회원은 주소가 없을 수 있으므로 미등록 안내를 표시합니다. -->
+                        <div><dt>주소</dt><dd>
+                            <span th:if="${member.roadAddress == null or #strings.isEmpty(member.roadAddress)}">미등록</span>
+                            <span th:unless="${member.roadAddress == null or #strings.isEmpty(member.roadAddress)}">
+                                <span th:text="|(${member.postcode}) ${member.roadAddress}|">주소</span>
+                                <span th:if="${!#strings.isEmpty(member.detailAddress)}" th:text="${member.detailAddress}">상세주소</span>
+                            </span>
+                        </dd></div>
                         <div>
                             <dt>가입일</dt>
                             <dd th:text="${member.joinedAt != null ? #temporals.format(member.joinedAt, 'yyyy.MM.dd') : '기록 없음'}">가입일</dd>

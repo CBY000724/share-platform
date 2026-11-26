@@ -31,7 +31,8 @@ class MemberFlowTests {
     void signup(MockHttpSession session) throws Exception {
         mvc.perform(post("/member/signup").session(session).with(csrf())
                 .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123")
-                .param("name", "Tester").param("email", "test@example.com"))
+                .param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(redirectedUrl("/member/login"));
     }
     @Test void signupRejectsMismatchedOrMissingPasswordConfirmation() throws Exception {
@@ -40,12 +41,14 @@ class MemberFlowTests {
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("한글은 한 글자당"))));
         mvc.perform(post("/member/signup").with(csrf())
                 .param("username", "confirmuser").param("password", "password123")
-                .param("passwordConfirm", "different123").param("name", "Tester").param("email", "test@example.com"))
+                .param("passwordConfirm", "different123").param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(redirectedUrl("/member/signup"))
                 .andExpect(flash().attribute("error", "비밀번호가 일치하지 않습니다."));
         mvc.perform(post("/member/signup").with(csrf())
                 .param("username", "confirmuser").param("password", "password123")
-                .param("name", "Tester").param("email", "test@example.com"))
+                .param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(redirectedUrl("/member/signup"))
                 .andExpect(flash().attribute("error", "비밀번호가 일치하지 않습니다."));
         assertThat(repository.existsByUsername("confirmuser")).isFalse();
@@ -80,7 +83,7 @@ class MemberFlowTests {
                 .andExpect(redirectedUrl("/member/login?error"));
         mvc.perform(post("/member/login").session(session).with(csrf())
                 .param("username", "tester").param("password", "password123"))
-                .andExpect(redirectedUrl("/member/me"));
+                .andExpect(redirectedUrl("/"));
         // 실제 쿠키를 사용하는 세션 ID 갱신은 별도 HTTP 통합 테스트에서 확인합니다.
         assertThat(session.getAttribute("SPRING_SECURITY_CONTEXT")).isNotNull();
         mvc.perform(get("/member/me").session(session)).andExpect(status().isOk()).andExpect(view().name("member/me"));
@@ -102,7 +105,8 @@ class MemberFlowTests {
         mvc.perform(get("/member/me/edit")).andExpect(redirectedUrl("/member/login"));
         MockHttpSession session = session();
         mvc.perform(post("/member/signup").session(session).with(csrf().useInvalidToken())
-                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "test@example.com"))
+                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/member/signup").session(session).with(csrf())
                 .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "invalid"))
@@ -110,7 +114,8 @@ class MemberFlowTests {
         assertThat(repository.count()).isZero();
         signup(session);
         mvc.perform(post("/member/signup").session(session).with(csrf())
-                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "test@example.com"))
+                .param("username", "tester").param("password", "password123").param("passwordConfirm", "password123").param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(redirectedUrl("/member/signup")).andExpect(flash().attributeExists("error"));
         mvc.perform(post("/member/me/edit").session(session).with(csrf())
                 .param("name", "Intruder").param("email", "new@example.com"))
@@ -123,7 +128,7 @@ class MemberFlowTests {
         signup(session);
         mvc.perform(post("/member/login").session(session).with(csrf())
                 .param("username", "tester").param("password", "password123"))
-                .andExpect(redirectedUrl("/member/me"));
+                .andExpect(redirectedUrl("/"));
         return session;
     }
 
@@ -210,7 +215,8 @@ class MemberFlowTests {
 
     @Test void missingCsrfIsRejectedAndOtherTeamRoutesKeepTheirBehavior() throws Exception {
         mvc.perform(post("/member/signup").param("username", "tester").param("password", "password123").param("passwordConfirm", "password123")
-                .param("name", "Tester").param("email", "test@example.com"))
+                .param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/member/login")).andExpect(status().isOk());
         mvc.perform(get("/css/common/common.css")).andExpect(status().isOk());
@@ -225,7 +231,8 @@ class MemberFlowTests {
         assertThat(storedHash).startsWith("$2");
         mvc.perform(post("/member/signup").session(session).with(csrf())
                 .param("username", "longpass").param("password", "가".repeat(25)).param("passwordConfirm", "가".repeat(25))
-                .param("name", "Tester").param("email", "test@example.com"))
+                .param("name", "Tester").param("email", "test@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(redirectedUrl("/member/signup")).andExpect(flash().attributeExists("error"));
         assertThat(repository.existsByUsername("longpass")).isFalse();
     }
@@ -252,15 +259,17 @@ class MemberFlowTests {
         jdbc.update("insert into item (title, description, price, member_id) values (?, ?, ?, ?)",
                 "테스트 대여 물품", "조회용 물품", 1000, otherId);
         Long itemId = jdbc.queryForObject("select item_id from item where title = ?", Long.class, "테스트 대여 물품");
-        jdbc.update("insert into rental (member_id, item_id, requested_at, rental_start_date, rental_end_date, rental_status) "
-                + "values (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)", myId, itemId, "RETURNED");
-        Long rentalId = jdbc.queryForObject("select rental_id from rental where item_id = ?", Long.class, itemId);
-        jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
-                myId, itemId, rentalId, "먼저 작성한 내 리뷰", 4);
-        jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
-                otherId, itemId, rentalId, "다른 회원의 비공개 확인용 리뷰", 2);
-        jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
-                myId, itemId, rentalId, "최근 리뷰 <script>alert(1)</script>", 5);
+        // 대여 한 건에 후기 한 개라는 현재 DB 제약에 맞춰 대여 기록을 각각 만듭니다.
+        Long[] authors = {myId, otherId, myId};
+        String[] contents = {"먼저 작성한 내 리뷰", "다른 회원의 비공개 확인용 리뷰", "최근 리뷰 <script>alert(1)</script>"};
+        int[] ratings = {4, 2, 5};
+        for (int i = 0; i < authors.length; i++) {
+            jdbc.update("insert into rental (member_id, item_id, requested_at, rental_start_date, rental_end_date, rental_status) "
+                    + "values (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)", authors[i], itemId, "반납");
+            Long rentalId = jdbc.queryForObject("select max(rental_id) from rental where item_id = ?", Long.class, itemId);
+            jdbc.update("insert into review (member_id, item_id, rental_id, content, rating) values (?, ?, ?, ?, ?)",
+                    authors[i], itemId, rentalId, contents[i], ratings[i]);
+        }
 
         var result = mvc.perform(get("/member/me").session(session).param("memberId", otherId.toString()))
                 .andExpect(status().isOk())

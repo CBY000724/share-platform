@@ -66,10 +66,11 @@ class UsernameAvailabilityTests {
     @Test void signupRechecksDuplicateEvenAfterAvailabilityWasTrue() throws Exception {
         mvc.perform(get(URL).param("username", "newuser"))
                 .andExpect(jsonPath("$.available").value(true));
-        service.signup("newuser", "Password123!", "Password123!", "First", "first@example.com");
+        service.signup("newuser", "Password123!", "Password123!", "First", "first@example.com", "12345", "테스트로 1", "");
         mvc.perform(post("/member/signup").with(csrf()).param("username", "newuser")
                 .param("password", "Password456!").param("passwordConfirm", "Password456!")
-                .param("name", "Second").param("email", "second@example.com"))
+                .param("name", "Second").param("email", "second@example.com")
+                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
                 .andExpect(redirectedUrl("/member/signup"))
                 .andExpect(flash().attribute("error", "이미 사용 중인 아이디입니다."));
         assertThat(repository.findByUsername("newuser").orElseThrow().getEmail()).isEqualTo("first@example.com");
