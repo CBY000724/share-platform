@@ -12,10 +12,9 @@
 <body>
 <header class="site-header">
     <div class="site-header-inner">
-        <a class="home-brand" th:href="@{/}"
-           style="text-decoration: none; font-weight: 800; font-size: 20px;">
+        <a class="home-brand item-page-brand" th:href="@{/}">
             Sharing Platform
-            <span class="text-muted" style="font-size: 14px; font-weight: 400;">함께 쓰는 일상</span>
+            <span class="text-muted item-page-tagline">함께 쓰는 일상</span>
         </a>
         <nav class="site-header-nav" aria-label="주요 메뉴">
             <a th:href="@{/categories/category-page}">물품 둘러보기</a>
@@ -44,7 +43,6 @@
 
             <p class="item-detail-description" th:text="${item.description}">물품 설명</p>
 
-            <!-- 요약 영역 전체를 누르면 이 물품의 후기 목록으로 이동합니다. -->
             <a class="review-summary-link card-rounded" th:href="@{/reviews/items/{id}(id=${item.id})}">
                 <strong>이용 후기</strong>
                 <span th:if="${reviewSummary.reviewCount == 0}"
