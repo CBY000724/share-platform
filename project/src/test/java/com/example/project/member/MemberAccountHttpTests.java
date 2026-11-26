@@ -60,7 +60,7 @@ class MemberAccountHttpTests {
         username = "accountuser" + (++sequence);
         memberId = repository.save(new MemberEntity(username, passwords.encode("Password123!"), "Original", "original@example.com")).getId();
         user = client();
-        assertThat(login(user, "Password123!").headers().firstValue("Location").orElseThrow()).endsWith("/member/me");
+        assertThat(login(user, "Password123!").headers().firstValue("Location").orElseThrow()).isEqualTo(base + "/");
     }
 
     @Test void onlyNicknameChangesEvenIfClientSubmitsEmailOrUsername() throws Exception {
@@ -111,7 +111,7 @@ class MemberAccountHttpTests {
         assertThat(get(user, "/member/me").headers().firstValue("Location").orElseThrow()).endsWith("/member/login");
         assertThat(get(otherDevice, "/member/me").headers().firstValue("Location").orElseThrow()).endsWith("/member/login");
         assertThat(login(user, "Password123!").headers().firstValue("Location").orElseThrow()).endsWith("/member/login?error");
-        assertThat(login(user, "NewPassword123!").headers().firstValue("Location").orElseThrow()).endsWith("/member/me");
+        assertThat(login(user, "NewPassword123!").headers().firstValue("Location").orElseThrow()).isEqualTo(base + "/");
         assertThat(get(user, "/member/me").statusCode()).isEqualTo(200);
     }
 

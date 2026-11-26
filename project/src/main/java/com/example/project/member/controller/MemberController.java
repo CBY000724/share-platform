@@ -45,9 +45,14 @@ public class MemberController {
     public String signup(@RequestParam String username, @RequestParam String password,
                          @RequestParam(defaultValue = "") String passwordConfirm,
                          @RequestParam String name, @RequestParam String email,
+                         @RequestParam(defaultValue = "") String postcode,
+                         @RequestParam(defaultValue = "") String roadAddress,
+                         @RequestParam(defaultValue = "") String detailAddress,
                          RedirectAttributes flash) {
         try {
-            service.signup(username, password, passwordConfirm, name, email);
+            // 누락된 주소도 Service에서 검사하여 가입 화면에 오류 메시지로 안내합니다.
+            service.signup(username, password, passwordConfirm, name, email,
+                    postcode, roadAddress, detailAddress);
         } catch (IllegalArgumentException e) {
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/member/signup";

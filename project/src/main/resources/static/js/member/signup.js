@@ -107,3 +107,49 @@ usernameCheckButton.addEventListener("click", function () {
             usernameCheckButton.disabled = false;
         });
 });
+
+// 6. 가입 주소 검색: 외부 검색창의 결과를 입력칸에 채웁니다. DB 저장은 가입 POST에서 처리합니다.
+const postcodeInput = document.getElementById("postcode");
+const roadAddressInput = document.getElementById("road-address");
+const detailAddressInput = document.getElementById("detail-address");
+const addressSearchButton = document.getElementById("address-search-button");
+const addressMessage = document.getElementById("address-message");
+
+addressSearchButton.addEventListener("click", function () {
+    // 외부 스크립트를 불러오지 못했을 때 JS 전체가 중단되지 않도록 안내합니다.
+    if (!window.kakao || !window.kakao.Postcode) {
+        addressMessage.textContent = "주소 검색을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.";
+        addressMessage.className = "help-text error";
+        return;
+    }
+    new kakao.Postcode({
+        // 사용자가 검색 결과를 선택하면 서비스가 data에 주소 정보를 전달합니다.
+        oncomplete: function (data) {
+            // 지번을 선택한 경우에도 연결된 도로명주소를 사용합니다.
+            const roadAddress = data.roadAddress || data.autoRoadAddress;
+            if (!roadAddress || !/^[0-9]{5}$/.test(data.zonecode)) {
+                addressMessage.textContent = "도로명주소가 있는 검색 결과를 선택해 주세요.";
+                addressMessage.className = "help-text error";
+                return;
+            }
+            postcodeInput.value = data.zonecode;
+            roadAddressInput.value = roadAddress;
+            // 주소를 다시 선택하면 이전 건물의 동·호수가 남지 않게 지웁니다.
+            detailAddressInput.value = "";
+            addressMessage.textContent = "주소가 선택되었습니다. 상세주소가 있으면 입력해 주세요.";
+            addressMessage.className = "help-text";
+            detailAddressInput.focus();
+        }
+    }).open();
+});
+
+signupForm.addEventListener("submit", function (event) {
+    // readonly 입력칸은 브라우저 기본 필수 검사에서 제외될 수 있어 별도로 확인합니다.
+    // 서버에서도 같은 필수값을 검사하므로 이 검사를 우회해도 주소 없이 가입할 수 없습니다.
+    if (!postcodeInput.value.trim() || !roadAddressInput.value.trim()) {
+        event.preventDefault();
+        addressMessage.textContent = "주소 검색으로 가입 주소를 입력해 주세요.";
+        addressMessage.className = "help-text error";
+        addressSearchButton.focus();
+    }
+});

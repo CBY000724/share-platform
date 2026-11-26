@@ -1,6 +1,7 @@
 /* 회원가입 입력 확인 문구와 아이디 중복 확인 영역 */
 #password-match-message.error,
-#username-check-message.error {
+#username-check-message.error,
+#address-message.error {
     color: #b42318;
 }
 
@@ -12,3 +13,8 @@
 .username-field-row { display: flex; align-items: center; gap: 8px; }
 .username-field-row input { flex: 1; min-width: 0; margin-top: 0; }
 .username-field-row button { flex-shrink: 0; white-space: nowrap; }
+
+/* 주소 검색 버튼과 우편번호를 기존 중복 확인 영역처럼 나란히 표시합니다. */
+.address-field-row { display: flex; align-items: center; gap: 8px; }
+.address-field-row input { flex: 1; min-width: 0; margin-top: 0; }
+.address-field-row button { flex-shrink: 0; white-space: nowrap; }
