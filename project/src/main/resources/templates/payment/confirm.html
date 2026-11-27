@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>결제 확인</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <script th:src="@{/js/payment/payment.js}" defer></script>
+</head>
+<body>
+<main class="container container-sm">
+    <form id="payment-confirm" class="card card-rounded stack" method="post"
+          th:action="@{/rental/payments/{id}/confirm(id=${rentalId})}">
+        <h1>결제 확인</h1>
+        <p class="text-muted">결제 결과를 확인하고 있습니다.</p>
+        <input type="hidden" name="orderId" th:value="${orderId}">
+        <input type="hidden" name="paymentKey" th:value="${paymentKey}">
+        <input type="hidden" name="amount" th:value="${amount}">
+        <button type="submit" class="btn">결제 확인</button>
+    </form>
+</main>
+</body>
+</html>
