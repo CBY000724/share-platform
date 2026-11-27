@@ -9,6 +9,51 @@ const usernameInput = document.getElementById("username");
 const usernameCheckButton = document.getElementById("username-check-button");
 const usernameMessage = document.getElementById("username-check-message");
 
+// 비밀번호 조건 검사: 길이·허용 문자·특수문자 포함 여부를 서버와 동일하게 검사합니다.
+const passwordLengthRule = document.getElementById("password-length-rule");
+const passwordSpecialRule = document.getElementById("password-special-rule");
+const passwordAllowedRule = document.getElementById("password-allowed-rule");
+
+// 색뿐 아니라 기호도 바꿔 조건 충족 여부를 구분합니다.
+function showPasswordRule(element, passed, text) {
+    if (password.value === "") {
+        element.className = "";
+        element.textContent = "○ " + text;
+    } else {
+        element.className = passed ? "success" : "error";
+        element.textContent = (passed ? "✓ " : "✕ ") + text;
+    }
+}
+
+function checkPasswordRules() {
+    const validLength = password.value.length >= 8 && password.value.length <= 20;
+    // ^와 $는 처음부터 끝까지, +는 허용 문자가 하나 이상 이어져야 한다는 뜻입니다.
+    const allowedCharacters = /^[A-Za-z0-9!@#$%^&*]+$/.test(password.value);
+    // 정규식의 대괄호 안에 있는 특수문자 중 하나라도 있으면 true입니다.
+    const hasSpecial = /[!@#$%^&*]/.test(password.value);
+    showPasswordRule(passwordLengthRule, validLength, "8~20자");
+    showPasswordRule(passwordSpecialRule, hasSpecial, "특수문자 !@#$%^&* 중 하나 이상 포함");
+
+    showPasswordRule(passwordAllowedRule, allowedCharacters, "영문·숫자·!@#$%^&*만 사용 (한글·공백 불가)");
+
+    if (password.value === "") {
+        password.setCustomValidity(""); // 빈 값은 HTML의 required가 검사합니다.
+    } else if (!validLength) {
+        password.setCustomValidity("비밀번호는 8~20자로 입력해 주세요.");
+    } else if (!allowedCharacters) {
+        password.setCustomValidity("비밀번호는 영문·숫자·특수문자 !@#$%^&*만 사용할 수 있습니다.");
+    } else if (!hasSpecial) {
+        password.setCustomValidity("특수문자 !@#$%^&* 중 하나 이상을 포함해 주세요.");
+    } else {
+        password.setCustomValidity("");
+    }
+    return validLength && allowedCharacters && hasSpecial;
+}
+
+password.addEventListener("input", checkPasswordRules);
+// 새로고침 시 브라우저가 입력값을 복원한 경우에도 조건을 표시합니다.
+checkPasswordRules();
+
 // 2. 비밀번호 일치 검사: 같으면 true, 다르면 false를 반환하고 문구·색상을 바꿉니다.
 function checkPasswords() {
     // 확인란을 입력하기 전에는 오류를 표시하지 않습니다.
@@ -41,6 +86,11 @@ passwordConfirm.addEventListener("input", checkPasswords);
 
 // 제출 직전에도 비교합니다. 불일치하면 전송을 막고 브라우저 오류 안내를 표시합니다.
 signupForm.addEventListener("submit", function (event) {
+    if (!checkPasswordRules()) {
+        event.preventDefault();
+        password.reportValidity();
+        return;
+    }
     if (!checkPasswords()) {
         event.preventDefault();
         passwordConfirm.reportValidity();
