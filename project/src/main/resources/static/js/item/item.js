@@ -1,6 +1,13 @@
 let currentCategoryId = "all";
+let currentPage = 0;
+let hasMoreItems = true;
+let isPageLoading = false;
+let listRequestId = 0;
+const PAGE_SIZE = 6;
+const renderedItemIds = new Set();
 
 document.addEventListener("DOMContentLoaded", loadCategoriesFromServer);
+window.addEventListener("scroll", handleItemListScroll);
 
 function openModal() {
     document.getElementById("productModal").style.display = "flex";
@@ -77,7 +84,7 @@ function loadCategoriesFromServer() {
                     ? String(categories[0].id)
                     : String(currentCategoryId);
             }
-
+            loadItemList(currentCategoryId);
         })
         .catch(error => {
             sidebar.textContent = error.message;
@@ -92,20 +99,25 @@ function setActiveCategory(selectedItem) {
 
 function loadItemList(categoryId) {
     currentCategoryId = categoryId;
+    currentPage = 0;
+    hasMoreItems = true;
+    isPageLoading = true;
+    renderedItemIds.clear();
+
+    const requestId = ++listRequestId;
     const displayArea = document.getElementById("itemList");
     displayArea.innerHTML = "";
 
-    const url = categoryId === "all"
-        ? "/categories/all/items?page=0"
-        : "/categories/" + categoryId + "/items?page=0";
-
-    fetch(url)
+    fetch(buildItemListUrl(categoryId, 0))
         .then(response => {
             if (!response.ok) throw new Error("상품 목록을 불러오지 못했습니다.");
             return response.json();
         })
         .then(items => {
+            if (requestId !== listRequestId) return;
+
             if (items.length === 0) {
+                hasMoreItems = false;
                 displayArea.innerHTML = `
                     <div class="empty-state item-empty-state">
                         <p>현재 등록된 물건이 없습니다.</p>
@@ -113,13 +125,87 @@ function loadItemList(categoryId) {
                 return;
             }
 
-            items.forEach(item => {
-                displayArea.insertAdjacentHTML("beforeend", createCardHtml(item));
-            });
+            appendItems(items);
+            currentPage = 0;
+            hasMoreItems = items.length === PAGE_SIZE;
         })
         .catch(error => {
-            displayArea.textContent = error.message;
+            if (requestId === listRequestId) {
+                displayArea.textContent = error.message;
+            }
+        })
+        .finally(() => {
+            if (requestId === listRequestId) {
+                isPageLoading = false;
+            }
         });
+}
+
+function buildItemListUrl(categoryId, page) {
+    return categoryId === "all"
+        ? "/categories/all/items?page=" + page
+        : "/categories/" + categoryId + "/items?page=" + page;
+}
+
+// 스크롤이 목록 하단 200px 근처에 도달하면 다음 페이지를 요청합니다.
+function handleItemListScroll() {
+    const displayArea = document.getElementById("itemList");
+    if (!displayArea || isPageLoading || !hasMoreItems) return;
+
+    const scrollBottom = window.innerHeight + window.scrollY;
+    const pageHeight = document.documentElement.scrollHeight;
+
+    if (scrollBottom >= pageHeight - 200) {
+        loadNextItemPage();
+    }
+}
+
+// 다음 페이지는 기존 상품 아래에 추가합니다. 첫 페이지로 되돌아가지 않습니다.
+function loadNextItemPage() {
+    if (isPageLoading || !hasMoreItems) return;
+
+    isPageLoading = true;
+    const requestedCategoryId = currentCategoryId;
+    const requestedPage = currentPage + 1;
+    const requestId = listRequestId;
+
+    fetch(buildItemListUrl(requestedCategoryId, requestedPage))
+        .then(response => {
+            if (!response.ok) throw new Error("다음 상품을 불러오지 못했습니다.");
+            return response.json();
+        })
+        .then(items => {
+            // 요청 중 카테고리를 바꿨다면 이전 카테고리 결과는 화면에 넣지 않습니다.
+            if (requestId !== listRequestId) return;
+
+            if (items.length === 0) {
+                hasMoreItems = false;
+                return;
+            }
+
+            appendItems(items);
+            currentPage = requestedPage;
+            hasMoreItems = items.length === PAGE_SIZE;
+        })
+        .catch(error => {
+            console.error(error);
+        })
+        .finally(() => {
+            if (requestId === listRequestId) {
+                isPageLoading = false;
+            }
+        });
+}
+
+function appendItems(items) {
+    const displayArea = document.getElementById("itemList");
+
+    items.forEach(item => {
+        // 같은 상품 ID가 이미 화면에 있으면 중복으로 추가하지 않습니다.
+        if (renderedItemIds.has(item.id)) return;
+        renderedItemIds.add(item.id);
+        displayArea.insertAdjacentHTML("beforeend", createCardHtml(item));
+    });
 }
 
 function createCardHtml(item) {
