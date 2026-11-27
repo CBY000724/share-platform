@@ -3,20 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--/* 토스가 쿼리로 돌려준 주문 정보가 다른 요청의 Referer 헤더에 포함되지 않게 합니다. */-->
     <meta name="referrer" content="no-referrer">
     <title>결제 확인</title>
+    <!--/* 공통 카드, 폼, 버튼 스타일과 페이지의 확인 폼을 자동 제출하는 스크립트를 불러옵니다. */-->
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <script th:src="@{/js/payment/payment.js}" defer></script>
 </head>
 <body>
 <main class="container container-sm">
+    <!--/* 토스에서 돌아온 GET은 이 폼만 렌더링합니다. 실제 승인 확인은 아래 POST가 처리합니다.
+             Thymeleaf와 Spring Security가 POST 폼에 CSRF 토큰을 넣습니다. */-->
     <form id="payment-confirm" class="card card-rounded stack" method="post"
           th:action="@{/rental/payments/{id}/confirm(id=${rentalId})}">
         <h1>결제 확인</h1>
         <p class="text-muted">결제 결과를 확인하고 있습니다.</p>
+        <!--/* 토스가 전달한 주문번호, 결제 건 식별자, 금액입니다. 서버에서 DB의 주문·금액과 대조합니다. */-->
         <input type="hidden" name="orderId" th:value="${orderId}">
         <input type="hidden" name="paymentKey" th:value="${paymentKey}">
         <input type="hidden" name="amount" th:value="${amount}">
+        <!--/* payment.js가 폼을 자동 제출하고, 스크립트를 실행할 수 없으면 이 버튼으로 직접 확인합니다. */-->
         <button type="submit" class="btn">결제 확인</button>
     </form>
 </main>

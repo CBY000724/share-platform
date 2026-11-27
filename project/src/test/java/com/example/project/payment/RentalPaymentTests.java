@@ -1,36 +1,49 @@
 package com.example.project.payment;
 
+// 테스트용 물품을 생성하고 승인 후 가격을 수정할 때 사용합니다.
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
+// 소유자와 대여자를 각각 테스트 DB에 저장합니다.
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
+// 주문과 대여의 실제 저장 상태를 확인하며, 토스 호출은 아래에서 모의 객체로 바꿉니다.
 import com.example.project.payment.repository.RentalPaymentRepository;
 import com.example.project.payment.service.TossPaymentsClient;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
+// 테스트별 준비 메서드와 테스트 메서드를 표시합니다.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+// 스프링 빈을 주입받고 애플리케이션 컨텍스트를 테스트 설정으로 띄웁니다.
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+// 실제 토스 클라이언트 빈을 모의 객체로 교체합니다.
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+// 포트를 열지 않고 컨트롤러 요청과 Thymeleaf 응답을 검사합니다.
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.context.WebApplicationContext;
 
+// 미래 대여 일정을 만들고 테스트마다 고유한 사용자 이름을 생성합니다.
 import java.time.LocalDate;
 import java.util.UUID;
 
+// DB에 저장된 값과 화면에 렌더링된 문구를 검사합니다.
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+// 토스 응답을 설정하고 승인 API를 몇 번 호출했는지 확인합니다.
 import static org.mockito.Mockito.*;
+// 로그인 사용자와 CSRF 토큰을 요청에 넣고, 실제 보안 설정을 테스트에 연결합니다.
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+// 테스트 HTTP 요청을 만들고 상태 코드, HTML, JSON, 플래시 메시지를 확인합니다.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
 
+// 실제 데이터 파일 대신 이 클래스 전용 메모리 DB를 쓰고 예시 데이터 자동 등록은 끕니다.
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:rental-payment-tests;DB_CLOSE_DELAY=-1",
     "spring.sql.init.mode=never"
@@ -49,6 +62,7 @@ class RentalPaymentTests {
     Long rentalId;
     Long itemId;
 
+    // 테스트마다 소유자, 대여자, 가격 12,000원인 물품, 대기 중인 신청 한 건을 준비합니다.
     @BeforeEach void setup() {
         mvc = webAppContextSetup(context).apply(springSecurity()).build();
         String suffix = UUID.randomUUID().toString().substring(0, 8);
@@ -64,11 +78,13 @@ class RentalPaymentTests {
         when(toss.getClientKey()).thenReturn("test_gck_fixture");
     }
 
+    // 승인 전에는 결제 버튼이 없고, 승인 후에는 양쪽 화면에 해당 결제 상태가 표시되는지 확인합니다.
     @Test void ownerApprovalShowsPaymentAndVerifiedPaymentStartsRentalOnce() throws Exception {
         mvc.perform(borrowerDetail()).andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("결제하기"))));
         approve();
         var order = payments.findById(rentalId).orElseThrow();
+        // 승인 뒤 물품 가격을 바꿔도 기존 결제 주문에는 승인 당시 가격이 남아 있어야 합니다.
         var item = items.findById(itemId).orElseThrow();
         item.update(item.getTitle(), item.getDescription(), 20000);
         items.save(item);
@@ -84,11 +100,13 @@ class RentalPaymentTests {
                 .andExpect(content().string(containsString("12,000원")));
         mvc.perform(checkout().with(csrf()).with(user(borrower)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.amount").value(12000));
+        // 토스 인증 성공 GET이 확인 폼을 보여주는 동안에는 대여 상태가 승인에 머물러야 합니다.
         mvc.perform(get(paymentUrl("success")).with(user(borrower)).param("orderId", order.getOrderId())
                         .param("paymentKey", "test-payment").param("amount", "12000"))
                 .andExpect(status().isOk()).andExpect(view().name("payment/confirm"));
         assertThat(rentals.findById(rentalId).orElseThrow().getRentalStatus()).isEqualTo("승인");
 
+        // 같은 확인 요청을 두 번 보내더라도 PG 승인은 한 번만 호출되고 대여가 시작되는지 검증합니다.
         when(toss.confirm(order.getOrderId(), "test-payment", 12000)).thenReturn(TossPaymentsClient.Result.PAID);
         mvc.perform(confirm(order.getOrderId(), "12000")).andExpect(status().is3xxRedirection());
         mvc.perform(confirm(order.getOrderId(), "12000")).andExpect(status().is3xxRedirection());
@@ -96,11 +114,13 @@ class RentalPaymentTests {
         assertThat(payments.findById(rentalId).orElseThrow().getPaidAt()).isNotNull();
         assertThat(rentals.findById(rentalId).orElseThrow().getRentalStatus()).isEqualTo("대여중");
         mvc.perform(borrowerDetail()).andExpect(content().string(containsString("결제 완료 금액")));
+        // 결제로 대여를 시작한 뒤에도 소유자 반납과 대여자 후기 작성 흐름이 이어지는지 확인합니다.
         mvc.perform(post("/rental/lender-pending/approved/return-rental").with(user(lender)).with(csrf())
                         .param("rentalId", rentalId.toString())).andExpect(status().is3xxRedirection());
         mvc.perform(borrowerDetail()).andExpect(content().string(containsString("후기 작성")));
     }
 
+    // 승인 전, 신청자가 아닌 사람, CSRF 누락, 금액 불일치가 결제로 이어지지 않는지 검증합니다.
     @Test void checkoutRequiresApprovalBorrowerSessionAndTheStoredAmount() throws Exception {
         mvc.perform(checkout().with(csrf()).with(user(borrower))).andExpect(status().isConflict());
         approve();
@@ -112,6 +132,7 @@ class RentalPaymentTests {
         verify(toss, never()).confirm(anyString(), anyString(), anyInt());
     }
 
+    // 결제 준비 JSON에는 SDK 초기화용 공개 키가 있고 서버용 시크릿 키 필드는 없는지 검사합니다.
     @Test void checkoutProvidesThePublicKeyWithoutExposingTheSecret() throws Exception {
         approve();
         mvc.perform(checkout().with(csrf()).with(user(borrower)))
@@ -120,18 +141,21 @@ class RentalPaymentTests {
                 .andExpect(jsonPath("$.secretKey").doesNotExist());
     }
 
+    // 첫 확인은 보류하고 두 번째 확인에서 실패가 확정되는 응답을 모의합니다.
     @Test void uncertainPaymentCanBeRecheckedAndARejectedAttemptGetsANewOrder() throws Exception {
         approve();
         String orderId = payments.findById(rentalId).orElseThrow().getOrderId();
         when(toss.confirm(orderId, "test-payment", 12000))
                 .thenReturn(TossPaymentsClient.Result.PENDING, TossPaymentsClient.Result.REJECTED);
 
+        // 보류 중에는 새로 결제하지 않고 같은 주문을 확인하며, 대여 취소는 보류되어야 합니다.
         mvc.perform(confirm(orderId, "12000")).andExpect(flash().attributeExists("paymentError"));
         mvc.perform(borrowerDetail()).andExpect(content().string(containsString("결제 확인</button>")));
         mvc.perform(post("/rental/borrower-list/cancel").with(user(borrower)).with(csrf())
                         .param("rentalId", rentalId.toString())).andExpect(flash().attributeExists("paymentError"));
         mvc.perform(post(paymentUrl("confirm")).with(user(borrower)).with(csrf()))
                 .andExpect(flash().attributeExists("paymentError"));
+        // 실패 확정 뒤에는 승인 상태가 유지되고 새 주문번호로 다시 결제를 준비할 수 있어야 합니다.
         var order = payments.findById(rentalId).orElseThrow();
         assertThat(order.getOrderId()).isNotEqualTo(orderId);
         assertThat(order.getPaymentKey()).isNull();
@@ -139,24 +163,29 @@ class RentalPaymentTests {
         mvc.perform(checkout().with(csrf()).with(user(borrower))).andExpect(status().isOk());
     }
 
+    // 소유자 계정으로 실제 승인 처리 경로를 호출해 테스트 주문을 준비합니다.
     private void approve() throws Exception {
         mvc.perform(post("/rental/lender-pending/approve").with(user(lender)).with(csrf())
                         .param("rentalId", rentalId.toString())).andExpect(status().is3xxRedirection());
     }
 
+    // 대여자 계정으로 현재 신청의 상세 화면을 요청합니다.
     private MockHttpServletRequestBuilder borrowerDetail() {
         return get("/rental/borrower-list/detail").with(user(borrower)).param("rentalId", rentalId.toString());
     }
 
+    // 팝업에서 확인한 12,000원이 들어 있는 결제 준비 요청입니다. 계정과 CSRF는 각 테스트에서 설정합니다.
     private MockHttpServletRequestBuilder checkout() {
         return post(paymentUrl("checkout")).param("amount", "12000");
     }
 
+    // 토스 인증 뒤 주문번호, 결제 키, 금액을 POST하는 요청을 만듭니다.
     private MockHttpServletRequestBuilder confirm(String orderId, String amount) {
         return post(paymentUrl("confirm")).with(user(borrower)).with(csrf())
                 .param("orderId", orderId).param("amount", amount).param("paymentKey", "test-payment");
     }
 
+    // 같은 신청의 checkout, success, confirm 주소를 조합합니다.
     private String paymentUrl(String action) {
         return "/rental/payments/" + rentalId + "/" + action;
     }
