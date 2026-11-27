@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import javax.sql.DataSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -16,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 class SeedDataTests {
     @Autowired JdbcTemplate jdbc;
+    @Autowired DataSource dataSource;
 
     @Test void itemsAreDistributedAcrossAllCategoriesAndDemoMembers() {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM item", Integer.class)).isEqualTo(50);
@@ -28,4 +32,29 @@ class SeedDataTests {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM review", Integer.class)).isEqualTo(5);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM favorites", Integer.class)).isEqualTo(7);
     }
+
+    @Test void everyDemoItemHasAnExistingGeneratedImage() {
+        var imageUrls = jdbc.queryForList("SELECT image_url FROM item", String.class);
+        assertThat(imageUrls).hasSize(50).doesNotHaveDuplicates();
+        for (String imageUrl : imageUrls) {
+            assertThat(imageUrl).startsWith("/images/items/").endsWith(".png");
+            assertThat(new ClassPathResource("static" + imageUrl).exists()).isTrue();
+        }
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void imageUpdateCanBeRepeatedWithoutReplacingUploadedPhotos() {
+        jdbc.update("UPDATE item SET image_url = NULL");
+        jdbc.update("UPDATE item SET image_url = '/uploads/item/my-photo.png' WHERE item_id = 1");
+        var script = new ResourceDatabasePopulator(new ClassPathResource("db/demo-item-images.sql"));
+        script.execute(dataSource);
+        script.execute(dataSource);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM item WHERE image_url LIKE '/images/items/%'", Integer.class))
+                .isEqualTo(49);
+        assertThat(jdbc.queryForObject("SELECT image_url FROM item WHERE item_id = 1", String.class))
+                .isEqualTo("/uploads/item/my-photo.png");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM item", Integer.class)).isEqualTo(50);
+    }
+
 }
