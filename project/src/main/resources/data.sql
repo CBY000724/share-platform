@@ -43,7 +43,7 @@ VALUES ('test4', '$2a$10$CP/UAsL73DlaI/dAp1W96OYT4xgGVfPWPAdDW0OaSls/O0/cA5OR.',
 INSERT INTO member (username, password_hash, name, email, joined_at, member_role)
 VALUES ('test5', '$2a$10$CP/UAsL73DlaI/dAp1W96OYT4xgGVfPWPAdDW0OaSls/O0/cA5OR.', '정도윤', 'test5-rental@example.com', CURRENT_TIMESTAMP, 'MEMBER');
 
--- 4. 회원별 물품 등록 (회원마다 두 개씩, 여섯 가지 카테고리 사용)
+-- 4. 기존 예시 물품 10개 (아래 대여·후기·찜 데이터에서 참조합니다.)
 INSERT INTO item (title, description, price, category_id, member_id)
 VALUES ('2인용 텐트 주말 대여', '가볍고 설치가 쉬운 2인용 텐트입니다.', 12000,
        (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test1'));
@@ -82,6 +82,174 @@ VALUES ('캠핑 의자 빌려드려요', '가볍게 접어 휴대할 수 있는 
 
 INSERT INTO item (title, description, price, category_id, member_id)
 VALUES ('보드게임 주말 대여', '가족과 함께 즐기기 좋은 보드게임 세트입니다.', 4500,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test5'));
+
+
+-- 4-1. 추가 예시 물품 40개 (총 50개, 데모 회원별 10개씩)
+-- 캠핑/아웃도어
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('4인용 가족 텐트 대여', '가족 캠핑에 사용하기 좋은 4인용 텐트입니다. 팩과 폴대, 보관 가방이 포함됩니다.', 18000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('캠핑 타프 세트 대여', '햇빛을 가릴 수 있는 타프입니다. 폴대와 스트링을 함께 빌려드립니다.', 9000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('침낭과 매트 세트 대여', '봄과 가을 캠핑에 적합한 침낭과 1인용 매트 세트입니다.', 6000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test3'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('캠핑 버너 빌려드려요', '휴대하기 편한 캠핑용 버너입니다. 연료는 별도로 준비해 주세요.', 5000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('아이스박스 35L 대여', '음료와 식재료를 보관할 수 있는 35리터 아이스박스입니다.', 5000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('접이식 캠핑 웨건 대여', '캠핑 장비를 옮길 때 쓰는 접이식 웨건입니다. 사용 후 바퀴를 닦아 주세요.', 7000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('등산 배낭 40L 대여', '당일 산행과 가벼운 여행에 적합한 배낭입니다. 레인 커버가 포함됩니다.', 4000,
+       (SELECT category_id FROM category WHERE name='캠핑/아웃도어'), (SELECT id FROM member WHERE username='test2'));
+
+-- 가전/전자기기
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('휴대용 빔프로젝터 대여', '집에서 영화를 볼 수 있는 소형 프로젝터입니다. HDMI 케이블이 포함됩니다.', 15000,
+       (SELECT category_id FROM category WHERE name='가전/전자기기'), (SELECT id FROM member WHERE username='test3'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('액션 카메라 여행 대여', '여행과 야외 활동 촬영에 적합한 액션 카메라입니다. 마운트가 포함됩니다.', 12000,
+       (SELECT category_id FROM category WHERE name='가전/전자기기'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('카메라 삼각대 빌려드려요', '높이 조절이 가능한 카메라 삼각대입니다. 휴대폰 거치대도 함께 제공합니다.', 4000,
+       (SELECT category_id FROM category WHERE name='가전/전자기기'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('태블릿 하루 대여', '영상 시청과 문서 확인에 사용할 수 있는 태블릿입니다. 충전기가 포함됩니다.', 10000,
+       (SELECT category_id FROM category WHERE name='가전/전자기기'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('휴대용 보조배터리 대여', '외출과 여행에 사용할 수 있는 대용량 보조배터리입니다.', 2500,
+       (SELECT category_id FROM category WHERE name='가전/전자기기'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('무선 마이크 세트 대여', '소규모 발표와 행사에 사용할 수 있는 무선 마이크 2개 세트입니다.', 8000,
+       (SELECT category_id FROM category WHERE name='가전/전자기기'), (SELECT id FROM member WHERE username='test3'));
+
+-- 생활/가구
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('접이식 의자 2개 대여', '손님 방문이나 실내 행사에 활용하기 좋은 접이식 의자 두 개입니다.', 4000,
+       (SELECT category_id FROM category WHERE name='생활/가구'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('행사용 이동식 행거 대여', '옷을 걸어둘 수 있는 바퀴 달린 행거입니다. 높이를 조절할 수 있습니다.', 5000,
+       (SELECT category_id FROM category WHERE name='생활/가구'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('접이식 사다리 대여', '집 안의 높은 곳을 정리할 때 사용하는 가정용 사다리입니다.', 4000,
+       (SELECT category_id FROM category WHERE name='생활/가구'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('스팀 다리미 빌려드려요', '외출복을 정리할 때 사용하는 스팀 다리미입니다. 물통을 비워 반납해 주세요.', 4000,
+       (SELECT category_id FROM category WHERE name='생활/가구'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('카펫 청소기 주말 대여', '러그와 패브릭 소파 청소에 사용하는 세척 청소기입니다.', 12000,
+       (SELECT category_id FROM category WHERE name='생활/가구'), (SELECT id FROM member WHERE username='test3'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('가정용 공구함 대여', '망치, 드라이버, 줄자 등이 들어 있는 가정용 기본 공구 세트입니다.', 3500,
+       (SELECT category_id FROM category WHERE name='생활/가구'), (SELECT id FROM member WHERE username='test4'));
+
+-- 스포츠/레저
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('배드민턴 라켓 세트 대여', '라켓 두 개와 셔틀콕이 포함된 입문용 배드민턴 세트입니다.', 3000,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('테니스 라켓 빌려드려요', '테니스를 체험해 보고 싶은 분을 위한 성인용 라켓입니다.', 5000,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('축구공과 펌프 대여', '야외 운동에 사용할 수 있는 축구공입니다. 공기 주입 펌프를 함께 드립니다.', 2500,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('농구공 하루 대여', '실내외 코트에서 사용할 수 있는 농구공입니다.', 2500,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test3'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('요가 매트 세트 대여', '홈트레이닝과 스트레칭에 사용하는 매트와 요가 블록 세트입니다.', 3000,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('탁구 라켓 2개 세트 대여', '라켓 두 개와 탁구공이 들어 있는 탁구 세트입니다.', 2500,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('인라인 스케이트 대여', '발 크기를 조절할 수 있는 인라인 스케이트입니다. 보호대를 함께 제공합니다.', 7000,
+       (SELECT category_id FROM category WHERE name='스포츠/레저'), (SELECT id FROM member WHERE username='test1'));
+
+-- 도서/취미
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('입문용 통기타 대여', '기타를 처음 연습하는 분을 위한 통기타입니다. 케이스와 튜너가 포함됩니다.', 6000,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('전자 키보드 대여', '집에서 연습할 수 있는 전자 키보드입니다. 전원 어댑터가 포함됩니다.', 9000,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test3'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('수채화 도구 세트 대여', '물감과 팔레트, 붓이 포함된 수채화 체험 세트입니다. 종이는 별도입니다.', 3500,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('재봉틀 주말 대여', '간단한 수선과 소품 제작에 사용하는 가정용 재봉틀입니다.', 8000,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('한국사 도서 세트 대여', '한국사를 흐름에 따라 읽을 수 있는 입문 도서 다섯 권입니다.', 3000,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('천체 망원경 대여', '달과 밝은 천체를 관찰하는 입문용 망원경입니다. 삼각대가 포함됩니다.', 12000,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('퍼즐 1000피스 대여', '혼자 또는 가족과 함께 맞추기 좋은 1000피스 풍경 퍼즐입니다.', 2500,
+       (SELECT category_id FROM category WHERE name='도서/취미'), (SELECT id FROM member WHERE username='test3'));
+
+-- 기타
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('여행용 캐리어 24인치 대여', '짧은 여행에 사용하기 좋은 중형 캐리어입니다. 바퀴 상태를 확인했습니다.', 6000,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('반려동물 이동장 대여', '소형 반려동물의 병원 방문과 이동에 사용하는 이동장입니다.', 4000,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test5'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('행사용 접이식 카트 대여', '상자와 짐을 옮길 수 있는 접이식 운반 카트입니다.', 5000,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test1'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('촬영 배경지 거치대 대여', '소품 촬영을 위한 배경 거치대입니다. 흰색 배경 천을 함께 제공합니다.', 7000,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test2'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('파티 장식 세트 대여', '생일 모임에 사용할 수 있는 가랜드와 장식 소품 세트입니다.', 5000,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test3'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('전시용 이젤 2개 대여', '안내판과 작품 전시에 사용하는 접이식 이젤 두 개입니다.', 4000,
+       (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test4'));
+
+INSERT INTO item (title, description, price, category_id, member_id)
+VALUES ('대형 돗자리 빌려드려요', '공원 나들이와 야외 모임에 사용할 수 있는 대형 돗자리입니다.', 2500,
        (SELECT category_id FROM category WHERE name='기타'), (SELECT id FROM member WHERE username='test5'));
 
 

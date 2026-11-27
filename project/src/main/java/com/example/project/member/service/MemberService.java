@@ -160,13 +160,18 @@ public class MemberService {
         repository.saveAndFlush(member);
     }
 
-    // 가입과 비밀번호 변경에서 함께 사용합니다. 글자 수와 BCrypt의 72바이트 제한을 검사합니다.
+    // 가입과 비밀번호 변경에서 함께 사용합니다. 허용 문자는 모두 1바이트이므로 길이만 검사합니다.
     private void validatePassword(String password) {
-        if (password == null || password.length() < 8 || password.length() > 128) {
-            throw new IllegalArgumentException("비밀번호는 8~128자 입력하세요.");
+        if (password == null || password.length() < 8 || password.length() > 20) {
+            throw new IllegalArgumentException("비밀번호는 8~20자로 입력해 주세요.");
         }
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("비밀번호는 영문·숫자 기준 최대 72자, 한글은 더 짧게 입력해 주세요.");
+        // 전체 입력값이 영문·숫자·지정 특수문자로만 구성되어 있는지 검사합니다.
+        if (!password.matches("[A-Za-z0-9!@#$%^&*]+")) {
+            throw new IllegalArgumentException("비밀번호는 영문·숫자·특수문자 !@#$%^&*만 사용할 수 있습니다.");
+        }
+        // 지정 특수문자는 하나 이상 필수이며 대문자는 필수가 아닙니다.
+        if (!password.matches(".*[!@#$%^&*].*")) {
+            throw new IllegalArgumentException("비밀번호에 특수문자 !@#$%^&* 중 하나 이상을 포함해 주세요.");
         }
     }
 
