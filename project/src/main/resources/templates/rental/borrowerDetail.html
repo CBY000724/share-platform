@@ -57,6 +57,7 @@
                          인증 정보를 저장한 뒤 결과를 확인하지 못한 건에는 기존 주문의 결제 확인을 다시 보여줍니다.
                          결제 금액이 최소 기준 미만이면 새 결제 대신 안내 문구를 표시합니다. */-->
                 <th:block th:if="${detail.rentalStatus == '승인' and payment != null}">
+                    <!--/* 재확인 폼에는 토스 인증 값을 다시 넣지 않습니다. 서버가 해당 신청에 저장한 결제 키를 사용합니다. */-->
                     <form th:if="${payment.checking}" method="post"
                           th:action="@{/rental/payments/{id}/confirm(id=${detail.rentalId})}">
                         <button type="submit" class="btn">결제 확인</button>
@@ -78,6 +79,7 @@
                      Thymeleaf가 POST 폼에 CSRF 토큰을 넣고, 결제 스크립트가 이 폼으로 결제를 준비합니다. */-->
             <dialog id="payment-notice" class="card card-rounded container-sm" aria-labelledby="payment-notice-title"
                     th:if="${detail.rentalStatus == '승인' and payment != null and !payment.checking and payment.payable}">
+                <!--/* data 속성으로 토스 인증 결과가 돌아올 성공·실패 주소와 주문에 표시할 제목을 넘깁니다. */-->
                 <form class="stack" method="post" th:action="@{/rental/payments/{id}/checkout(id=${detail.rentalId})}"
                       th:attr="data-success-url=@{/rental/payments/{id}/success(id=${detail.rentalId})},data-fail-url=@{/rental/payments/{id}/fail(id=${detail.rentalId})},data-item-title=${detail.itemTitle}">
                     <h2 id="payment-notice-title">결제 전 확인해 주세요</h2>
@@ -87,6 +89,7 @@
                         <p th:text="|결제 금액 ${#numbers.formatInteger(payment.amount, 0, 'COMMA')}원|">결제 금액</p>
                     </div>
                     <p>물품과 대여 기간을 확인하고, 물품을 받을 장소와 시간을 소유자와 확인해 주세요. 결제를 완료하면 대여 중으로 바뀝니다.</p>
+                    <!--/* 이 금액은 사용자가 확인한 값입니다. 실제 요청 금액은 서버가 저장한 금액으로 결정합니다. */-->
                     <input type="hidden" name="amount" th:value="${payment.amount}">
                     <p class="alert alert-error" role="alert" id="payment-notice-error" hidden></p>
                     <div class="actions">
@@ -107,6 +110,7 @@
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <!--/* 실제로 새 결제를 시작할 수 있을 때만 토스페이먼츠 SDK와 결제 스크립트를 불러옵니다. */-->
 <th:block th:if="${detail != null and detail.rentalStatus == '승인' and payment != null and !payment.checking and payment.payable}">
+    <!--/* 먼저 토스 SDK를 로드하고, 다음 스크립트에서 팝업 버튼과 SDK 호출을 연결합니다. */-->
     <script src="https://js.tosspayments.com/v2/standard" defer></script>
     <script th:src="@{/js/payment/payment.js}" defer></script>
 </th:block>
