@@ -90,7 +90,9 @@
                         <p class="card-kicker">신청한 물품</p>
                         <h3><a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}" th:text="${rental.itemTitle}">물품명</a></h3>
                     </div>
-                    <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
+                    <!--/* 이전 코드: <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
+                             기존 승인 값을 대여자 화면에서는 결제 대기로 보여줍니다. */-->
+                    <span class="status-pill" th:text="${rental.rentalStatus == '승인' ? '결제 대기' : rental.rentalStatus}">상태</span>
                 </div>
                 <div class="detail-grid detail-grid--joined">
                     <div class="detail"><span>소유자</span><strong th:text="${rental.lenderName}">회원</strong></div>
@@ -104,6 +106,10 @@
                 </div>
                 <div class="card-actions">
                     <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
+                    <!--/* 승인 건에서만 결제 진입 링크를 추가했습니다. #payment는 상세 화면의 스크립트가 읽고,
+                             결제 가능한 신청이면 기존 상세 화면에서 주의사항 팝업을 엽니다. */-->
+                    <a class="btn rental-small" th:if="${rental.rentalStatus == '승인'}"
+                       th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})} + '#payment'">결제하기</a>
                     <form th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대기시작' }"
                           th:action="@{/rental/borrower-list/cancel}" method="post"
                           onsubmit="return confirm('이 대여 신청을 취소할까요?');">

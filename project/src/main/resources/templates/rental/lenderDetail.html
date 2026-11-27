@@ -26,7 +26,9 @@
                     <p class="card-kicker">내 물품</p>
                     <a th:href="@{/items/item/{id}(id=${detail.itemId})}"><h2 th:text="${detail.itemTitle}">물품명</h2></a>
                 </div>
-                <span class="status-pill" th:text="${detail.rentalStatus}">상태</span>
+                <!--/* 이전 코드: <span class="status-pill" th:text="${detail.rentalStatus}">상태</span>
+                         소유자에게 승인 이후 대여자의 결제를 기다리는 단계임을 결제 요청 문구로 안내합니다. */-->
+                <span class="status-pill" th:text="${detail.rentalStatus == '승인' ? '결제 요청' : detail.rentalStatus}">상태</span>
             </div>
             <div class="detail-grid detail-grid--stacked">
                 <div class="detail"><span>대여 신청자</span><strong th:text="${detail.borrowerName}">회원</strong></div>

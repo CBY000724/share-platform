@@ -45,6 +45,18 @@ public class RentalValidator {
         return rental;
     }
 
+    // 수정·취소·삭제는 기존 읽기용 validateRentalRequest 대신 이 메서드를 사용합니다.
+    // 호출 서비스의 쓰기 트랜잭션 안에서 대여 행을 잠그고 로그인 아이디로 신청자 본인인지 확인합니다.
+    // 수정 양식 조회는 기존 읽기용 검증을 계속 사용하므로 조회 화면에서 잠금을 잡지 않습니다.
+    public RentalEntity validateRentalRequestForUpdate(Long rentalId, String username) {
+        RentalEntity rental = rentalRepository.findByIdForUpdate(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역을 찾을 수 없습니다."));
+        if (!rental.getMember().getUsername().equals(username)) {
+            throw new IllegalArgumentException("본인의 대여 신청만 수정/취소할 수 있습니다.");
+        }
+        return rental;
+    }
+
     // 대여 신청 및 수정 시 대여기간 설정 관련 검증
     @Transactional(readOnly = true)
     public void validatorRentalPeriod(Long itemId, RentalRequestDto request){
@@ -91,7 +103,9 @@ public class RentalValidator {
     }
 
     // 물품 소유자가 대여 신청서 상태 변경 관련 검증
-    @Transactional(readOnly = true)
+    // 이전에는 @Transactional(readOnly = true)로 일반 조회만 했습니다. 상태 변경에 사용할 행을
+    // 쓰기 잠금으로 읽을 수 있도록 쓰기 트랜잭션에 참여합니다.
+    @Transactional
     public RentalEntity validateRentalOwner(Long rentalId,String username){
         log.info("물품 소유자 검증 시작: username={}", username);
 
@@ -99,8 +113,9 @@ public class RentalValidator {
         MemberEntity member = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
 
-        // 2. 대여 신청 내역 조회
-        RentalEntity rental = rentalRepository.findById(rentalId)
+        // 이전 코드: RentalEntity rental = rentalRepository.findById(rentalId)
+        // 저장할 때까지 같은 신청에 들어온 다른 상태 변경이 먼저 반영되지 않도록 행을 잠급니다.
+        RentalEntity rental = rentalRepository.findByIdForUpdate(rentalId)
                 .orElseThrow(() -> new IllegalArgumentException("대여 신청 내역이 없습니다."));
 
         // 3. 물품 소유자와 로그인 회원 비교
