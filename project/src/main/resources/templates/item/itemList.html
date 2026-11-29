@@ -14,22 +14,20 @@
 <div class="main-wrapper">
     <div class="sidebar-menu"></div>
     <div class="content-area stack">
-        <div class="actions" style="justify-content: space-between;">
-            <h3 style="margin: 0;" th:if="${keyword != null}">
+        <div class="actions item-list-heading">
+            <h3 th:if="${keyword != null}">
                 '<span th:text="${keyword}"></span>' 검색 결과 (<span th:text="${#lists.size(items)}">0</span>건)
             </h3>
-            <h3 style="margin: 0;" th:if="${keyword == null}">전체 물건</h3>
+            <h3 th:if="${keyword == null}">전체 물건</h3>
         </div>
         <div id="itemList">
             <div class="empty-state" th:if="${#lists.isEmpty(items)}">
                 <p>검색 결과가 없습니다.</p>
                 <p class="text-muted">다른 검색어로 다시 찾아보세요.</p>
             </div>
-
-            <!-- 카테고리 화면(Item.js의 createCardHtml)과 같은 카드 모양입니다. -->
             <a class="item-card-box" th:each="item : ${items}"
                th:href="@{/items/item/{id}(id=${item.id})}"
-               style="cursor: pointer; text-decoration: none; color: inherit;">
+            >
                 <img th:src="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)} ? ${item.imageUrl} : 'https://placehold.co/300x200'"
                      th:alt="${item.title}"
                      class="item-card-image">
@@ -43,24 +41,7 @@
     </div>
 </div>
 
-<script>
-    // 왼쪽 카테고리 메뉴: 누르면 카테고리 화면으로 이동합니다.
-    fetch("/categories")
-        .then(response => response.json())
-        .then(categories => {
-            const sidebar = document.querySelector(".sidebar-menu");
-            categories.forEach(category => {
-                const menuRow = document.createElement("div");
-                const pTag = document.createElement("p");
-                pTag.textContent = category.name;
-                pTag.addEventListener("click", function () {
-                    location.href = "/categories/category-page?categoryId=" + category.id;
-                });
-                menuRow.appendChild(pTag);
-                sidebar.appendChild(menuRow);
-            });
-        });
-</script>
+<script th:src="@{/js/item/itemList.js}" defer></script>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

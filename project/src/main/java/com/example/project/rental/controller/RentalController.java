@@ -4,6 +4,7 @@ import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.service.ItemService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.service.MemberService;
+import com.example.project.payment.service.RentalPaymentService;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.service.*;
 import com.example.project.review.service.ReviewService;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
@@ -28,6 +30,8 @@ public class RentalController {
     private final ItemService itemService;
     private final ReviewService reviewService;
     private final MemberService memberService;
+    // 대여 상세 화면에 표시할 확정 금액과 결제 진행 여부를 결제 서비스에서 읽습니다.
+    private final RentalPaymentService rentalPaymentService;
 
     // 대여 화면의 공통 헤더(header.css)에 로그인한 회원 정보를 전달
     @ModelAttribute
@@ -180,6 +184,9 @@ public class RentalController {
         rentalSelectService.borrowerRequestSelectOne(rentalId,username)
                 .ifPresent(requestDetail -> {
                     model.addAttribute("detail", requestDetail);
+                    // 이전에는 신청 정보만 전달했습니다. 본인 신청 확인을 마친 뒤 결제 요약도 함께 전달합니다.
+                    // 화면은 요약의 상태를 보고 결제하기, 결제 확인, 완료 금액 중 해당하는 내용을 표시합니다.
+                    model.addAttribute("payment", rentalPaymentService.summary(rentalId));
                     // 반납 상태이면 리뷰 조회를 진행
                     if ("반납".equals(requestDetail.getRentalStatus())) {
                         reviewService.findMyReviewId(rentalId, username)
@@ -205,15 +212,20 @@ public class RentalController {
     }
 
     // UPDATE
-    // 대여 신청 취소 (승인 상태)
+    // 승인된 신청의 취소 요청. 결제 결과를 기다리는 중이면 상세 화면에서 이유를 안내합니다.
     @PostMapping("/borrower-list/cancel")
     public String cancel(
             @RequestParam Long rentalId,
-            Principal principal) {
-
-        rentalRequestService.cancelRequest(
-                rentalId,principal.getName()
-        );
+            Principal principal, RedirectAttributes flash) {
+        // 이전에는 rentalRequestService.cancelRequest(rentalId, principal.getName()); 호출 결과가 실패하면 예외가 화면까지 전파됐습니다.
+        // 이제 실패 사유를 한 번만 전달하는 플래시 메시지에 담고, 해당 신청 상세로 돌아갑니다.
+        try {
+            rentalRequestService.cancelRequest(rentalId, principal.getName());
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("paymentError", error.getMessage());
+            flash.addAttribute("rentalId", rentalId);
+            return "redirect:/rental/borrower-list/detail";
+        }
 
         return "redirect:/rental/borrower-list";
     }
@@ -278,20 +290,16 @@ public class RentalController {
 
         return "redirect:/rental/lender-list";
     }
-    // UPDATE(물건을 소유한 회원)-승인 상태의 신청
-    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
-    @PostMapping("/lender-pending/approved/start-rental")
-    public String startRental(
-            @RequestParam Long rentalId,
-            Principal principal){
-
-        // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
-        rentalStatusService.startRental(rentalId,principal.getName());
-
-        return "redirect:/rental/lender-list";
-    }
-    // UPDATE(물건을 소유한 회원)-승인 상태의 신청
-    // 물건을 소유한 회원이 대여하는 회원의 대여 상태를 변경해 줌
+    /*
+     * 삭제한 수동 대여 시작 경로
+     * @PostMapping("/lender-pending/approved/start-rental")
+     * public String startRental(@RequestParam Long rentalId, Principal principal) {
+     *     rentalStatusService.startRental(rentalId, principal.getName());
+     *     return "redirect:/rental/lender-list";
+     * }
+     * 이 경로는 이전 대여 시작 폼을 처리했습니다. 결제 완료가 대여 시작 조건이 되면서
+     * 폼과 경로를 함께 제거했습니다. 아래 반납 경로는 대여중 상태에서 계속 사용합니다.
+     */
     @PostMapping("/lender-pending/approved/return-rental")
     public String returnRental(
             @RequestParam Long rentalId,

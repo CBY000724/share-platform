@@ -48,7 +48,7 @@ class MemberSecurityHttpTests {
                 HttpResponse.BodyHandlers.ofString());
         assertThat(signupPage.statusCode()).isEqualTo(200);
         var signup = post(client, base + "/member/signup", form(csrfToken(signupPage.body()),
-                "username=httpuser&password=password123&passwordConfirm=password123&name=HttpUser&email=http%40example.com"));
+                "username=httpuser&password=password123&passwordConfirm=password123&name=HttpUser&email=http%40example.com&postcode=12345&roadAddress=TestRoad"));
         assertThat(signup.statusCode()).isEqualTo(302);
         var loginPage = client.send(HttpRequest.newBuilder(URI.create(base + "/member/login")).GET().build(),
                 HttpResponse.BodyHandlers.ofString());

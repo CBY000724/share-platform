@@ -63,7 +63,7 @@ public class categoryController {
         }
 
         Pageable pageable = PageRequest.of(
-                page, 3, Sort.by("id").descending()
+                page, 6, Sort.by("id").descending()
         );
 
         List<itemListDto> items =
@@ -74,7 +74,7 @@ public class categoryController {
     @GetMapping("all/items")
     @ResponseBody
     public List<itemListDto> getAllItems(
-            @PageableDefault(size = 12, sort= "id",direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(size = 6, sort= "id",direction = Sort.Direction.DESC) Pageable pageable) {
         return itemService.findAllItemList(pageable);
     }
 

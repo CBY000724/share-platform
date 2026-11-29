@@ -32,6 +32,18 @@ public class MemberEntity {
     @Column(nullable = false, length = 254)
     private String email;
 
+    // 가입 주소: 기존 회원·예시 데이터에는 주소가 없을 수 있어 DB는 null을 허용합니다.
+    // 새 회원의 필수 입력 검사는 MemberService에서 수행합니다.
+    @Column(length = 5)
+    private String postcode;
+
+    @Column(length = 200)
+    private String roadAddress;
+
+    // 동·호수 등 상세주소가 없는 주택도 있어 선택 입력으로 저장합니다.
+    @Column(length = 100)
+    private String detailAddress;
+
     // 2. 권한과 가입일
 
     // 가입 시 일반 회원입니다. 관리자 지정은 별도로 합니다.
@@ -78,6 +90,13 @@ public class MemberEntity {
         this.username = username;
         this.passwordHash = passwordHash;
         update(name, email);
+    }
+
+    // 회원가입에서 검증한 주소를 설정합니다. 외부 주소 API가 DB를 직접 저장하는 것은 아닙니다.
+    public void changeAddress(String postcode, String roadAddress, String detailAddress) {
+        this.postcode = postcode;
+        this.roadAddress = roadAddress;
+        this.detailAddress = detailAddress;
     }
 
     // 6. 회원 기본 정보 변경

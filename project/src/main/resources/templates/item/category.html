@@ -16,8 +16,8 @@
 <div class="main-wrapper">
     <div class="sidebar-menu"></div>
     <div class="content-area stack">
-        <div class="actions" style="justify-content: space-between;">
-            <h3 style="margin: 0;">탐색</h3>
+        <div class="actions category-heading">
+            <h3>탐색</h3>
             <button type="button"
                     onclick="openModal();"
                     class="btn"
@@ -35,7 +35,7 @@
     <div class="modal-box">
         <div class="item-register-form">
             <label>선택 :</label>
-            <div class="actions" style="flex-wrap: nowrap;">
+            <div class="actions category-select-row">
                 <select id="inputCategory"></select>
             </div>
 
@@ -44,18 +44,15 @@
             <textarea id="inputDescription" placeholder="상품 설명"></textarea>
             <input type="file" id="inputFile" accept="image/*">
 
-            <div class="actions" style="margin-top: var(--space); display: flex;">
-                <button onclick="createNewItem()" class="btn" style="flex: 1;">등록하기</button>
-                <button onclick="closeModal()" class="btn btn-secondary" style="flex: 1;">닫기</button>
+            <div class="actions category-modal-actions">
+                <button type="button" onclick="createNewItem()" class="btn category-modal-button">등록하기</button>
+                <button type="button" onclick="closeModal()" class="btn btn-secondary category-modal-button">닫기</button>
             </div>
         </div>
     </div>
 </div>
 
-<script th:src="@{/js/item/item.js}"></script>
-<script>
-    function hh() { alert("검색어를 입력하셨습니다."); }
-</script>
-    <footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/item/item.js}" defer></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

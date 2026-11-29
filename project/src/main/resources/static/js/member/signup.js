@@ -9,6 +9,51 @@ const usernameInput = document.getElementById("username");
 const usernameCheckButton = document.getElementById("username-check-button");
 const usernameMessage = document.getElementById("username-check-message");
 
+// 비밀번호 조건 검사: 길이·허용 문자·특수문자 포함 여부를 서버와 동일하게 검사합니다.
+const passwordLengthRule = document.getElementById("password-length-rule");
+const passwordSpecialRule = document.getElementById("password-special-rule");
+const passwordAllowedRule = document.getElementById("password-allowed-rule");
+
+// 색뿐 아니라 기호도 바꿔 조건 충족 여부를 구분합니다.
+function showPasswordRule(element, passed, text) {
+    if (password.value === "") {
+        element.className = "";
+        element.textContent = "○ " + text;
+    } else {
+        element.className = passed ? "success" : "error";
+        element.textContent = (passed ? "✓ " : "✕ ") + text;
+    }
+}
+
+function checkPasswordRules() {
+    const validLength = password.value.length >= 8 && password.value.length <= 20;
+    // ^와 $는 처음부터 끝까지, +는 허용 문자가 하나 이상 이어져야 한다는 뜻입니다.
+    const allowedCharacters = /^[A-Za-z0-9!@#$%^&*]+$/.test(password.value);
+    // 정규식의 대괄호 안에 있는 특수문자 중 하나라도 있으면 true입니다.
+    const hasSpecial = /[!@#$%^&*]/.test(password.value);
+    showPasswordRule(passwordLengthRule, validLength, "8~20자");
+    showPasswordRule(passwordSpecialRule, hasSpecial, "특수문자 !@#$%^&* 중 하나 이상 포함");
+
+    showPasswordRule(passwordAllowedRule, allowedCharacters, "영문·숫자·!@#$%^&*만 사용 (한글·공백 불가)");
+
+    if (password.value === "") {
+        password.setCustomValidity(""); // 빈 값은 HTML의 required가 검사합니다.
+    } else if (!validLength) {
+        password.setCustomValidity("비밀번호는 8~20자로 입력해 주세요.");
+    } else if (!allowedCharacters) {
+        password.setCustomValidity("비밀번호는 영문·숫자·특수문자 !@#$%^&*만 사용할 수 있습니다.");
+    } else if (!hasSpecial) {
+        password.setCustomValidity("특수문자 !@#$%^&* 중 하나 이상을 포함해 주세요.");
+    } else {
+        password.setCustomValidity("");
+    }
+    return validLength && allowedCharacters && hasSpecial;
+}
+
+password.addEventListener("input", checkPasswordRules);
+// 새로고침 시 브라우저가 입력값을 복원한 경우에도 조건을 표시합니다.
+checkPasswordRules();
+
 // 2. 비밀번호 일치 검사: 같으면 true, 다르면 false를 반환하고 문구·색상을 바꿉니다.
 function checkPasswords() {
     // 확인란을 입력하기 전에는 오류를 표시하지 않습니다.
@@ -41,6 +86,11 @@ passwordConfirm.addEventListener("input", checkPasswords);
 
 // 제출 직전에도 비교합니다. 불일치하면 전송을 막고 브라우저 오류 안내를 표시합니다.
 signupForm.addEventListener("submit", function (event) {
+    if (!checkPasswordRules()) {
+        event.preventDefault();
+        password.reportValidity();
+        return;
+    }
     if (!checkPasswords()) {
         event.preventDefault();
         passwordConfirm.reportValidity();
@@ -106,4 +156,50 @@ usernameCheckButton.addEventListener("click", function () {
         .finally(function () {
             usernameCheckButton.disabled = false;
         });
+});
+
+// 6. 가입 주소 검색: 외부 검색창의 결과를 입력칸에 채웁니다. DB 저장은 가입 POST에서 처리합니다.
+const postcodeInput = document.getElementById("postcode");
+const roadAddressInput = document.getElementById("road-address");
+const detailAddressInput = document.getElementById("detail-address");
+const addressSearchButton = document.getElementById("address-search-button");
+const addressMessage = document.getElementById("address-message");
+
+addressSearchButton.addEventListener("click", function () {
+    // 외부 스크립트를 불러오지 못했을 때 JS 전체가 중단되지 않도록 안내합니다.
+    if (!window.kakao || !window.kakao.Postcode) {
+        addressMessage.textContent = "주소 검색을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.";
+        addressMessage.className = "help-text error";
+        return;
+    }
+    new kakao.Postcode({
+        // 사용자가 검색 결과를 선택하면 서비스가 data에 주소 정보를 전달합니다.
+        oncomplete: function (data) {
+            // 지번을 선택한 경우에도 연결된 도로명주소를 사용합니다.
+            const roadAddress = data.roadAddress || data.autoRoadAddress;
+            if (!roadAddress || !/^[0-9]{5}$/.test(data.zonecode)) {
+                addressMessage.textContent = "도로명주소가 있는 검색 결과를 선택해 주세요.";
+                addressMessage.className = "help-text error";
+                return;
+            }
+            postcodeInput.value = data.zonecode;
+            roadAddressInput.value = roadAddress;
+            // 주소를 다시 선택하면 이전 건물의 동·호수가 남지 않게 지웁니다.
+            detailAddressInput.value = "";
+            addressMessage.textContent = "주소가 선택되었습니다. 상세주소가 있으면 입력해 주세요.";
+            addressMessage.className = "help-text";
+            detailAddressInput.focus();
+        }
+    }).open();
+});
+
+signupForm.addEventListener("submit", function (event) {
+    // readonly 입력칸은 브라우저 기본 필수 검사에서 제외될 수 있어 별도로 확인합니다.
+    // 서버에서도 같은 필수값을 검사하므로 이 검사를 우회해도 주소 없이 가입할 수 없습니다.
+    if (!postcodeInput.value.trim() || !roadAddressInput.value.trim()) {
+        event.preventDefault();
+        addressMessage.textContent = "주소 검색으로 가입 주소를 입력해 주세요.";
+        addressMessage.className = "help-text error";
+        addressSearchButton.focus();
+    }
 });

@@ -31,7 +31,8 @@ public class MemberService {
     // 1. 회원가입과 아이디 중복 확인
 
     // 가입 입력값을 검사하고 비밀번호 해시를 만든 뒤 새 회원을 저장합니다.
-    public void signup(String username, String password, String passwordConfirm, String name, String email) {
+    public void signup(String username, String password, String passwordConfirm, String name, String email,
+                       String postcode, String roadAddress, String detailAddress) {
         validateUsername(username);
         validatePassword(password);
         // 확인용 비밀번호는 비교할 때만 사용하고 DB에는 저장하지 않습니다.
@@ -39,6 +40,7 @@ public class MemberService {
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
         validateProfile(name, email);
+        validateAddress(postcode, roadAddress, detailAddress);
         boolean duplicateUsername = repository.existsByUsername(username);
         if (duplicateUsername) {
             throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
@@ -47,6 +49,9 @@ public class MemberService {
         // 비밀번호 원문 대신 해시를 저장합니다.
         String passwordHash = passwords.encode(password);
         MemberEntity member = new MemberEntity(username, passwordHash, name.trim(), email.trim());
+        // 검색으로 채운 주소도 요청값이므로 서버에서 검사한 후 공백을 정리해 저장합니다.
+        member.changeAddress(postcode.trim(), roadAddress.trim(),
+                detailAddress == null ? "" : detailAddress.trim());
         // 여기서 DB에 반영하여 중복 아이디 제약 오류를 Controller에서 처리하게 합니다.
         repository.saveAndFlush(member);
     }
@@ -70,6 +75,20 @@ public class MemberService {
         validateName(name);
         if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
             throw new IllegalArgumentException("올바른 이메일을 입력하세요.");
+        }
+    }
+
+    // 브라우저 required·readonly는 우회할 수 있으므로 서버에서도 주소를 필수로 검사합니다.
+    // 이 검사는 형식·누락 검사이며, 실제 거주 여부를 인증하는 기능은 아닙니다.
+    private void validateAddress(String postcode, String roadAddress, String detailAddress) {
+        if (postcode == null || !postcode.trim().matches("[0-9]{5}")) {
+            throw new IllegalArgumentException("주소 검색으로 5자리 우편번호를 입력해 주세요.");
+        }
+        if (roadAddress == null || roadAddress.isBlank() || roadAddress.trim().length() > 200) {
+            throw new IllegalArgumentException("도로명주소를 1~200자로 입력해 주세요.");
+        }
+        if (detailAddress != null && detailAddress.trim().length() > 100) {
+            throw new IllegalArgumentException("상세주소는 100자 이하로 입력해 주세요.");
         }
     }
 
@@ -141,13 +160,18 @@ public class MemberService {
         repository.saveAndFlush(member);
     }
 
-    // 가입과 비밀번호 변경에서 함께 사용합니다. 글자 수와 BCrypt의 72바이트 제한을 검사합니다.
+    // 가입과 비밀번호 변경에서 함께 사용합니다. 허용 문자는 모두 1바이트이므로 길이만 검사합니다.
     private void validatePassword(String password) {
-        if (password == null || password.length() < 8 || password.length() > 128) {
-            throw new IllegalArgumentException("비밀번호는 8~128자 입력하세요.");
+        if (password == null || password.length() < 8 || password.length() > 20) {
+            throw new IllegalArgumentException("비밀번호는 8~20자로 입력해 주세요.");
         }
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("비밀번호는 영문·숫자 기준 최대 72자, 한글은 더 짧게 입력해 주세요.");
+        // 전체 입력값이 영문·숫자·지정 특수문자로만 구성되어 있는지 검사합니다.
+        if (!password.matches("[A-Za-z0-9!@#$%^&*]+")) {
+            throw new IllegalArgumentException("비밀번호는 영문·숫자·특수문자 !@#$%^&*만 사용할 수 있습니다.");
+        }
+        // 지정 특수문자는 하나 이상 필수이며 대문자는 필수가 아닙니다.
+        if (!password.matches(".*[!@#$%^&*].*")) {
+            throw new IllegalArgumentException("비밀번호에 특수문자 !@#$%^&* 중 하나 이상을 포함해 주세요.");
         }
     }
 
