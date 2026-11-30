@@ -45,6 +45,10 @@
             </div>
         </section>
 
+        <th:block th:if="${detail != null}"
+                  th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.borrowerName}, '대여자', ${detail.rentalStatus})}">
+        </th:block>
+
         <section class="empty-state" th:if="${detail == null}">
             <strong>대여 신청을 찾을 수 없습니다.</strong>
             <p>목록에서 다시 선택해 주세요.</p>
@@ -52,6 +56,7 @@
         </section>
     </main>
 </div>
+<script th:src="@{/js/rental/chat.js}" defer></script>
 </body>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </html>
