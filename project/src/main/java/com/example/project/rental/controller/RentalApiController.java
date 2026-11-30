@@ -1,6 +1,6 @@
 package com.example.project.rental.controller;
 
-import com.example.project.rental.dto.RentalStatusUpdateRequest;
+import com.example.project.rental.dto.RentalStatusUpdateRequestDto;
 import com.example.project.rental.service.RentalStatusService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -32,7 +32,7 @@ public class RentalApiController {
     @PatchMapping("/{rentalId}/status")
     public String updateStatus(
             @PathVariable Long rentalId,
-            @RequestBody RentalStatusUpdateRequest request,
+            @RequestBody RentalStatusUpdateRequestDto request,
             Principal principal){
 
         if ("승인".equals(request.getStatus())){

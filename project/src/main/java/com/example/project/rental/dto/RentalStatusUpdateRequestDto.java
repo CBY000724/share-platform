@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class RentalStatusUpdateRequest {
+public class RentalStatusUpdateRequestDto {
     // JSON에서 받은 값을 담는 곳
     private String status;
 

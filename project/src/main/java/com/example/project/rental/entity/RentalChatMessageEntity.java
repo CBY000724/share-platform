@@ -19,7 +19,7 @@ public class RentalChatMessageEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "rental_caht_id")
+    @Column(name = "rental_chat_id")
     private Long id;
 
     // 대여 1건에 채팅 메세지 여러개 연결
