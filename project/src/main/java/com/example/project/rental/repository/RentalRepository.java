@@ -1,15 +1,29 @@
 package com.example.project.rental.repository;
 
-import com.example.project.item.entity.ItemEntity;
 import com.example.project.rental.entity.RentalEntity;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
+
+    // 이전의 findById는 일반 조회였습니다. 승인, 취소, 결제 확인 등이 같은 신청을 동시에 바꾸지 않도록
+    // 상태 변경용 조회는 트랜잭션이 끝날 때까지 이 대여 행에 쓰기 잠금을 잡습니다.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM RentalEntity r WHERE r.id = :id")
+    Optional<RentalEntity> findByIdForUpdate(@Param("id") Long id);
+
+    // 승인 시 물품 행부터 잠그기 위해 대여 ID로 물품 ID만 읽습니다.
+    // 삭제한 import: import com.example.project.item.entity.ItemEntity;
+    // JPQL의 r.item은 엔티티 필드 이름이고 Java 반환 타입은 Long이므로 ItemEntity import가 필요 없습니다.
+    @Query("SELECT r.item.id FROM RentalEntity r WHERE r.id = :id")
+    Optional<Long> findItemIdByRentalId(@Param("id") Long id);
 
     // 관리자 조회 전용: 기존 대여 처리에는 영향을 주지 않습니다.
     @Query("SELECT r FROM RentalEntity r JOIN FETCH r.member JOIN FETCH r.item ORDER BY r.id DESC")

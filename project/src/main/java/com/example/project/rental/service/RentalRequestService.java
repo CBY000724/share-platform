@@ -4,6 +4,7 @@ import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
+import com.example.project.payment.repository.RentalPaymentRepository;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
@@ -21,6 +22,8 @@ public class RentalRequestService {
     private final ItemRepository itemRepository;
     private final RentalRepository rentalRepository;
     private final MemberRepository memberRepository;
+    // 취소 전에 PG 인증 정보가 저장됐는지 확인합니다. 인증 후 승인 결과를 기다리는 신청은 취소를 보류합니다.
+    private final RentalPaymentRepository paymentRepository;
 
     private final RentalValidator rentalValidator;
 
@@ -80,8 +83,9 @@ public class RentalRequestService {
     @Transactional
     public void updateRequestEdit(Long rentalId, RentalRequestDto request, String username) {
 
-        // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
+        // 이전 코드: RentalEntity rental = rentalValidator.validateRentalRequest(rentalId, username);
+        // 승인과 수정이 겹치면 이미 승인된 일정이 바뀔 수 있어, 수정 전에 대여 행을 잠근 뒤 대기 상태를 검사합니다.
+        RentalEntity rental = rentalValidator.validateRentalRequestForUpdate(rentalId, username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {
@@ -99,16 +103,22 @@ public class RentalRequestService {
         );
     }
 
-    // 대여하는 회원이 대여 신청 후 승인 상태일 때 신청 취소 시 상태변경
+    // 대여자는 승인된 신청을 결제 확인이 시작되기 전까지 취소할 수 있습니다.
     @Transactional
     public void cancelRequest(Long rentalId,String username){
 
-        // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
+        // 이전 코드: RentalEntity rental = rentalValidator.validateRentalRequest(rentalId, username);
+        // 결제 서비스와 같은 행을 잠가 취소와 결제 확인이 동시에 상태를 바꾸는 상황을 막습니다.
+        RentalEntity rental = rentalValidator.validateRentalRequestForUpdate(rentalId, username);
 
-        // 4. 승인,대여 시작 상태인지 확인
+        // 승인 상태만 취소 대상으로 봅니다. 결제가 확인되면 대여중으로 넘어갑니다.
         if (!"승인".equals(rental.getRentalStatus())) {
             throw new IllegalArgumentException("승인 상태인 신청만 취소할 수 있습니다.");
+        }
+        // 이전에는 승인 상태만 확인하고 바로 취소했습니다. 인증 키가 있으면 PG 승인이 진행 중이거나
+        // 승인 응답을 기다리는 상황일 수 있어 결제 결과를 먼저 확인하도록 안내합니다.
+        if (paymentRepository.existsByRentalIdAndPaymentKeyIsNotNull(rentalId)) {
+            throw new IllegalArgumentException("결제 결과를 먼저 확인해 주세요.");
         }
 
         // 5. 취소 처리
@@ -120,8 +130,9 @@ public class RentalRequestService {
     @Transactional
     public void deleteRequest(Long rentalId,String username){
 
-        // 대여신청서 수정/취소 관련 검증
-        RentalEntity rental = rentalValidator.validateRentalRequest(rentalId,username);
+        // 이전 코드: RentalEntity rental = rentalValidator.validateRentalRequest(rentalId, username);
+        // 승인과 삭제가 겹칠 때 승인된 신청이 삭제되지 않도록, 잠근 행의 상태를 다시 확인합니다.
+        RentalEntity rental = rentalValidator.validateRentalRequestForUpdate(rentalId, username);
 
         // 4. 대기 상태인지 확인
         if (!"대기".equals(rental.getRentalStatus())) {

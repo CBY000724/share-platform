@@ -100,7 +100,9 @@
                         <p class="card-kicker">대여 신청</p>
                         <h3><a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}" th:text="${rental.itemTitle}">물품명</a></h3>
                     </div>
-                    <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
+                    <!--/* 이전 코드: <span class="status-pill" th:text="${rental.rentalStatus}">상태</span>
+                             소유자 목록의 승인 상태는 결제 요청으로 표시합니다. 같은 상태를 대여자 화면에서는 결제 대기로 표시합니다. */-->
+                    <span class="status-pill" th:text="${rental.rentalStatus == '승인' ? '결제 요청' : rental.rentalStatus}">상태</span>
                 </div>
                 <div class="detail-grid detail-grid--joined">
                     <div class="detail"><span>신청자</span><strong th:text="${rental.borrowerName}">회원</strong></div>
@@ -118,6 +120,7 @@
                 </div>
                 <div class="card-actions">
                     <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
+                    <!--/* 삭제한 수동 대여 시작 폼
                     <form class="rental-status-form"
                           th:if="${rental.rentalStatus == '승인'}"
                           th:action="@{/rental/lender-pending/approved/start-rental}"
@@ -128,6 +131,8 @@
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">대여 시작</button>
                     </form>
+                    이전에는 이 버튼으로 승인 상태에서 곧바로 대여를 시작했습니다. 이제 PG 결제가 확인되면
+                    서버에서 대여중으로 바꾸므로 소유자가 누르는 대여 시작 버튼은 제거했습니다. */-->
                     <form class="rental-status-form"
                           th:if="${rental.rentalStatus == '대여중'}"
                           th:action="@{/rental/lender-pending/approved/return-rental}"
