@@ -38,3 +38,35 @@ function showPanelFromAddress() {
 window.addEventListener("hashchange", showPanelFromAddress);
 // 처음 열었을 때도 현재 주소에 맞는 영역을 표시합니다.
 showPanelFromAddress();
+
+// 5. 마이페이지 대여 목록(내 물품 대여 관리 / 내가 빌린 물품) 상태별 필터링
+document.querySelectorAll(".mypage-status-filter").forEach(filterBar => {
+    const panel = filterBar.closest(".mypage-panel");
+    if (!panel) return;
+
+    const tabs = filterBar.querySelectorAll(".mypage-filter-tab");
+    const items = panel.querySelectorAll(".mypage-review-list li[data-status]");
+    const emptyMessage = panel.querySelector(".mypage-filter-empty");
+
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            const selectedStatus = tab.dataset.filterStatus;
+
+            // 클릭한 탭만 활성화 표시
+            tabs.forEach(t => t.classList.toggle("is-active", t === tab));
+
+            // 선택한 상태에 해당하는 항목만 표시
+            let visibleCount = 0;
+            items.forEach(item => {
+                const matched = !selectedStatus || item.dataset.status === selectedStatus;
+                item.hidden = !matched;
+                if (matched) visibleCount++;
+            });
+
+            // 필터 결과가 없으면 안내 문구 표시
+            if (emptyMessage) {
+                emptyMessage.hidden = visibleCount > 0;
+            }
+        });
+    });
+});

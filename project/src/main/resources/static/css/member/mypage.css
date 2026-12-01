@@ -204,3 +204,35 @@ body.mypage-screen {
 .mypage-menu-group-title { margin: 0 0 4px; padding: 0 12px; color: var(--color-muted); font-size: 12px; font-weight: 700; }
 .mypage-panel[hidden] { display: none; }
 .mypage-panel { min-height: 280px; }
+
+/* 마이페이지 대여 목록 상태별 필터 탭 */
+.mypage-status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.mypage .mypage-filter-tab {
+    min-height: auto;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.mypage .mypage-filter-tab:hover {
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+    color: var(--color-primary);
+}
+.mypage .mypage-filter-tab.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #ffffff;
+}
+.mypage-review-list li[hidden],
+.mypage-filter-empty[hidden] {
+    display: none;
+}
