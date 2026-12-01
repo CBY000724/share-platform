@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/home/home.css}">
 </head>
-<body class="footer-layout home-page">
+<body class="footer-layout home-page home-catalog-page">
     <header class="home-header">
         <div class="home-header-inner">
             <a class="home-brand" th:href="@{/}">Sharing Platform<span>함께 쓰는 일상</span></a>
@@ -31,16 +31,17 @@
         <section class="home-hero" aria-labelledby="home-title">
             <div>
                 <p class="home-eyebrow">소유보다 가볍게, 나눔은 더 가까이</p>
-                <h1 id="home-title">필요한 순간에 빌리고,<br><span>함께 쓰는 일상.</span></h1>
-                <p class="home-description">가끔 필요한 물건은 빌리고,<br>잠들어 있는 내 물건은 새로운 쓰임을 만나보세요.</p>
-                <div class="actions">
-                    <a class="btn" th:href="@{/categories/category-page}">전체 물품 둘러보기 <span aria-hidden="true">→</span></a>
-                </div>
+                <h1 id="home-title">지금 무엇을 빌려볼까요?</h1>
+                <!-- 검색 결과는 기존 물품 검색 화면으로 연결합니다. -->
+                <form class="home-search" method="get" th:action="@{/items}" role="search">
+                    <input type="search" name="keyword" aria-label="물품 검색"
+                           placeholder="지금 필요한 물건을 검색하세요">
+                    <button type="submit">검색</button>
+                </form>
             </div>
         </section>
         <section class="home-categories" id="categories" aria-labelledby="category-title">
-            <p class="home-eyebrow">어떤 물건이 필요하세요?</p>
-            <h2 id="category-title">카테고리로 둘러보기</h2>
+            <h2 id="category-title" class="home-visually-hidden">카테고리로 둘러보기</h2>
             <div class="home-category-grid">
                 <a class="home-category" th:each="category : ${categories}"
                    th:href="@{/categories/category-page(categoryId=${category.id})}">
@@ -49,6 +50,28 @@
                 </a>
             </div>
             <p class="text-muted" th:if="${#lists.isEmpty(categories)}">등록된 카테고리가 없습니다.</p>
+        </section>
+        <section class="home-recent" aria-labelledby="recent-title">
+            <div class="home-recent-heading">
+                <h2 id="recent-title">새로 올라온 물건</h2>
+                <a th:href="@{/items}">전체 보기 <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="empty-state" th:if="${#lists.isEmpty(recentItems)}">아직 등록된 물품이 없습니다.</p>
+            <!-- 카드 수는 서버에서 4개로 제한하고, 한 줄 배치는 home.css에서 처리합니다. -->
+            <div class="home-recent-grid">
+                <a class="home-product" th:each="item : ${recentItems}"
+                   th:href="@{/items/item/{id}(id=${item.id})}">
+                    <div class="home-product-image">
+                        <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                             th:src="${item.imageUrl}" th:alt="${item.title}">
+                        <span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                              role="img" aria-label="등록된 사진 없음">📦</span>
+                    </div>
+                    <h3 th:text="${item.title}">물품 이름</h3>
+                    <p><strong th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') : '0'}">12,000</strong>원
+                        <span class="text-muted">/ 대여</span></p>
+                </a>
+            </div>
         </section>
     </main>
     <footer th:replace="~{fragments/footer :: footer}"></footer>

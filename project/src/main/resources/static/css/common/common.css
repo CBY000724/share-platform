@@ -11,6 +11,44 @@
  * 빈 목록: empty-state
  * 색상과 간격은 아래 변수를 수정해서 통일합니다.
  */
+/* 눈누에서 제공하는 Pretendard 웹폰트: 사용하는 굵기만 등록합니다.
+ * 외부 폰트를 불러오는 동안에는 아래 body의 기본 글꼴로 표시합니다. */
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-ExtraBold.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --color-primary: #245bff;
     --color-primary-hover: #1c49d8;
@@ -46,7 +84,7 @@ body {
     margin: 0;
     background: var(--color-background);
     color: var(--color-text);
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-family: 'Pretendard', "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     font-size: 16px;
     line-height: 1.6;
     overflow-wrap: anywhere;

@@ -42,6 +42,9 @@ public class HomeController {
         model.addAttribute("categories", categories);
         model.addAttribute("categoryIcons", categoryIcons);
         model.addAttribute("member", member);
+        // 기존 물품 조회 기능으로 등록 번호가 큰 최신 물품 4개만 가져옵니다.
+        model.addAttribute("recentItems", itemService.findAllItemList(
+                PageRequest.of(0, 4, Sort.by("id").descending())));
         return "home/index";
     }
 
