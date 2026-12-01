@@ -25,6 +25,7 @@
                 <strong th:text="${request.itemTitle}">물품 이름</strong>
             </div>
 
+            <p th:if="${availabilityItem.availableFrom != null}" th:text="|대여 가능 기간: ${availabilityItem.availableFrom} ~ ${availabilityItem.availableUntil}|"></p>
             <form class="rental-form"
                   th:action="@{/rental/request-edit/{rentalId}(rentalId=${request.rentalId})}"
                   method="post">
@@ -33,6 +34,7 @@
                         <span>대여 시작일</span>
                         <!--  선택창에 년/월/일 만 표시/입력  -->
                         <input type="date" id="rentalStartDateInput" required
+                               th:attr="data-available-from=${availabilityItem.availableFrom}" th:max="${availabilityItem.availableUntil}"
                                th:value="${#temporals.format(request.rentalStartDate, 'yyyy-MM-dd')}">
                         <!--  서버는 날짜/시간을 함께 받아 서버에 맞는 형식으로 데이터 전달   -->
                         <!--  제출 시 시작일에는 00:00 종료일에는 23:59를 붙여 전송   -->
@@ -41,6 +43,7 @@
                     <label class="field">
                         <span>대여 종료일</span>
                         <input type="date" id="rentalEndDateInput" required
+                               th:max="${availabilityItem.availableUntil}"
                                th:value="${#temporals.format(request.rentalEndDate, 'yyyy-MM-dd')}">
                         <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </label>
@@ -84,8 +87,9 @@
         String(tomorrow.getDate()).padStart(2,'0')
     ].join('-');
     // (시작일,종료일) 오늘,내일 이전 날짜 비활성화
-    startInput.min = tomorrowString;
-    endInput.min = tomorrowString;
+    const availableFrom = startInput.dataset.availableFrom;
+    startInput.min = availableFrom && availableFrom > tomorrowString ? availableFrom : tomorrowString;
+    endInput.min = startInput.min;
     // 시작일보다 종료일이 빠를 수 없음, 시작일이 바뀌면 종료일도 같이 바뀜
     startInput.addEventListener('change',() => {
         const earliestEndDate = new Date(startInput.value);

@@ -43,6 +43,10 @@
         <section class="home-categories" id="categories" aria-labelledby="category-title">
             <h2 id="category-title" class="home-visually-hidden">카테고리로 둘러보기</h2>
             <div class="home-category-grid">
+                <a class="home-category" th:href="@{/categories/category-page}">
+                    <img class="home-category-icon" th:src="@{/images/categories/all.svg}" alt="" width="40" height="40">
+                    <span>전체보기</span>
+                </a>
                 <a class="home-category" th:each="category : ${categories}"
                    th:href="@{/categories/category-page(categoryId=${category.id})}">
                     <img class="home-category-icon" th:src="@{${categoryIcons[category.name]}}" alt="" width="40" height="40">
@@ -54,7 +58,6 @@
         <section class="home-recent" aria-labelledby="recent-title">
             <div class="home-recent-heading">
                 <h2 id="recent-title">새로 올라온 물건</h2>
-                <a th:href="@{/items}">전체 보기 <span aria-hidden="true">→</span></a>
             </div>
             <p class="empty-state" th:if="${#lists.isEmpty(recentItems)}">아직 등록된 물품이 없습니다.</p>
             <!-- 카드 수는 서버에서 4개로 제한하고, 한 줄 배치는 home.css에서 처리합니다. -->

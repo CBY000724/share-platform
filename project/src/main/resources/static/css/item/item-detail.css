@@ -1,0 +1,40 @@
+/* 상세 화면 전용 배치: 공통 색상·글꼴·버튼을 사용합니다. */
+.item-detail-page .detail-back { display: inline-block; margin-bottom: 20px; font-size: 13px; text-decoration: none; }
+.item-detail-page .detail-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 28px; align-items: start; }
+.item-detail-page .detail-content { min-width: 0; }
+.item-detail-page .detail-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--color-surface); }
+.item-detail-page .detail-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.item-detail-page .detail-photo > span { font-size: 80px; }
+.item-detail-page .detail-owner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--color-border); }
+.item-detail-page .detail-owner strong { display: block; }
+.item-detail-page .detail-owner span, .item-detail-page .detail-owner a { font-size: 13px; }
+.item-detail-page .detail-description { padding: 24px 0; }
+.item-detail-page .detail-description h2 { font-size: 19px; }
+.item-detail-page .detail-category { margin-bottom: 8px; color: var(--color-primary); font-size: 13px; }
+.item-detail-page h1 { font-size: 26px; }
+.item-detail-page .detail-description-text { margin: 0; white-space: pre-wrap; }
+.item-detail-page .detail-reviews { padding: 24px 0; border-top: 1px solid var(--color-border); scroll-margin-top: 24px; }
+.item-detail-page .detail-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.item-detail-page .detail-section-heading h2 { margin: 0; font-size: 19px; }
+.item-detail-page .detail-section-heading a { font-size: 13px; }
+.item-detail-page .detail-review-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; }
+.item-detail-page .detail-review-score > strong { font-size: 24px; }
+.item-detail-page .detail-review-score .text-muted { font-size: 14px; }
+.item-detail-page .detail-management { margin-top: 12px; }
+.item-detail-page .detail-management h2 { font-size: 18px; }
+.item-detail-page form { margin: 0; }
+.item-detail-page .detail-booking { position: sticky; top: 24px; padding: 24px; }
+.item-detail-page .detail-booking > h2 { font-size: 15px; color: var(--color-muted); margin-bottom: 12px; }
+.item-detail-page .detail-booking .detail-owner { padding: 0 0 20px; margin-bottom: 20px; }
+.item-detail-page .detail-price { margin-bottom: 24px; }
+.item-detail-page .detail-price strong { font-size: 30px; }
+.item-detail-page .detail-price .text-muted { font-size: 13px; }
+.item-detail-page .detail-period { padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.item-detail-page .detail-period h3 { font-size: 13px; margin-bottom: 8px; }
+.item-detail-page .detail-period p { margin: 0; font-size: 14px; }
+.item-detail-page .detail-booking-help { margin: 16px 0 28px; font-size: 13px; }
+.item-detail-page .detail-booking-actions { display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 760px) {
+    .item-detail-page .detail-layout { grid-template-columns: minmax(0, 1fr); }
+    .item-detail-page .detail-booking { position: static; }
+}
