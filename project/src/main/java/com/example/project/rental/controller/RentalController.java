@@ -128,8 +128,8 @@ public class RentalController {
                 String username = principal.getName();
                 // return값이 borrowerList 화면을 반환하기 때문에 전달할 데이터를 다시 불러옴
                 model.addAttribute("username",username);
-                model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
-                model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
+                model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,null));
+                model.addAttribute("selectedStatus",null);
                 // 대여 상태 관련 로직 오류 팝업
                 model.addAttribute("errorMessage",e.getMessage());
 
@@ -153,20 +153,20 @@ public class RentalController {
     }
 
     // SELECT(대여하는 회원)
-    // 대여하는 회원의 대여 목록(내역)-신청목록/대여중목록
+    // 대여하는 회원의 대여 목록(내역)-전체/상태별
     @GetMapping("/borrower-list")
-    public String rentalList(Principal principal,Model model){
+    public String rentalList(@RequestParam(required = false) String status,
+            Principal principal,Model model){
 
         // 로그인한 사용자 정보 가져오기
         String username=principal.getName();
 
         model.addAttribute("username",username);
 
-        // 승인 전 대여신청 목록
-        model.addAttribute("requestList",rentalSelectService.getAllRequestList(username));
-        // 승인 후 대여신청 목록
-        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username));
-
+        // 전체/상태별 대여 신청 목록
+        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,status));
+        // 현재 선택된 상태
+        model.addAttribute("selectedStatus",status);
         return "rental/borrowerList";
     }
 
@@ -231,17 +231,18 @@ public class RentalController {
     }
 
     // SELECT(물건을 소유한 회원)
-    // 물건을 소유한 회원의 대여 신청 목록(내역)
+    // 물건을 소유한 회원의 대여 신청 목록(내역)-전체/상태별
     @GetMapping("/lender-list")
-    public String lenderList(Principal principal,Model model){
+    public String lenderList(@RequestParam(required = false) String status,
+            Principal principal,Model model){
 
         // 로그인한 사용자 정보 가져오기
         String username=principal.getName();
 
-        // 승인 전 대여신청 목록
-        model.addAttribute("lenderRequestList",rentalSelectService.getAllLenderRequestList(username));
-        // 승인 후 대여신청 목록
-        model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username));
+        // 전체/상태별 대여 신청 목록
+        model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username,status));
+        // 현재 선택된 상태
+        model.addAttribute("selectedStatus",status);
 
         return "rental/lenderList";
     }
