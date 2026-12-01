@@ -3,23 +3,14 @@ let currentPage = 0;
 let hasMoreItems = true;
 let isPageLoading = false;
 let listRequestId = 0;
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 const renderedItemIds = new Set();
 
 document.addEventListener("DOMContentLoaded", loadCategoriesFromServer);
 window.addEventListener("scroll", handleItemListScroll);
 
-function openModal() {
-    document.getElementById("productModal").style.display = "flex";
-}
-
-function closeModal() {
-    document.getElementById("productModal").style.display = "none";
-}
-
 function loadCategoriesFromServer() {
     const sidebar = document.querySelector(".sidebar-menu");
-    const selectBox = document.getElementById("inputCategory");
 
     fetch("/categories")
         .then(response => {
@@ -28,20 +19,19 @@ function loadCategoriesFromServer() {
         })
         .then(categories => {
             sidebar.innerHTML = "";
-            selectBox.innerHTML = "";
 
             const requestedCategoryId =
                 new URLSearchParams(window.location.search).get("categoryId") || "all";
 
             const allRow = document.createElement("div");
-            const allItem = document.createElement("p");
-            allItem.textContent = "전체보기";
+            const allItem = document.createElement("button");
+            allItem.type = "button";
+            allItem.textContent = "전체 물품";
             allItem.className = "sidebar-menu-item";
 
             if (requestedCategoryId === "all") {
                 allItem.classList.add("active");
                 currentCategoryId = "all";
-                loadItemList("all");
             }
 
             allItem.addEventListener("click", function () {
@@ -55,14 +45,14 @@ function loadCategoriesFromServer() {
             categories.forEach(category => {
                 const menuRow = document.createElement("div");
 
-                const menuItem = document.createElement("p");
+                const menuItem = document.createElement("button");
+                menuItem.type = "button";
                 menuItem.textContent = category.name;
                 menuItem.className = "sidebar-menu-item";
 
                 if (String(category.id) === requestedCategoryId) {
                     menuItem.classList.add("active");
                     currentCategoryId = category.id;
-                    loadItemList(category.id);
                 }
 
                 menuItem.addEventListener("click", function () {
@@ -73,17 +63,8 @@ function loadCategoriesFromServer() {
                 menuRow.appendChild(menuItem);
                 sidebar.appendChild(menuRow);
 
-                const option = document.createElement("option");
-                option.value = category.id;
-                option.textContent = category.name;
-                selectBox.appendChild(option);
             });
 
-            if (categories.length > 0) {
-                selectBox.value = currentCategoryId === "all"
-                    ? String(categories[0].id)
-                    : String(currentCategoryId);
-            }
             loadItemList(currentCategoryId);
         })
         .catch(error => {
@@ -107,6 +88,10 @@ function loadItemList(categoryId) {
     const requestId = ++listRequestId;
     const displayArea = document.getElementById("itemList");
     displayArea.innerHTML = "";
+    const selectedCategory = document.querySelector(".sidebar-menu-item.active");
+    document.getElementById("category-list-title").textContent =
+        selectedCategory ? selectedCategory.textContent : "전체 물품";
+    document.getElementById("item-list-status").textContent = "물품을 불러오는 중입니다.";
 
     fetch(buildItemListUrl(categoryId, 0))
         .then(response => {
@@ -118,6 +103,7 @@ function loadItemList(categoryId) {
 
             if (items.length === 0) {
                 hasMoreItems = false;
+                document.getElementById("item-list-status").textContent = "표시할 물품이 없습니다.";
                 displayArea.innerHTML = `
                     <div class="empty-state item-empty-state">
                         <p>현재 등록된 물건이 없습니다.</p>
@@ -137,6 +123,9 @@ function loadItemList(categoryId) {
         .finally(() => {
             if (requestId === listRequestId) {
                 isPageLoading = false;
+                updateItemListStatus();
+                // 화면이 길지 않아 스크롤할 수 없는 경우에도 다음 목록을 채웁니다.
+                if (renderedItemIds.size > 0) handleItemListScroll();
             }
         });
 }
@@ -180,12 +169,14 @@ function loadNextItemPage() {
 
             if (items.length === 0) {
                 hasMoreItems = false;
+                updateItemListStatus();
                 return;
             }
 
             appendItems(items);
             currentPage = requestedPage;
             hasMoreItems = items.length === PAGE_SIZE;
+            updateItemListStatus();
         })
         .catch(error => {
             console.error(error);
@@ -204,89 +195,58 @@ function appendItems(items) {
         // 같은 상품 ID가 이미 화면에 있으면 중복으로 추가하지 않습니다.
         if (renderedItemIds.has(item.id)) return;
         renderedItemIds.add(item.id);
-        displayArea.insertAdjacentHTML("beforeend", createCardHtml(item));
+        displayArea.appendChild(createItemCard(item));
     });
+    window.FavoriteButtons.refresh();
 }
 
-function createCardHtml(item) {
-    const imageUrl = item.imageUrl || "https://placehold.co/300x200";
+// 사용자 입력은 HTML 문자열로 합치지 않고 textContent로 표시합니다.
+function createItemCard(item) {
     const price = item.price == null
         ? "가격 문의"
         : Number(item.price).toLocaleString() + "원";
-
-    return `
-        <a class="item-card-box" href="/items/item/${item.id}">
-            <img src="${imageUrl}" alt="${item.title}" class="item-card-image">
-            <div class="item-card-content">
-                <p class="item-card-title">${item.title}</p>
-                <p class="item-card-price">${price}</p>
-            </div>
-        </a>`;
+    const card = document.createElement("article");
+    card.className = "item-card-box favorite-card";
+    const link = document.createElement("a");
+    link.href = "/items/item/" + item.id;
+    const image = document.createElement(item.imageUrl ? "img" : "span");
+    image.className = "item-card-image";
+    if (item.imageUrl) {
+        image.src = item.imageUrl;
+        image.alt = item.title;
+    } else {
+        image.classList.add("item-card-placeholder");
+        image.textContent = "📦";
+        image.setAttribute("aria-label", "등록된 사진 없음");
+    }
+    const content = document.createElement("div");
+    content.className = "item-card-content";
+    const category = document.createElement("p");
+    category.className = "item-card-category";
+    category.textContent = item.categoryName || "미분류";
+    const title = document.createElement("p");
+    title.className = "item-card-title";
+    title.textContent = item.title;
+    const priceLabel = document.createElement("p");
+    priceLabel.className = "item-card-price";
+    priceLabel.textContent = price + (item.price == null ? "" : " / 대여");
+    content.append(category, title, priceLabel);
+    link.append(image, content);
+    const heart = document.createElement("button");
+    heart.type = "button";
+    heart.className = "favorite-heart";
+    heart.dataset.favoriteId = item.id;
+    if (item.ownerId != null) heart.dataset.ownerId = item.ownerId;
+    heart.setAttribute("aria-label", "찜하기");
+    heart.setAttribute("aria-pressed", "false");
+    heart.textContent = "♡";
+    card.append(link, heart);
+    return card;
 }
 
-function createNewItem() {
-    const categorySelect = document.getElementById("inputCategory");
-    const titleInput = document.getElementById("inputTitle");
-    const priceInput = document.getElementById("inputPrice");
-    const descriptionInput = document.getElementById("inputDescription");
-    const fileInput = document.getElementById("inputFile");
-
-    if (titleInput.value.trim() === "" || priceInput.value.trim() === "") {
-        alert("상품 이름과 가격을 입력해 주세요!");
-        return;
-    }
-
-    const dataBucket = new FormData();
-
-    dataBucket.append("title", titleInput.value);
-    dataBucket.append("description", descriptionInput.value);
-    dataBucket.append("price", priceInput.value);
-    dataBucket.append("categoryId", categorySelect.value);
-
-    if (fileInput.files.length > 0) {
-        if (fileInput.files[0].size > 2 * 1024 * 1024) {
-            alert("사진은 2MB 이하로 선택해 주세요.");
-            return;
-        }
-        dataBucket.append("image", fileInput.files[0]);
-    }
-
-    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
-
-    fetch("/items/add", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-            [csrfHeader]: csrfToken
-        },
-        body: dataBucket
-    })
-        .then(response => {
-            if (!response.ok) {
-                if (response.status === 400) {
-                    return response.text().then(message => {
-                        throw new Error(message);
-                    });
-                }
-                throw new Error("상품 등록 실패! 로그인 상태와 입력값을 확인해 주세요.");
-            }
-            return response.json();
-        })
-        .then(itemId => {
-            alert("상품 등록 성공!");
-
-            titleInput.value = "";
-            priceInput.value = "";
-            descriptionInput.value = "";
-            if(fileInput) {
-                fileInput.value = "";
-            }
-            closeModal();
-            loadItemList(Number(categorySelect.value));
-        })
-        .catch(error => {
-            alert(error.message);
-            console.error(error);
-        });
+// 전체 건수로 오해하지 않도록 지금까지 불러온 개수라고 표시합니다.
+function updateItemListStatus() {
+    if (renderedItemIds.size === 0) return;
+    document.getElementById("item-list-status").textContent =
+        "불러온 물품 " + renderedItemIds.size + "개" + (hasMoreItems ? " · 아래로 내려 더 보기" : " · 마지막 물품입니다.");
 }

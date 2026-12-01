@@ -4,15 +4,6 @@
 <header th:fragment="header" class="site-header">
     <div class="site-header-inner">
         <a class="site-header-brand" th:href="@{/}">Sharing Platform</a>
-        <div class="site-header-search" role="search">
-            <!-- 물품 검색 결과 화면이 완성되면 실제 검색 폼으로 연결합니다. -->
-<!--            <input type="search" aria-label="물품 검색" placeholder="물품 검색은 준비 중입니다" disabled>-->
-<!--            <button type="button" disabled>검색</button>-->
-            <form class="site-header-search" role="search" method="get" th:action="@{/items}">
-                <input type="search" name="keyword" aria-label="물품 검색" placeholder="물품 검색" th:value="${keyword}">
-                <button type="submit">검색</button>
-            </form>
-        </div>
         <nav class="site-header-account" aria-label="회원 메뉴">
             <div class="site-header-menu" th:if="${headerMember == null}">
                 <a th:href="@{/member/login}">로그인</a>
@@ -21,7 +12,7 @@
             <div class="site-header-menu" th:unless="${headerMember == null}">
                 <span class="site-header-nickname"><strong th:text="${headerMember.name}">닉네임</strong>님</span>
                 <a th:href="@{/member/me}">마이페이지</a>
-                <a th:href="@{/member/me/favorites}">내 찜목록</a>
+                <a th:href="@{/member/me#favorites}">내 찜목록</a>
                 <a th:if="${headerMember.role == 'ADMIN'}" th:href="@{/admin}">관리자 페이지</a>
                 <form method="post" th:action="@{/member/logout}">
                     <button class="site-header-logout" type="submit">로그아웃</button>

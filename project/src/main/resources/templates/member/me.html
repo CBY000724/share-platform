@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/member/mypage.css}" href="/css/member/mypage.css">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
 <body class="footer-layout mypage-screen">
     <header th:replace="~{fragments/header :: header}"></header>
@@ -25,23 +26,8 @@
                 </div>
                 <h2 class="mypage-profile-name"><span th:text="${member.name}">이름</span>님</h2>
                 <p class="mypage-profile-username text-muted" th:text="${member.username}">아이디</p>
-                <details class="mypage-image-settings">
-                    <summary class="mypage-image-toggle">프로필 사진 변경</summary>
-                <form class="mypage-image-form" method="post" enctype="multipart/form-data"
-                      th:action="@{/member/me/profile-image}">
-
-                    <label for="profile-image">프로필 이미지</label>
-                    <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
-                           required aria-describedby="profile-image-help">
-                    <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
-                    <button class="btn-block" type="submit">이미지 저장</button>
-                </form>
-                <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
-                      th:action="@{/member/me/profile-image/delete}">
-
-                    <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
-                </form>
-                </details>
+                <button type="button" class="mypage-image-toggle" id="profile-image-open"
+                        aria-haspopup="dialog" aria-controls="profile-image-modal">프로필 사진 변경</button>
                 <nav class="mypage-sidebar-nav" aria-label="마이페이지 메뉴">
                     <a href="#profile" class="is-active" aria-current="true">내 정보</a>
                     <div class="mypage-menu-group">
@@ -185,9 +171,26 @@
                 <section class="card mypage-panel" id="favorites" aria-labelledby="favorites-title">
                     <div class="mypage-section-header">
                         <h2 id="favorites-title">찜한 물품</h2>
+                        <span class="mypage-badge"><span data-favorite-count th:text="${#lists.size(favoriteItems)}">0</span>개</span>
                     </div>
                     <p class="text-muted">관심 있는 물품을 모아 보고 찜을 해제할 수 있습니다.</p>
-                    <a class="btn btn-outline" th:href="@{/member/me/favorites}">내 찜 목록 보기</a>
+                    <p id="favorites-empty" class="text-muted" th:hidden="${!#lists.isEmpty(favoriteItems)}">아직 찜한 물품이 없습니다.</p>
+                    <div class="mypage-favorite-grid">
+                        <article class="favorite-card mypage-favorite-card" th:each="item : ${favoriteItems}" th:attr="data-favorite-card=${item.id}">
+                            <a th:href="@{/items/item/{id}(id=${item.id})}">
+                                <img th:if="${!#strings.isEmpty(item.imageUrl)}" class="mypage-favorite-photo" th:src="${item.imageUrl}" th:alt="${item.title}">
+                                <span th:if="${#strings.isEmpty(item.imageUrl)}" class="mypage-favorite-photo mypage-favorite-no-photo" role="img" aria-label="등록된 사진 없음">📦</span>
+                                <div class="mypage-favorite-info">
+                                    <p class="text-muted" th:text="${item.category != null ? item.category.name : '미분류'}"></p>
+                                    <h3 th:text="${item.title}">물품명</h3>
+                                    <p th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원 / 대여' : '가격 문의'}"></p>
+                                </div>
+                            </a>
+                            <button type="button" class="favorite-heart" th:attr="data-favorite-id=${item.id}"
+                                    aria-pressed="true" aria-label="찜 해제">♥</button>
+                            <a class="btn mypage-favorite-request" th:href="@{/rental/request/{id}(id=${item.id})}">대여하기</a>
+                        </article>
+                    </div>
                 </section>
 
                 <section class="card mypage-reviews mypage-panel" id="reviews" aria-labelledby="reviews-title">
@@ -212,7 +215,27 @@
 
         </div>
     </main>
+    <!-- dialog의 showModal()로 배경 클릭을 막고 키보드 초점을 모달 안에 둡니다. -->
+    <dialog class="mypage-image-modal" id="profile-image-modal" aria-labelledby="profile-image-title">
+        <div class="mypage-modal-heading">
+            <h2 id="profile-image-title">프로필 사진 변경</h2>
+            <button type="button" class="btn btn-outline" id="profile-image-close" autofocus>닫기 ×</button>
+        </div>
+        <form class="mypage-image-form" method="post" enctype="multipart/form-data"
+              th:action="@{/member/me/profile-image}">
+            <label for="profile-image">프로필 이미지</label>
+            <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
+                   required aria-describedby="profile-image-help">
+            <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
+            <button class="btn-block" type="submit">이미지 저장</button>
+        </form>
+        <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
+              th:action="@{/member/me/profile-image/delete}">
+            <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
+        </form>
+    </dialog>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
     <script th:src="@{/js/member/mypage.js}" src="/js/member/mypage.js"></script>
+    <th:block th:replace="~{fragments/favorite :: script}"></th:block>
 </body>
 </html>

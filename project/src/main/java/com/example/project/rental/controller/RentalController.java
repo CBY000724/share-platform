@@ -50,6 +50,7 @@ public class RentalController {
         ItemEntity item = itemService.findById(itemId);
         model.addAttribute("itemId",itemId);
         model.addAttribute("itemTitle", item.getTitle());
+        model.addAttribute("availabilityItem", item);
         // 기존 대여중인 신청서와 중복을 막음
         model.addAttribute("reversedPeriods",rentalSelectService.reversedPeriods(itemId));
 
@@ -78,6 +79,7 @@ public class RentalController {
             ItemEntity item = itemService.findById(itemId);
             model.addAttribute("itemId",itemId);
             model.addAttribute("itemTitle",item.getTitle());
+            model.addAttribute("availabilityItem", item);
             // 기존 대여중인 신청서와 중복을 막음
             model.addAttribute("reversedPeriods",rentalSelectService.reversedPeriods(itemId));
             // 보여줄 오류 메세지/각 검증로직의 오류에 대한 메세지가 나옴
@@ -99,6 +101,7 @@ public class RentalController {
         RentalRequestDto request=rentalRequestService.requestEditForm(rentalId,principal.getName());
         // HTML에 전달
         model.addAttribute("request",request);
+        model.addAttribute("availabilityItem", itemService.findById(request.getItemId()));
         // 기존 대여중인 신청서와 중복을 막음
         model.addAttribute("reversedPeriods",
                 rentalSelectService.reversedPeriods(request.getItemId())
@@ -140,6 +143,7 @@ public class RentalController {
                 RentalRequestDto savedRequest = rentalRequestService.requestEditForm(rentalId,principal.getName());
                 // 검증 실패 시 오류메세지를 전달하고 기존 내용이 담긴 수정폼을 보여줌
                 model.addAttribute("request",savedRequest);
+                model.addAttribute("availabilityItem", itemService.findById(savedRequest.getItemId()));
                 // 기존 대여중인 신청서와 중복을 막음
                 model.addAttribute("reversedPeriods",
                         rentalSelectService.reversedPeriods(savedRequest.getItemId())

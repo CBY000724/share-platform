@@ -18,7 +18,7 @@
             <h1 th:if="${detail == true}">후기 상세</h1>
             <h1 th:if="${myReviewList == true}">내가 작성한 후기</h1>
             <h1 th:if="${detail != true and myReviewList != true}" th:text="${itemId != null ? itemTitle + '의 이용 후기' : '전체 물품 이용 후기'}">전체 후기 목록</h1>
-            <span class="text-muted" th:unless="${detail == true}" th:text="${'후기 ' + #lists.size(reviews) + '건'}">후기 0건</span>
+            <span class="text-muted" th:unless="${detail == true}" th:text="|후기 ${reviewPage.totalElements}건|">후기 0건</span>
         </div>
         <nav th:if="${itemId != null}" class="review-context-nav" aria-label="후기 탐색">
             <a th:href="@{/items/item/{id}(id=${itemId})}">물품 상세로 돌아가기</a>
@@ -70,6 +70,9 @@
             </form>
         </div>
     </article>
+    <th:block th:if="${reviewPage != null}">
+        <nav th:replace="~{fragments/pagination :: navigation(${reviewPage}, @{ ${reviewPagePath} })}"></nav>
+    </th:block>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>

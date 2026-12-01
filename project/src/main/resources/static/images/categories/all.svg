@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>전체 물품</title>
+  <defs>
+    <linearGradient id="tiles" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#80AFFF"/>
+      <stop offset="1" stop-color="#245BFF"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#tiles)">
+    <rect x="7" y="7" width="22" height="22" rx="5"/>
+    <rect x="35" y="7" width="22" height="22" rx="5"/>
+    <rect x="7" y="35" width="22" height="22" rx="5"/>
+    <rect x="35" y="35" width="22" height="22" rx="5"/>
+  </g>
+  <g fill="#FFF" fill-opacity=".4">
+    <rect x="11" y="11" width="14" height="3" rx="1.5"/>
+    <rect x="39" y="11" width="14" height="3" rx="1.5"/>
+    <rect x="11" y="39" width="14" height="3" rx="1.5"/>
+    <rect x="39" y="39" width="14" height="3" rx="1.5"/>
+  </g>
+</svg>

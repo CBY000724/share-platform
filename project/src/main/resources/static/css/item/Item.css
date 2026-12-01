@@ -1,30 +1,3 @@
-.header-text-box, .item-register-form input, .item-register-form select {
-    border: 1px solid var(--color-border); /*  팀 공통 */
-    border-radius: var(--control-radius);   /*  통일 */
-    padding: 10px 16px;
-    font-size: 14px;
-    outline: none;
-    box-sizing: border-box;
-    width: 100%;
-}
-.header-text-box {
-    flex-grow: 1;
-    background-color: #f2f2f2;
-    border: none;
-}
-/*.heaber-button, .item-register-form button, .content-area button {*/
-/*    border: none;*/
-/*    background-color: var(--color-primary); !*  공통  *!*/
-/*    color: #ffffff;*/
-/*    padding: 10px 20px;*/
-/*    border-radius: var(--control-radius);*/
-/*    font-weight: 600;*/
-/*    cursor: pointer;*/
-/*    white-space: nowrap;*/
-/*}*/
-.heaber-button:hover, .item-register-form button:hover, .content-area button:hover {
-    background-color: var(--color-primary-hover);
-}
 .main-wrapper {
     max-width: 1200px;
     width: 100%;
@@ -64,32 +37,6 @@
 .content-area h4 {
     margin: 0;
 }
-.modal-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(0, 0, 0, 0.4);
-    z-index: 2000;
-    display: none; /* 평소에는 숨김 */
-    align-items: center;
-    justify-content: center;
-}
-.modal-box {
-    background-color: #ffffff;
-    padding: 25px;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 380px;
-    box-sizing: border-box;
-}
-.item-register-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.item-register-form input, .item-register-form select {
-    border: 1px solid #ddd;
-    width: 100%;
-}
 #itemList {
     display: flex;
     flex-wrap: wrap;
@@ -127,20 +74,6 @@
 }
 .item-card-title { font-size: 16px; font-weight: 700; margin: 0; }
 .item-card-price { font-size: 15px; font-weight: 700; color: #5f26ff; margin: 0; }
-.item-card-btn-area { padding: 0 15px 15px 15px; }
-.item-delete-btn {
-    width: 100%;
-    border: 1px solid var(--color-danger);
-    background-color: var(--color-surface);
-    color: var(--color-danger);
-    padding: 8px 0;
-    border-radius: var(--control-radius);
-    font-weight: 600;
-    cursor: pointer;
-}
-.item-delete-btn:hover {
-    background-color: var(--color-danger-background);
-}
 /* 상품 상세 전체 */
 .item-detail {
     display: grid;
@@ -241,22 +174,6 @@ body.bg-white {
     padding: 60px 0;
 }
 
-.category-select-row {
-    flex-wrap: nowrap;
-}
-
-.category-modal-actions {
-    margin-top: var(--space);
-    display: flex;
-}
-
-.category-modal-button {
-    flex: 1;
-}
-
-.item-register-form textarea {
-    width: 100%;
-}
 
 @media (max-width: 760px) {
     .main-wrapper {

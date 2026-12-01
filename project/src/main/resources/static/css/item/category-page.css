@@ -1,0 +1,38 @@
+/* 카테고리 화면에만 적용합니다. 색상·글꼴·버튼 기준은 공통 CSS를 사용합니다. */
+.category-page .main-wrapper {
+    display: block;
+    width: calc(100% - 48px);
+    max-width: var(--content-width);
+    padding: 0;
+    margin: 32px auto 48px;
+}
+.category-page .category-search { display: flex; gap: 12px; margin-bottom: 20px; }
+.category-page .category-search input { flex: 1; min-width: 0; }
+.category-page .category-search button { flex-shrink: 0; }
+.category-page .sidebar-menu { display: flex; flex-wrap: wrap; width: 100%; gap: 8px; margin: 0 0 28px; padding-bottom: 24px; border-bottom: 1px solid var(--color-border); }
+.category-page .sidebar-menu > div { margin: 0; }
+.category-page .sidebar-menu-item { min-height: 36px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font-size: 13px; font-weight: 500; }
+.category-page .sidebar-menu-item:hover { background: var(--color-primary-background); color: var(--color-primary); }
+.category-page .sidebar-menu-item.active { background: var(--color-primary); color: var(--color-surface); border-color: var(--color-primary); }
+.category-page .content-area { min-width: 0; }
+.category-page .category-heading { align-items: center; gap: 16px; }
+.category-page .category-heading h1 { margin: 0; font-size: 20px; }
+.category-page #item-list-status { margin: 4px 0 0; font-size: 13px; }
+.category-page .category-sort-label { margin-left: auto; font-size: 13px; color: var(--color-muted); }
+.category-page #itemList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; margin-top: 8px; }
+.category-page .item-card-box { width: auto; min-width: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.category-page .item-card-image { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+.category-page .item-card-placeholder { display: grid; place-items: center; font-size: 42px; background: var(--color-surface); }
+.category-page .item-card-content { padding: 12px 0 0; gap: 5px; }
+.category-page .item-card-title { font-size: 15px; }
+.category-page .item-card-price { color: var(--color-text); font-size: 14px; }
+.category-page .item-card-category { margin: 0; font-size: 12px; color: var(--color-muted); }
+.category-page .item-card-box:hover .item-card-title { color: var(--color-primary); }
+.category-page .item-empty-state { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+    .category-page .main-wrapper { width: calc(100% - 32px); }
+    .category-page #itemList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+@media (max-width: 400px) {
+    .category-page .category-sort-label { margin-left: 0; }
+}
