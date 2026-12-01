@@ -4,7 +4,6 @@ body.mypage-screen {
     background: var(--color-background);
     color: #333333;
     font-size: 14px;
-    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 /* 전체 폭은 유지하고 왼쪽 사이드바와 오른쪽 본문을 나눕니다. */
 .mypage {
