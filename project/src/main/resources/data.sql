@@ -397,3 +397,55 @@ VALUES ((SELECT id FROM member WHERE username='test4'), (SELECT item_id FROM ite
 
 INSERT INTO favorites (member_id, item_id)
 VALUES ((SELECT id FROM member WHERE username='test5'), (SELECT item_id FROM item WHERE title='홈베이킹 도구 세트 대여'));
+
+-- 11. test3 후기 페이지 이동 예시 (반납 대여 및 후기 11건 추가)
+INSERT INTO rental (item_id, member_id, requested_at, rental_start_date, rental_end_date, rental_status, approved_at, returned_at, request_content)
+SELECT item_id, (SELECT id FROM member WHERE username='test3'),
+       TIMESTAMP '2026-11-10 09:00:00', TIMESTAMP '2026-11-12 09:00:00', TIMESTAMP '2026-11-13 18:00:00',
+       '반납', TIMESTAMP '2026-11-10 12:00:00', TIMESTAMP '2026-11-13 17:30:00', 'test3 후기 페이지 이동 예시'
+FROM item
+WHERE title IN ('4인용 가족 텐트 대여',
+                '캠핑 타프 세트 대여',
+                '캠핑 버너 빌려드려요',
+                '아이스박스 35L 대여',
+                '접이식 캠핑 웨건 대여',
+                '등산 배낭 40L 대여',
+                '액션 카메라 여행 대여',
+                '카메라 삼각대 빌려드려요',
+                '태블릿 하루 대여',
+                '휴대용 보조배터리 대여',
+                '접이식 의자 2개 대여');
+
+INSERT INTO review (member_id, item_id, rental_id, content, rating)
+SELECT r.member_id, r.item_id, r.rental_id, v.content, v.rating
+FROM rental r
+JOIN item i ON i.item_id = r.item_id
+JOIN (VALUES
+    ('4인용 가족 텐트 대여', '넓어서 가족끼리 편하게 사용했어요.', 5),
+    ('캠핑 타프 세트 대여', '구성품이 빠짐없이 들어 있었어요.', 5),
+    ('캠핑 버너 빌려드려요', '불 조절이 쉬웠고 상태도 좋았어요.', 5),
+    ('아이스박스 35L 대여', '음료를 넉넉히 담기 좋았어요.', 4),
+    ('접이식 캠핑 웨건 대여', '짐을 한 번에 옮길 수 있어 편했어요.', 5),
+    ('등산 배낭 40L 대여', '등산할 때 짐이 잘 정리됐어요.', 4),
+    ('액션 카메라 여행 대여', '야외 활동을 기록하기 좋았어요.', 5),
+    ('카메라 삼각대 빌려드려요', '높이 조절이 쉽고 흔들림이 적었어요.', 5),
+    ('태블릿 하루 대여', '화면 상태가 깔끔하고 충전도 잘 됐어요.', 4),
+    ('휴대용 보조배터리 대여', '외출하는 동안 충전 걱정을 덜었어요.', 5),
+    ('접이식 의자 2개 대여', '손님이 왔을 때 편하게 사용했어요.', 4)
+) v(title, content, rating) ON v.title = i.title
+WHERE r.member_id = (SELECT id FROM member WHERE username='test3')
+  AND r.rental_status = '반납'
+  AND r.request_content = 'test3 후기 페이지 이동 예시';
+
+-- 12. test3 찜 목록 페이지 이동 예시 (기존 예시 물품 10개 추가)
+INSERT INTO favorites (member_id, item_id)
+VALUES ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='4인용 가족 텐트 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='캠핑 타프 세트 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='캠핑 버너 빌려드려요')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='아이스박스 35L 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='접이식 캠핑 웨건 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='등산 배낭 40L 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='액션 카메라 여행 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='카메라 삼각대 빌려드려요')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='태블릿 하루 대여')),
+       ((SELECT id FROM member WHERE username='test3'), (SELECT item_id FROM item WHERE title='휴대용 보조배터리 대여'));

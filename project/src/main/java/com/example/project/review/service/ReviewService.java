@@ -11,6 +11,8 @@ import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +20,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -109,10 +110,8 @@ public class ReviewService {
     }
 
     // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
-    public List<ReviewResponse> getReviewsByItem(Long itemId) {
-        return reviewRepository.findByItemId(itemId).stream()
-                .map(ReviewResponse::new)
-                .collect(Collectors.toList());
+    public Page<ReviewResponse> getReviewsByItem(Long itemId, Pageable pageable) {
+        return reviewRepository.findByItemId(itemId, pageable).map(ReviewResponse::new);
     }
 
     // 3. 단건 조회 (Read - Detail)
@@ -122,11 +121,9 @@ public class ReviewService {
         return ReviewResponse.withRentalDetails(review);
     }
 
-    public List<ReviewResponse> getMyReviews(String username) {
+    public Page<ReviewResponse> getMyReviews(String username, Pageable pageable) {
         Long memberId = findCurrentMember(username).getId();
-        return reviewRepository.findMyReviews(memberId).stream()
-                .map(ReviewResponse::withRentalDetails)
-                .collect(Collectors.toList());
+        return reviewRepository.findMyReviews(memberId, pageable).map(ReviewResponse::withRentalDetails);
     }
 
     // 내 후기 상세와 수정 화면에서 작성자를 확인합니다.
@@ -182,9 +179,7 @@ public class ReviewService {
 
     // 6. 전체 조회 추가 (AllList)
     // 모든 리뷰 목록 조회
-    public List<ReviewResponse> getAllReviews() {
-        return reviewRepository.findAll().stream()
-                .map(ReviewResponse::new)
-                .collect(Collectors.toList());
+    public Page<ReviewResponse> getAllReviews(Pageable pageable) {
+        return reviewRepository.findAll(pageable).map(ReviewResponse::new);
     }
 }
