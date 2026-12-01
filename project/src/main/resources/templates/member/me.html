@@ -97,29 +97,31 @@
                 <section class="card mypage-panel" id="lending" aria-labelledby="lending-title">
                         <div class="mypage-section-header">
                             <h2 id="lending-title">내 물품 대여 관리</h2>
+                            <!-- 상태별 필터 탭 (mypage.js에서 화면 새로고침 없이 필터링) -->
+                            <div class="mypage-status-filter" th:unless="${#lists.isEmpty(lenderRentals)}">
+                                <button type="button" class="mypage-filter-tab is-active" data-filter-status="">전체</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="대기">승인 대기</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="승인">결제 요청</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="대여중">대여중</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="반납">반납</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="대여불가">대여불가</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="취소">취소</button>
+                            </div>
                         </div>
                         <!--  간략한 대여 목록 표시  -->
-                        <p class="text-muted" th:if="${#lists.isEmpty(lenderRequest)}">
+                        <p class="text-muted" th:if="${#lists.isEmpty(lenderRentals)}">
                             내 물품의 대여 신청 승인과 진행·반납 상태를 관리하세요.
                         </p>
-                        <!--  대기 상태  -->
-                        <ul class="mypage-review-list"
-                            th:unless="${#lists.isEmpty(lenderRequest)}">
-                            <li th:each="rental:${lenderRequest}">
-                                <a th:href="@{/items/item/{id}(id=${rental.itemId})}"
-                                   th:text="${rental.itemTitle}">물품명</a>
-                                <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
-                                <p class="mypage-review-content" th:text="${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')}+' ~ '+${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">대여 기간</p>
-                                <a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
-                            </li>
-                        </ul>
-                        <!--  승인 이후 상태  -->
+                        <p class="text-muted mypage-filter-empty" hidden>
+                            해당 상태의 대여 내역이 없습니다.
+                        </p>
                         <ul class="mypage-review-list"
                             th:unless="${#lists.isEmpty(lenderRentals)}">
-                            <li th:each="rental:${lenderRentals}">
+                            <li th:each="rental:${lenderRentals}" th:attr="data-status=${rental.rentalStatus}">
                                 <a th:href="@{/items/item/{id}(id=${rental.itemId})}"
                                    th:text="${rental.itemTitle}">물품명</a>
-                                <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
+                                <span class="mypage-review-rating"
+                                      th:text="${rental.rentalStatus == '대기' ? '승인 대기' : (rental.rentalStatus == '승인' ? '결제 요청' : rental.rentalStatus)}">대여상태</span>
                                 <p class="mypage-review-content" th:text="${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')}+' ~ '+${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">대여 기간</p>
                                 <a th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
                             </li>
@@ -132,29 +134,31 @@
                 <section class="card mypage-panel" id="rentals" aria-labelledby="rentals-title">
                         <div class="mypage-section-header">
                             <h2 id="rentals-title">내가 빌린 물품</h2>
+                            <!-- 상태별 필터 탭 (mypage.js에서 화면 새로고침 없이 필터링) -->
+                            <div class="mypage-status-filter" th:unless="${#lists.isEmpty(borrowerRentals)}">
+                                <button type="button" class="mypage-filter-tab is-active" data-filter-status="">전체</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="대기">승인 대기</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="승인">결제 대기</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="대여중">대여중</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="반납">반납</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="대여불가">대여불가</button>
+                                <button type="button" class="mypage-filter-tab" data-filter-status="취소">취소</button>
+                            </div>
                         </div>
                         <!--  간략한 대여 목록 표시  -->
-                        <p class="text-muted" th:if="${#lists.isEmpty(borrowerRequest)}">
+                        <p class="text-muted" th:if="${#lists.isEmpty(borrowerRentals)}">
                             내가 신청한 대여 내역과 진행 상태를 확인하세요.
                         </p>
-                        <!--  대기 상태  -->
-                        <ul class="mypage-review-list"
-                            th:unless="${#lists.isEmpty(borrowerRequest)}">
-                            <li th:each="rental:${borrowerRequest}">
-                                <a th:href="@{/items/item/{id}(id=${rental.itemId})}"
-                                   th:text="${rental.itemTitle}">물품명</a>
-                                <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
-                                <p class="mypage-review-content" th:text="${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')}+' ~ '+${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">대여 기간</p>
-                                <a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
-                            </li>
-                        </ul>
-                        <!--  승인 이후 상태  -->
+                        <p class="text-muted mypage-filter-empty" hidden>
+                            해당 상태의 대여 내역이 없습니다.
+                        </p>
                         <ul class="mypage-review-list"
                             th:unless="${#lists.isEmpty(borrowerRentals)}">
-                            <li th:each="rental:${borrowerRentals}">
+                            <li th:each="rental:${borrowerRentals}" th:attr="data-status=${rental.rentalStatus}">
                                 <a th:href="@{/items/item/{id}(id=${rental.itemId})}"
                                    th:text="${rental.itemTitle}">물품명</a>
-                                <span class="mypage-review-rating" th:text="${rental.rentalStatus}">대여상태</span>
+                                <span class="mypage-review-rating"
+                                      th:text="${rental.rentalStatus == '대기' ? '승인 대기' : (rental.rentalStatus == '승인' ? '결제 대기' : rental.rentalStatus)}">대여상태</span>
                                 <p class="mypage-review-content" th:text="${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')}+' ~ '+${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">대여 기간</p>
                                 <a th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">대여 신청서 상세보기</a>
                             </li>

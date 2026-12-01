@@ -91,12 +91,10 @@ public class MemberController {
         model.addAttribute("myReviews", myReviews);
         model.addAttribute("favoriteItems", favoriteService.getFavorites(member.getUsername(), null));
 
-        // 내가 빌린 물품 간략하게 조회
-        model.addAttribute("borrowerRequest",rentalSelectService.getAllRequestList(member.getUsername()));
-        model.addAttribute("borrowerRentals",rentalSelectService.getAllRentalList(member.getUsername()));
-        // 나에게 들어온 대여신청 간략하게 조회
-        model.addAttribute("lenderRequest",rentalSelectService.getAllLenderRequestList(member.getUsername()));
-        model.addAttribute("lenderRentals",rentalSelectService.getAllLenderRentalList(member.getUsername()));
+        // 내가 빌린 물품 간략하게 조회 (대기 포함 전체 상태)
+        model.addAttribute("borrowerRentals",rentalSelectService.getAllRentalList(member.getUsername(),null));
+        // 나에게 들어온 대여신청 간략하게 조회 (대기 포함 전체 상태)
+        model.addAttribute("lenderRentals",rentalSelectService.getAllLenderRentalList(member.getUsername(),null));
         return "member/me";
     }
 
