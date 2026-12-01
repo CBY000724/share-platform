@@ -44,6 +44,9 @@ public class RentalStatusService {
             throw new IllegalArgumentException("대기 상태인 신청만 승인할 수 있습니다.");
         }
 
+        // 신청 후 소유자가 가능 기간을 수정했을 수 있으므로 승인할 때 다시 검사합니다.
+        item.validateAvailability(rental.getRentalStartDate().toLocalDate(), rental.getRentalEndDate().toLocalDate());
+
         // 이전 승인 처리에는 결제 금액 검사가 없었습니다. 현재는 등록 가격을 건당 결제 금액으로 사용하며,
         // 카드 결제 최소 금액을 충족하는지 먼저 검사합니다.
         Integer amount = item.getPrice();

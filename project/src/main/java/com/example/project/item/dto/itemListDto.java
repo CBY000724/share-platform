@@ -11,6 +11,7 @@ public class itemListDto {
     private final String description;
     private final Integer price;
     private final String imageUrl;
+    private final String categoryName;
 
     public itemListDto(ItemEntity item) {
         this.id = item.getId();
@@ -18,5 +19,6 @@ public class itemListDto {
         this.description = item.getDescription();
         this.price = item.getPrice();
         this.imageUrl = item.getImageUrl();
+        this.categoryName = item.getCategory() == null ? "미분류" : item.getCategory().getName();
     }
 }

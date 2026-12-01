@@ -9,19 +9,26 @@
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/item/category-page.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
 </head>
-<body class="bg-white">
+<body class="bg-white category-page">
 <header th:replace="~{fragments/header :: header}"></header>
-<div class="main-wrapper">
-    <div class="sidebar-menu"></div>
+<main class="main-wrapper">
+    <!-- 검색은 기존 검색 결과 화면을 이용합니다. -->
+    <form class="category-search" method="get" th:action="@{/items}" role="search">
+        <input type="search" name="keyword" aria-label="물품 검색" placeholder="필요한 물건을 검색하세요">
+        <button type="submit">검색</button>
+    </form>
+    <nav class="sidebar-menu" aria-label="물품 카테고리"></nav>
     <div class="content-area stack">
         <div class="actions category-heading">
-            <h3>탐색</h3>
-            <button type="button"
-                    onclick="openModal();"
-                    class="btn"
-                    th:if="${headerMember != null}">새 상품 등록</button>
+            <div>
+                <h1 id="category-list-title">전체 물품</h1>
+                <p class="text-muted" id="item-list-status" aria-live="polite">물품을 불러오는 중입니다.</p>
+            </div>
+            <span class="category-sort-label">최근 등록순</span>
+            <a class="btn" th:href="@{/items/new}" th:if="${headerMember != null}">물품 등록</a>
         </div>
         <div id="itemList">
             <div id="emptyMessage" class="empty-state">
@@ -30,27 +37,7 @@
             </div>
         </div>
     </div>
-</div>
-<div id="productModal" class="modal-overlay">
-    <div class="modal-box">
-        <div class="item-register-form">
-            <label>선택 :</label>
-            <div class="actions category-select-row">
-                <select id="inputCategory"></select>
-            </div>
-
-            <input type="text" id="inputTitle" placeholder="상품 이름">
-            <input type="number" id="inputPrice" placeholder="가격 (숫자만)">
-            <textarea id="inputDescription" placeholder="상품 설명"></textarea>
-            <input type="file" id="inputFile" accept="image/*">
-
-            <div class="actions category-modal-actions">
-                <button type="button" onclick="createNewItem()" class="btn category-modal-button">등록하기</button>
-                <button type="button" onclick="closeModal()" class="btn btn-secondary category-modal-button">닫기</button>
-            </div>
-        </div>
-    </div>
-</div>
+</main>
 
 <script th:src="@{/js/item/item.js}" defer></script>
 <footer th:replace="~{fragments/footer :: footer}"></footer>

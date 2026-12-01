@@ -1,0 +1,15 @@
+/* 등록·수정 화면 전용 배치. 글꼴과 색상, 입력창과 버튼은 공통 CSS를 따릅니다. */
+.item-form-page { max-width: 960px; }
+.item-form-page form { padding: 28px; }
+.item-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.item-form-page label { display: block; min-width: 0; }
+.item-form-page input,
+.item-form-page select,
+.item-form-page textarea { width: 100%; margin-top: 8px; }
+.item-period { min-width: 0; border: 0; padding: 0; margin: 0; }
+.item-period legend { margin-bottom: 10px; font-weight: 600; }
+.item-form-page .item-form-actions { justify-content: flex-end; }
+@media (max-width: 600px) {
+    .item-form-row { grid-template-columns: 1fr; }
+    .item-form-page form { padding: 20px; }
+}

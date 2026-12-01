@@ -46,6 +46,7 @@ public class SecurityConfig {
                 // 등록, 수정, 삭제 등 앞의 공개 조회 규칙에 해당하지 않는 요청은 로그인이 필요합니다.
                 .requestMatchers("/reviews", "/reviews/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/items/add").authenticated()
+                .requestMatchers(HttpMethod.GET, "/items/new").authenticated()
                 .anyRequest().permitAll());
 
         // 일반 회원 요청은 CSRF 보호를 유지합니다. 개발용 H2 콘솔만 제외합니다.

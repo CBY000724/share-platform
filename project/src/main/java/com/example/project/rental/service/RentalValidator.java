@@ -1,6 +1,7 @@
 package com.example.project.rental.service;
 
 import com.example.project.member.entity.MemberEntity;
+import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.repository.MemberRepository;
 import com.example.project.rental.dto.RentalRequestDto;
 import com.example.project.rental.entity.RentalEntity;
@@ -21,6 +22,7 @@ public class RentalValidator {
     // 검증 관련 로직 클래스 (코드 간소화)
     private final MemberRepository memberRepository;
     private final RentalRepository rentalRepository;
+    private final ItemRepository itemRepository;
 
     // 대여신청서 수정 관련 검증
     @Transactional(readOnly = true)
@@ -87,6 +89,11 @@ public class RentalValidator {
              */
             throw new IllegalArgumentException("대여 시작일은 신청일 이후여야 합니다.");
         }
+
+        // 소유자가 정한 대여 가능 범위도 검사합니다. 기존 기간 미설정 물품은 제한하지 않습니다.
+        itemRepository.findById(itemId)
+                .orElseThrow(() -> new IllegalArgumentException("물품을 찾을 수 없습니다."))
+                .validateAvailability(startDate.toLocalDate(), endDate.toLocalDate());
 
         // 4. 이미 승인,대여중인 기간과 겹치지않게 함
         List<RentalEntity> overlappingRentals= rentalRepository.findOverlappingRentals(
