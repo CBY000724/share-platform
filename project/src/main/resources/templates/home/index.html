@@ -7,26 +7,10 @@
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/home/home.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
 </head>
 <body class="footer-layout home-page home-catalog-page">
-    <header class="home-header">
-        <div class="home-header-inner">
-            <a class="home-brand" th:href="@{/}">Sharing Platform<span>함께 쓰는 일상</span></a>
-            <div class="home-account" th:if="${member == null}">
-                <a th:href="@{/member/login}">로그인</a>
-                <a class="btn home-small-button" th:href="@{/member/signup}">회원가입</a>
-            </div>
-            <div class="home-account" th:unless="${member == null}">
-                <span class="home-greeting"><strong th:text="${member.name}"></strong>님</span>
-                <a th:href="@{/member/me}">마이페이지</a>
-                <a th:href="@{/member/me/favorites}">내 찜목록</a>
-                <a th:if="${member.role == 'ADMIN'}" th:href="@{/admin}">관리자</a>
-                <form method="post" th:action="@{/member/logout}">
-                    <button class="home-logout" type="submit">로그아웃</button>
-                </form>
-            </div>
-        </div>
-    </header>
+    <header th:replace="~{fragments/header :: header}"></header>
     <main class="home-main">
         <section class="home-hero" aria-labelledby="home-title">
             <div>
