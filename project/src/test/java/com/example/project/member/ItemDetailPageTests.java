@@ -83,4 +83,18 @@ class ItemDetailPageTests {
                 .andDo(result -> java.nio.file.Files.writeString(java.nio.file.Path.of("build/item-detail-preview.html"),
                         result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)));
     }
+    @Test void homeUsesSameHeaderForGuestsAndMembers() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/css/common/header.css")))
+                .andExpect(content().string(containsString("site-header-brand")))
+                .andExpect(content().string(not(containsString("home-header"))))
+                .andExpect(content().string(not(containsString("site-header-search"))))
+                .andExpect(content().string(containsString("회원가입")));
+        mvc.perform(get("/").with(user(owner.getUsername())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("소유자이름")))
+                .andExpect(content().string(containsString("로그아웃")))
+                .andExpect(content().string(not(containsString("회원가입"))));
+    }
 }
