@@ -197,6 +197,7 @@ function appendItems(items) {
         renderedItemIds.add(item.id);
         displayArea.appendChild(createItemCard(item));
     });
+    window.FavoriteButtons.refresh();
 }
 
 // 사용자 입력은 HTML 문자열로 합치지 않고 textContent로 표시합니다.
@@ -204,9 +205,10 @@ function createItemCard(item) {
     const price = item.price == null
         ? "가격 문의"
         : Number(item.price).toLocaleString() + "원";
-    const card = document.createElement("a");
-    card.className = "item-card-box";
-    card.href = "/items/item/" + item.id;
+    const card = document.createElement("article");
+    card.className = "item-card-box favorite-card";
+    const link = document.createElement("a");
+    link.href = "/items/item/" + item.id;
     const image = document.createElement(item.imageUrl ? "img" : "span");
     image.className = "item-card-image";
     if (item.imageUrl) {
@@ -229,7 +231,16 @@ function createItemCard(item) {
     priceLabel.className = "item-card-price";
     priceLabel.textContent = price + (item.price == null ? "" : " / 대여");
     content.append(category, title, priceLabel);
-    card.append(image, content);
+    link.append(image, content);
+    const heart = document.createElement("button");
+    heart.type = "button";
+    heart.className = "favorite-heart";
+    heart.dataset.favoriteId = item.id;
+    if (item.ownerId != null) heart.dataset.ownerId = item.ownerId;
+    heart.setAttribute("aria-label", "찜하기");
+    heart.setAttribute("aria-pressed", "false");
+    heart.textContent = "♡";
+    card.append(link, heart);
     return card;
 }
 

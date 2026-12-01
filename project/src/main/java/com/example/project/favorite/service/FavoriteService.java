@@ -30,6 +30,10 @@ public class FavoriteService {
         return favoriteRepository.existsByMemberIdAndItemId(findMember(username).getId(), itemId);
     }
 
+    public List<Long> getFavoriteItemIds(String username) {
+        return favoriteRepository.findItemIdsByMemberId(findMember(username).getId());
+    }
+
     public void addFavorite(String username, Long itemId) {
         MemberEntity member = findMember(username);
         ItemEntity item = itemRepository.findById(itemId)

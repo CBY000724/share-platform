@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/home/home.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
 <body class="footer-layout home-page home-catalog-page">
     <header th:replace="~{fragments/header :: header}"></header>
@@ -46,8 +47,8 @@
             <p class="empty-state" th:if="${#lists.isEmpty(recentItems)}">아직 등록된 물품이 없습니다.</p>
             <!-- 카드 수는 서버에서 4개로 제한하고, 한 줄 배치는 home.css에서 처리합니다. -->
             <div class="home-recent-grid">
-                <a class="home-product" th:each="item : ${recentItems}"
-                   th:href="@{/items/item/{id}(id=${item.id})}">
+                <article class="home-product favorite-card" th:each="item : ${recentItems}">
+                    <a th:href="@{/items/item/{id}(id=${item.id})}">
                     <div class="home-product-image">
                         <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
                              th:src="${item.imageUrl}" th:alt="${item.title}">
@@ -57,10 +58,13 @@
                     <h3 th:text="${item.title}">물품 이름</h3>
                     <p><strong th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') : '0'}">12,000</strong>원
                         <span class="text-muted">/ 대여</span></p>
-                </a>
+                    </a>
+                    <button th:replace="~{fragments/favorite :: heart(${item.id}, ${item.ownerId})}"></button>
+                </article>
             </div>
         </section>
     </main>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/favorite :: script}"></th:block>
 </body>
 </html>

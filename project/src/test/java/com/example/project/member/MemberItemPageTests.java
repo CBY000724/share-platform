@@ -72,7 +72,7 @@ class MemberItemPageTests {
         mvc.perform(get("/member/me").with(user(owner.getUsername())))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/member/me/items\"")))
-                .andExpect(content().string(containsString("href=\"/member/me/favorites\"")));
+                .andExpect(content().string(containsString("href=\"/member/me#favorites\"")));
     }
 
     @Test void linkedFavoritePageShowsSavedFavorite() throws Exception {
