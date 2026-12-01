@@ -9,6 +9,9 @@ import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.http.HttpStatus;
@@ -24,6 +27,8 @@ import java.util.Optional;
 @RequestMapping("/reviews")
 @RequiredArgsConstructor
 public class ReviewViewController {
+
+    private static final int PAGE_SIZE = 10;
 
     private final ReviewService reviewService;
     private final ItemService itemService;
@@ -81,9 +86,11 @@ public class ReviewViewController {
     }
 
     @GetMapping("/my")
-    public String myReviews(Principal principal, Model model) {
+    public String myReviews(@RequestParam(name = "page", defaultValue = "1") int page,
+                            Principal principal, Model model) {
         model.addAttribute("myReviewList", true);
-        return showReviews(reviewService.getMyReviews(principal.getName()), model);
+        return showReviewPage(reviewService.getMyReviews(principal.getName(), pageRequest(page, Sort.Direction.DESC)),
+                "/reviews/my", model);
     }
 
     @GetMapping("/my/{id}")
@@ -130,8 +137,8 @@ public class ReviewViewController {
 
     // 전체 후기 목록과 단건 화면에서 같은 후기 카드를 사용합니다.
     @GetMapping
-    public String allReviews(Model model) {
-        return showReviews(reviewService.getAllReviews(), model);
+    public String allReviews(@RequestParam(name = "page", defaultValue = "1") int page, Model model) {
+        return showReviewPage(reviewService.getAllReviews(pageRequest(page, Sort.Direction.ASC)), "/reviews", model);
     }
 
     @GetMapping("/{id}")
@@ -142,7 +149,8 @@ public class ReviewViewController {
     }
 
     @GetMapping("/items/{itemId}")
-    public String reviewListByItem(@PathVariable Long itemId, Model model) {
+    public String reviewListByItem(@PathVariable Long itemId,
+                                   @RequestParam(name = "page", defaultValue = "1") int page, Model model) {
         // 후기가 없는 물품도 이름을 표시할 수 있도록 물품을 직접 조회합니다.
         try {
             model.addAttribute("itemTitle", itemService.findById(itemId).getTitle());
@@ -150,7 +158,24 @@ public class ReviewViewController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "물품을 찾을 수 없습니다.", error);
         }
         model.addAttribute("itemId", itemId);
-        return showReviews(reviewService.getReviewsByItem(itemId), model);
+        return showReviewPage(reviewService.getReviewsByItem(itemId, pageRequest(page, Sort.Direction.ASC)),
+                "/reviews/items/" + itemId, model);
+    }
+
+    private PageRequest pageRequest(int page, Sort.Direction direction) {
+        if (page < 1 || page > Integer.MAX_VALUE / PAGE_SIZE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "페이지 번호를 확인해 주세요.");
+        }
+        return PageRequest.of(page - 1, PAGE_SIZE, Sort.by(direction, "id"));
+    }
+
+    private String showReviewPage(Page<ReviewResponse> page, String path, Model model) {
+        if (page.getNumber() > 0 && page.isEmpty()) {
+            return "redirect:" + path + "?page=" + Math.max(1, page.getTotalPages());
+        }
+        model.addAttribute("reviewPage", page);
+        model.addAttribute("reviewPagePath", path);
+        return showReviews(page.getContent(), model);
     }
 
     private String showReviews(List<ReviewResponse> reviews, Model model) {

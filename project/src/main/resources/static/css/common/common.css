@@ -176,6 +176,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
     outline: 3px solid var(--color-primary);
     outline-offset: 3px;
 }
+.list-pagination {
+    justify-content: center;
+    gap: var(--space-unit);
+    margin: 0;
+}
+
+.list-pagination [aria-current="page"] { cursor: default; }
 
 /* button 기본 적용, 링크는 class="btn"으로 사용 */
 button, .btn {
