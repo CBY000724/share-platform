@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="assets">
+        <meta name="_csrf" th:content="${_csrf.token}">
+        <meta name="_csrf_header" th:content="${_csrf.headerName}">
+        <meta name="favorite-member-id" th:content="${headerMember != null ? headerMember.id : ''}">
+        <link rel="stylesheet" th:href="@{/css/favorite/favorite-button.css}">
+    </th:block>
+</head>
+<body>
+    <!-- 링크와 하트를 나란한 요소로 두어 하트를 눌러도 상세 화면으로 이동하지 않습니다. -->
+    <button th:fragment="heart(itemId, ownerId)" type="button" class="favorite-heart"
+            th:attr="data-favorite-id=${itemId},data-owner-id=${ownerId}"
+            aria-label="찜하기" aria-pressed="false">♡</button>
+    <th:block th:fragment="script">
+        <p id="favorite-notice" class="favorite-notice" role="status" aria-live="polite" hidden></p>
+        <script th:src="@{/js/member/favorites.js}" defer></script>
+    </th:block>
+</body>
+</html>

@@ -2,8 +2,6 @@
 <html xmlns:th="http://thymeleaf.org" lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sharing Platform</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
@@ -11,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/item/Item.css}">
     <link rel="stylesheet" th:href="@{/css/item/category-page.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
 <body class="bg-white category-page">
 <header th:replace="~{fragments/header :: header}"></header>
@@ -39,6 +38,7 @@
     </div>
 </main>
 
+<th:block th:replace="~{fragments/favorite :: script}"></th:block>
 <script th:src="@{/js/item/item.js}" defer></script>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>

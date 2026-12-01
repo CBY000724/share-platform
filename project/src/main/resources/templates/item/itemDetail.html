@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/item/item-detail.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
 <body class="footer-layout item-detail-page">
 <header th:replace="~{fragments/header :: header}"></header>
@@ -76,17 +77,15 @@
             <div class="detail-booking-actions" th:unless="${owner}">
                 <a class="btn btn-block" th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청하기</a>
                 <a class="btn btn-outline btn-block" th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
-                <form th:if="${favorite == false}" method="post" th:action="@{/member/me/favorites/{itemId}(itemId=${item.id})}">
-                    <button class="btn btn-outline btn-block" type="submit">♡ 찜하기</button>
-                </form>
-                <form th:if="${favorite == true}" method="post" th:action="@{/member/me/favorites/{itemId}/delete(itemId=${item.id})}">
-                    <button class="btn btn-outline btn-block" type="submit">♥ 찜 해제</button>
-                </form>
+                <button th:if="${favorite != null}" class="btn btn-outline btn-block" type="button"
+                        th:attr="data-favorite-id=${item.id},data-owner-id=${item.member != null ? item.member.id : null}"
+                        th:aria-pressed="${favorite}" th:text="${favorite ? '♥ 찜 해제' : '♡ 찜하기'}">♡ 찜하기</button>
             </div>
             <p class="badge badge-active" th:if="${owner}">내가 등록한 물품입니다</p>
         </aside>
     </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/favorite :: script}"></th:block>
 </body>
 </html>

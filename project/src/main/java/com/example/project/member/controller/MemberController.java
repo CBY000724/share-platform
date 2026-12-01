@@ -31,6 +31,7 @@ public class MemberController {
     private final MemberService service;
     private final RentalSelectService rentalSelectService;
     private final CategoryService categoryService;
+    private final com.example.project.favorite.service.FavoriteService favoriteService;
 
     // 1. 회원가입
 
@@ -88,6 +89,7 @@ public class MemberController {
         // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
         List<MemberReviewDto> myReviews = service.findMyReviews(id);
         model.addAttribute("myReviews", myReviews);
+        model.addAttribute("favoriteItems", favoriteService.getFavorites(member.getUsername(), null));
 
         // 내가 빌린 물품 간략하게 조회
         model.addAttribute("borrowerRequest",rentalSelectService.getAllRequestList(member.getUsername()));

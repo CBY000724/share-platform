@@ -19,6 +19,9 @@ public interface FavoriteRepository extends JpaRepository<FavoriteEntity, Long> 
 
     boolean existsByMemberIdAndItemId(Long memberId, Long itemId);
 
+    @Query("select f.item.id from FavoriteEntity f where f.member.id = :memberId")
+    List<Long> findItemIdsByMemberId(@Param("memberId") Long memberId);
+
     @Modifying
     @Query("delete from FavoriteEntity f where f.member.id = :memberId and f.item.id = :itemId")
     void deleteFavorite(@Param("memberId") Long memberId, @Param("itemId") Long itemId);
