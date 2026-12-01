@@ -1,4 +1,4 @@
-// 1. 로그인 정보·CSRF 토큰과 찜한 물품 번호를 공통으로 관리합니다.
+// 1. 로그인 정보·찜 목록 준비와 안내·버튼 갱신
 (() => {
     const memberId = document.querySelector('meta[name="favorite-member-id"]').content;
     const token = document.querySelector('meta[name="_csrf"]').content;
@@ -16,7 +16,6 @@
         noticeTimer = setTimeout(() => { notice.hidden = true; }, 3500);
     }
 
-    // 무한스크롤로 새 카드가 생겨도 이 함수로 하트 상태를 맞춥니다.
     function refreshButtons() {
         document.querySelectorAll("[data-favorite-id]").forEach(button => {
             const id = button.dataset.favoriteId;
@@ -30,7 +29,7 @@
         });
     }
 
-    // 2. 처음 열었을 때 DB에 저장된 찜 상태를 읽습니다.
+    // 2. 화면을 열면 서버에서 내 찜 목록 조회
     if (memberId) {
         fetch("/member/me/favorites/api", {headers: {Accept: "application/json"}})
             .then(response => {
@@ -41,7 +40,7 @@
             .catch(error => { showNotice(error.message); });
     }
 
-    // 3. 서버 저장이 성공한 뒤에만 버튼과 마이페이지 목록을 바꿉니다.
+    // 3. 하트 클릭 → 서버에 등록·해제 요청 → 화면 반영
     document.addEventListener("click", event => {
         const button = event.target.closest("[data-favorite-id]");
         if (!button) return;
@@ -76,6 +75,7 @@
             .finally(() => { pendingIds.delete(id); refreshButtons(); });
     });
 
+    // 4. 마이페이지 찜 개수·빈 목록 안내 갱신과 외부 호출 연결
     function updateMypageCount() {
         const panel = document.getElementById("favorites");
         if (!panel) return;
