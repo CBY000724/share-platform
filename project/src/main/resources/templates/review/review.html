@@ -11,24 +11,26 @@
 </head>
 <body class="footer-layout">
 <header th:replace="~{fragments/header :: header}"></header>
-<main class="container review-page review-form-page">
-    <header class="review-heading">
-        <p class="review-label" th:text="${reviewId != null ? '내 후기 관리' : '물품 후기'}">물품 후기</p>
-        <h1 th:text="${reviewId != null ? '후기 수정하기' : '후기 작성하기'}">후기 작성하기</h1>
-        <p class="text-muted" th:text="${reviewId != null ? '작성한 후기의 평점과 내용을 수정할 수 있어요.' : '빌린 물품은 어땠나요? 다음 이용자에게 경험을 공유해 주세요.'}">빌린 물품은 어땠나요? 다음 이용자에게 경험을 공유해 주세요.</p>
-    </header>
+<main class="container stack review-form-page" th:classappend="${reviewId != null} ? 'review-edit-page' : ''">
+    <h1 th:if="${reviewId != null}" class="review-form-title">후기 수정하기</h1>
     <div class="card card-rounded stack">
-
+        <h1 th:if="${reviewId == null}" class="review-form-title text-center">후기 작성하기</h1>
         <div th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></div>
 
-        <div class="review-item card-rounded" th:if="${itemTitle != null}">
-            <span class="text-muted">대여한 물품</span>
-            <strong th:text="${itemTitle}">물품명</strong>
-        </div>
-        <!-- Thymeleaf의 POST 폼에 Spring Security가 CSRF 토큰을 추가합니다. -->
         <form class="stack" method="post"
               th:action="${reviewId != null} ? @{/reviews/{id}/edit(id=${reviewId})} : @{/reviews}">
             <input th:if="${reviewId == null}" type="hidden" name="rentalId" th:value="${rentalId}">
+
+            <div class="review-field" th:if="${itemTitle != null}">
+                <th:block th:if="${reviewId == null}">
+                    <label for="review-item-title">물품명</label>
+                    <input id="review-item-title" type="text" th:value="${itemTitle}" readonly>
+                </th:block>
+                <th:block th:if="${reviewId != null}">
+                    <strong>물품명</strong>
+                    <span th:text="${itemTitle}">물품명</span>
+                </th:block>
+            </div>
 
             <div class="review-field">
                 <label for="rating">평점</label>
@@ -55,6 +57,5 @@
     </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
-
 </body>
 </html>
