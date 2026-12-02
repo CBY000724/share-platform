@@ -70,6 +70,7 @@
             .finally(() => { pendingIds.delete(id); refreshButtons(); });
     });
 
+    // 4. 무한스크롤로 추가된 물품의 하트 상태를 갱신할 수 있도록 연결
     window.FavoriteButtons = {refresh: refreshButtons};
     refreshButtons();
 })();
