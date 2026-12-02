@@ -1,12 +1,13 @@
 /* 내 등록 물품 전용 배치. 글꼴·색상·버튼은 공통 CSS를 사용합니다. */
-.my-items-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
-.my-items-heading p { margin: 0 0 8px; font-size: 13px; }
+/* 대여 관리의 목록 영역과 동일하게 제목과 소제목 사이를 32px로 맞춥니다. */
+.my-items-heading { position: relative; padding-right: 160px; margin-bottom: 32px; }
+.my-items-heading > .btn { position: absolute; top: 0; right: 0; }
 .my-items-heading h1 { margin: 0; }
-.my-items-categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding-bottom: 24px; border-bottom: 1px solid var(--color-border); }
+.my-items-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.my-items-count h2 { margin: 0; }
+.my-items-categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
 .my-items-page .my-items-categories .btn { min-height: 36px; padding: 6px 12px; font-size: 13px; background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
 .my-items-page .my-items-categories .btn[aria-current="page"] { background: var(--color-primary); color: var(--color-surface); border-color: var(--color-primary); }
-.my-items-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0 16px; font-size: 13px; }
-.my-items-summary p { margin: 0; }
 .my-items-content { min-width: 0; }
 /* 상단 제목·구분선과 같은 너비를 사용하고 넓은 화면에서는 4열로 배치합니다. */
 .my-items-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; }
@@ -33,4 +34,8 @@
 @media (max-width: 900px) { .my-items-grid { grid-template-columns: minmax(0, 1fr); } }
 /* 모바일에서는 사이드바가 위로 이동하므로 다시 2열을 사용할 수 있습니다. */
 @media (max-width: 760px) { .my-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .my-items-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+    .my-items-heading { padding-right: 0; }
+    .my-items-heading > .btn { position: static; margin-top: 16px; }
+    .my-items-grid { grid-template-columns: minmax(0, 1fr); }
+}
