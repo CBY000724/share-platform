@@ -1,7 +1,6 @@
 package com.example.project.favorite.controller;
 
 import com.example.project.item.service.CategoryService;
-import com.example.project.item.entity.ItemEntity;
 import com.example.project.favorite.service.FavoriteService;
 import com.example.project.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +9,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
-import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -22,25 +20,11 @@ public class FavoriteController {
 
     @GetMapping
     public String list(@RequestParam(required = false) Long categoryId, Principal principal, Model model) {
-        return filterPage(categoryId, principal, model);
-    }
-
-    @GetMapping(value = "/items", params = "view=html")
-    public String filterPage(@RequestParam(name = "categoryId", required = false) Long categoryId,
-                             Principal principal, Model model) {
         model.addAttribute("headerMember", memberService.findByUsername(principal.getName()));
         model.addAttribute("items", favoriteService.getFavorites(principal.getName(), categoryId));
         model.addAttribute("categories", categoryService.findAllCategories());
         model.addAttribute("selectedCategoryId", categoryId);
         return "favorite/myFavorites";
-    }
-
-    @GetMapping(value = "/items", params = "!view", produces = "application/json")
-    @ResponseBody
-    public List<Long> filter(@RequestParam(name = "categoryId", required = false) Long categoryId, Principal principal) {
-        return favoriteService.getFavorites(principal.getName(), categoryId).stream()
-                .map(ItemEntity::getId)
-                .toList();
     }
 
     @PostMapping("/{itemId}")
