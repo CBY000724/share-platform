@@ -35,6 +35,12 @@
                 <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
                 <div class="detail"><span>대여 시작 희망</span><strong th:text="${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
                 <div class="detail"><span>대여 종료 희망</span><strong th:text="${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                <!--/* [추가] 소유자 상세 화면에서도 대여 일수와 총 대여 금액(결제 완료 / 결제 요청 / 예상 금액)을 확인할 수 있게 합니다. */-->
+                <div class="detail" th:if="${detail.rentalDays > 0}"><span>대여 일수</span><strong th:text="|${detail.rentalDays}일|">0일</strong></div>
+                <div class="detail" th:if="${detail.totalAmount != null}">
+                    <span th:text="${detail.paymentConfirmed ? '결제 완료 금액' : (detail.paymentFixed ? '결제 요청 금액' : '예상 대여 금액')}">대여 금액</span>
+                    <strong th:text="${detail.paymentFixed or detail.dailyPrice == null} ? |${#numbers.formatInteger(detail.totalAmount, 0, 'COMMA')}원| : |${#numbers.formatInteger(detail.totalAmount, 0, 'COMMA')}원 (1일 ${#numbers.formatInteger(detail.dailyPrice, 0, 'COMMA')}원 × ${detail.rentalDays}일)|">0원</strong>
+                </div>
             </div>
             <div class="message-box">
                 <span>신청 내용</span>

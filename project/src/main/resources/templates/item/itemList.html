@@ -33,8 +33,9 @@
                      class="item-card-image">
                 <div class="item-card-content">
                     <p class="item-card-title" th:text="${item.title}">상품 이름</p>
+                    <!--/* [변경] 목록 카드에서도 1일 대여료 기준임을 함께 표시합니다. */-->
                     <p class="item-card-price"
-                       th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}">0원</p>
+                       th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원 / 1일' : '가격 문의'}">0원 / 1일</p>
                 </div>
               </a>
               <button th:replace="~{fragments/favorite :: heart(${item.id}, ${item.member != null ? item.member.id : null})}"></button>

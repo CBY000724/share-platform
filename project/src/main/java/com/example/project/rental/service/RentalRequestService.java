@@ -53,6 +53,14 @@ public class RentalRequestService {
         // itemId=request.getItemId();
         rentalValidator.validatorRentalPeriod(itemId,request);
 
+        // [추가] 신청 저장 전에 "1일 대여료 × 대여 일수"가 결제 가능한 금액(int) 범위 안인지 미리 검사합니다.
+        // 만약 비정상적으로 긴 기간과 높은 금액이 곱해져 범위를 넘으면, 승인 시점이 아니라 신청 시점에 바로 안내합니다.
+        RentalEntity.calculateTotalAmount(
+                item.getPrice(),
+                request.getRentalStartDate(),
+                request.getRentalEndDate()
+        );
+
         RentalEntity rentalEntity=new RentalEntity(
                 member,
                 item,
@@ -95,6 +103,13 @@ public class RentalRequestService {
         // 대여 신청 시 대여기간 설정 관련 검증
         Long itemId = rental.getItem().getId();
         rentalValidator.validatorRentalPeriod(itemId,request);
+
+        // [추가] 수정된 대여 기간으로도 "1일 대여료 × 대여 일수"가 결제 가능한 금액 범위 안인지 미리 검사합니다.
+        RentalEntity.calculateTotalAmount(
+                rental.getItem().getPrice(),
+                request.getRentalStartDate(),
+                request.getRentalEndDate()
+        );
 
         rental.updateRequest(
                 request.getRentalStartDate(),

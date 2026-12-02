@@ -70,7 +70,7 @@ document.querySelectorAll(".mypage-status-filter").forEach(filterBar => {
         });
     });
 });
-// 5. 프로필 변경은 별도 화면 이동 없이 모달로 엽니다. 저장은 기존 POST 폼이 처리합니다.
+// 6. 프로필 변경은 별도 화면 이동 없이 모달로 엽니다. 저장은 기존 POST 폼이 처리합니다.
 const profileImageModal = document.getElementById("profile-image-modal");
 const profileImageOpen = document.getElementById("profile-image-open");
 const profileImageClose = document.getElementById("profile-image-close");

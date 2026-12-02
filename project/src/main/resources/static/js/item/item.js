@@ -229,7 +229,8 @@ function createItemCard(item) {
     title.textContent = item.title;
     const priceLabel = document.createElement("p");
     priceLabel.className = "item-card-price";
-    priceLabel.textContent = price + (item.price == null ? "" : " / 대여");
+    // [변경] 물품 가격이 1일 대여료 기준임을 카드 목록에도 통일해 표시합니다.
+    priceLabel.textContent = price + (item.price == null ? "" : " / 1일");
     content.append(category, title, priceLabel);
     link.append(image, content);
     const heart = document.createElement("button");

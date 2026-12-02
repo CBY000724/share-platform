@@ -28,7 +28,8 @@
         <label>상품 이름
             <input type="text" th:field="*{title}" maxlength="255" required>
         </label>
-        <label>가격
+        <!--/* [변경] 수정 화면에서도 입력 금액이 1일 기준 대여료임을 명확히 표시합니다. */-->
+        <label>대여료 (원 / 1일)
             <input type="number" th:field="*{price}" min="100" max="2147483647" required>
         </label>
         <label>상품 설명

@@ -58,7 +58,8 @@
             <h1 id="item-title" th:text="${item.title}">물품명</h1>
             <p class="detail-price">
                 <strong th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') : '가격 문의'}">12,000</strong><span th:if="${item.price != null}">원</span>
-                <span class="text-muted">/ 1회 대여</span>
+                <!--/* [변경] 물품 가격이 1일 대여료임을 명확히 안내합니다. (대여 신청 시 선택한 일수만큼 곱해짐) */-->
+                <span class="text-muted" th:if="${item.price != null}">/ 1일</span>
             </p>
             <div class="detail-owner">
                 <div>
