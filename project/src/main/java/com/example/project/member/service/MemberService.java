@@ -196,7 +196,7 @@ public class MemberService {
         repository.save(member);
     }
 
-    // 6. 마이페이지의 내 활동 조회
+    // 6. 내 등록 물품 조회
 
     // Controller가 확인한 로그인 회원 번호로 등록 물품을 최신 번호순으로 조회합니다.
     @Transactional(readOnly = true)
