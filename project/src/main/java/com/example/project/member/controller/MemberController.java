@@ -1,14 +1,12 @@
 package com.example.project.member.controller;
 
-import com.example.project.rental.service.*;
 import com.example.project.item.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpSession;
 import com.example.project.member.security.MemberLoginSuccessHandler;
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
-import com.example.project.member.dto.MemberReviewDto;
-import java.util.List;
+import com.example.project.member.dto.MemberSignupDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,9 +27,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 @RequestMapping("/member")
 public class MemberController {
     private final MemberService service;
-    private final RentalSelectService rentalSelectService;
     private final CategoryService categoryService;
-    private final com.example.project.favorite.service.FavoriteService favoriteService;
 
     // 1. 회원가입
 
@@ -43,17 +39,10 @@ public class MemberController {
 
     // 가입 입력값을 Service에 전달하고 성공·오류 메시지를 다음 화면에 한 번 표시합니다.
     @PostMapping("/signup")
-    public String signup(@RequestParam String username, @RequestParam String password,
-                         @RequestParam(defaultValue = "") String passwordConfirm,
-                         @RequestParam String name, @RequestParam String email,
-                         @RequestParam(defaultValue = "") String postcode,
-                         @RequestParam(defaultValue = "") String roadAddress,
-                         @RequestParam(defaultValue = "") String detailAddress,
-                         RedirectAttributes flash) {
+    public String signup(@ModelAttribute MemberSignupDto form, RedirectAttributes flash) {
         try {
             // 누락된 주소도 Service에서 검사하여 가입 화면에 오류 메시지로 안내합니다.
-            service.signup(username, password, passwordConfirm, name, email,
-                    postcode, roadAddress, detailAddress);
+            service.signup(form);
         } catch (IllegalArgumentException e) {
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/member/signup";
@@ -75,26 +64,24 @@ public class MemberController {
 
     // 3. 마이페이지와 내 등록 물품 조회
 
-    // 로그인 회원을 기준으로 회원 정보·후기·대여 요약 목록을 Model에 담아 마이페이지에 전달합니다.
+    // 로그인 회원 정보를 Model에 담아 내 정보 화면에 전달합니다.
     @GetMapping("/me")
-    public String me(Principal principal, Model model) {
+    public String me(@RequestParam(defaultValue = "profile") String tab,
+                     Principal principal, Model model) {
         if (principal == null) {
             return "redirect:/member/login";
         }
-        // 로그인 아이디로 회원을 한 번만 조회합니다.
+        // 이전 후기 메뉴 주소도 기존 후기 목록으로 연결합니다.
+        if (tab.equals("reviews")) {
+            return "redirect:/reviews/my";
+        }
+        if (tab.equals("favorites")) {
+            return "redirect:/member/me/favorites";
+        }
         MemberEntity member = service.findByUsername(principal.getName());
-        Long id = member.getId();
         model.addAttribute("member", member);
         model.addAttribute("headerMember", member);
-        // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
-        List<MemberReviewDto> myReviews = service.findMyReviews(id);
-        model.addAttribute("myReviews", myReviews);
-        model.addAttribute("favoriteItems", favoriteService.getFavorites(member.getUsername(), null));
 
-        // 내가 빌린 물품 간략하게 조회 (대기 포함 전체 상태)
-        model.addAttribute("borrowerRentals",rentalSelectService.getAllRentalList(member.getUsername(),null));
-        // 나에게 들어온 대여신청 간략하게 조회 (대기 포함 전체 상태)
-        model.addAttribute("lenderRentals",rentalSelectService.getAllLenderRentalList(member.getUsername(),null));
         return "member/me";
     }
 
@@ -152,8 +139,9 @@ public class MemberController {
 
     // 기존 확인 기록을 지우고 현재 비밀번호 입력 화면을 보여 줍니다.
     @GetMapping("/me/password/verify")
-    public String passwordVerifyForm(HttpSession session) {
+    public String passwordVerifyForm(HttpSession session, Principal principal, Model model) {
         clearPasswordVerification(session);
+        model.addAttribute("headerMember", service.findByUsername(principal.getName()));
         return "member/password-verify";
     }
 
@@ -178,7 +166,7 @@ public class MemberController {
 
     // 확인 기록이 유효할 때만 새 비밀번호 화면을 보여 줍니다. 만료되면 재확인 화면으로 보냅니다.
     @GetMapping("/me/password")
-    public String passwordForm(Principal principal, HttpSession session, RedirectAttributes flash) {
+    public String passwordForm(Principal principal, HttpSession session, RedirectAttributes flash, Model model) {
         Long id = memberId(principal);
         if (id == null) return "redirect:/member/login";
         if (!hasPasswordVerification(session, id)) {
@@ -192,6 +180,7 @@ public class MemberController {
             clearPasswordVerification(session);
             return "redirect:/member/me/password/verify";
         }
+        model.addAttribute("headerMember", service.findByUsername(principal.getName()));
         return "member/password";
     }
 

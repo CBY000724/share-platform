@@ -7,73 +7,106 @@
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link th:if="${myReviewList == true}" rel="stylesheet" th:href="@{/css/member/mypage.css}">
     <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
-<body class="footer-layout">
+<body class="footer-layout" th:classappend="${myReviewList == true} ? 'mypage-screen' : null">
 <header th:replace="~{fragments/header :: header}"></header>
-<main class="container review-page stack" th:classappend="${detail == true} ? 'review-detail-page' : ''">
-    <header class="review-heading">
-        <p class="review-label" th:text="${myReviewList == true ? '내 후기 관리' : '물품 이용 후기'}">물품 이용 후기</p>
-        <div class="review-summary">
-            <h1 th:if="${detail == true}">후기 상세</h1>
-            <h1 th:if="${myReviewList == true}">내가 작성한 후기</h1>
-            <h1 th:if="${detail != true and myReviewList != true}" th:text="${itemId != null ? itemTitle + '의 이용 후기' : '전체 물품 이용 후기'}">전체 후기 목록</h1>
-            <span class="text-muted" th:unless="${detail == true}" th:text="|후기 ${reviewPage.totalElements}건|">후기 0건</span>
-        </div>
-        <nav th:if="${itemId != null}" class="review-context-nav" aria-label="후기 탐색">
-            <a th:href="@{/items/item/{id}(id=${itemId})}">물품 상세로 돌아가기</a>
-        </nav>
-        <p class="text-muted" th:if="${myReviewList == true}">여러 물품에 내가 작성한 후기를 모아 보고 관리할 수 있어요.</p>
-        <p class="text-muted" th:if="${itemId == null and detail != true and myReviewList != true}">물품을 빌려 본 이용자들의 경험을 확인해 보세요.</p>
-    </header>
+<main class="container review-page" th:classappend="${myReviewList == true} ? 'mypage' : null">
+    <div th:class="${myReviewList == true ? 'mypage-layout' : null}">
+        <th:block th:if="${myReviewList == true}">
+            <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'reviews')}"></aside>
+        </th:block>
+        <div class="stack review-section">
+            <header class="stack review-heading">
+                <a th:if="${itemId != null}" th:href="@{/items/item/{id}(id=${itemId})}">← 물품 상세로 돌아가기</a>
+                <th:block th:if="${detail == true and !#lists.isEmpty(reviews)}">
+                    <a th:with="firstReview=${reviews[0]}"
+                       th:href="${headerMember != null and headerMember.id == firstReview.memberId}
+                           ? @{/reviews/my} : @{/reviews/items/{id}(id=${firstReview.itemId})}"
+                       th:text="${headerMember != null and headerMember.id == firstReview.memberId}
+                           ? '← 내 후기 목록으로 돌아가기' : '← 물품 후기 목록으로 돌아가기'">← 후기 목록으로 돌아가기</a>
+                </th:block>
+                <div class="actions review-heading-row">
+                    <h1 th:if="${detail == true}">후기 상세</h1>
+                    <h1 th:if="${myReviewList == true}">내가 작성한 후기</h1>
+                    <h1 th:if="${detail != true and myReviewList != true}"
+                        th:text="${itemId != null ? itemTitle + '의 이용 후기' : '전체 물품 이용 후기'}">전체 후기 목록</h1>
+                    <span class="text-muted" th:unless="${detail == true}"
+                          th:text="|후기 ${reviewPage.totalElements}건|">후기 0건</span>
+                </div>
+                <p class="text-muted" th:if="${myReviewList == true}">여러 물품에 내가 작성한 후기를 모아 보고 관리할 수 있어요.</p>
+            </header>
 
-    <p th:if="${message != null}" th:text="${message}" class="alert alert-success" role="status"></p>
+            <p th:if="${message != null}" th:text="${message}" class="alert alert-success" role="status"></p>
 
-    <section th:if="${#lists.isEmpty(reviews)}" class="card card-rounded review-empty text-center">
-        <h2 th:text="${myReviewList == true ? '아직 작성한 후기가 없어요' : '아직 등록된 후기가 없어요'}">아직 등록된 후기가 없어요</h2>
-        <p class="text-muted" th:if="${myReviewList == true}">반납을 마친 물품의 대여 상세에서 후기를 작성할 수 있어요.</p>
-        <p class="text-muted" th:unless="${myReviewList == true}">아직 이용자가 남긴 후기가 없습니다.</p>
-    </section>
+            <section th:if="${#lists.isEmpty(reviews)}" class="empty-state card-rounded">
+                <h2 th:text="${myReviewList == true ? '아직 작성한 후기가 없어요' : '아직 등록된 후기가 없어요'}">아직 등록된 후기가 없어요</h2>
+                <p th:if="${myReviewList == true}">반납을 마친 물품의 대여 상세에서 후기를 작성할 수 있어요.</p>
+            </section>
 
-    <article th:each="review : ${reviews}" th:with="showRental=${myReviewList == true},
-                           ownReview=${headerMember != null and headerMember.id == review.memberId}" class="card card-rounded stack">
-        <header class="review-card-header">
-            <div class="review-score">
-                <span class="review-stars" th:if="${review.rating >= 1 and review.rating <= 5}" role="img" th:attr="aria-label=${'평점 ' + review.rating + ' / 5'}"
-                      th:text="${'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}">★★★★★</span>
-                <span class="text-muted" th:if="${review.rating < 1 or review.rating > 5}">평점 표시 불가</span>
-                <small class="review-rental-period"
-                       th:if="${review.rentalStartDate != null and review.rentalEndDate != null}"
-                       th:text="|대여 기간 ${#temporals.format(review.rentalStartDate, 'yyyy.MM.dd')} ~ ${#temporals.format(review.rentalEndDate, 'yyyy.MM.dd')}|"></small>
-            </div>
-            <strong th:if="${showRental}" th:text="${review.itemTitle}">대여한 물품명</strong>
-            <strong th:unless="${showRental}" th:classappend="${ownReview} ? 'review-author-own' : ''" th:text="${review.memberName}">작성자명</strong>
-        </header>
-        <a th:if="${detail == true}" class="review-item review-item-preview card-rounded"
-           th:href="@{/items/item/{id}(id=${review.itemId})}"
-           th:with="hasImage=${!#strings.isEmpty(review.itemImageUrl)}">
-            <img th:if="${hasImage}" class="review-item-thumbnail"
-                 th:src="${review.itemImageUrl}" th:alt="${review.itemTitle}" width="88" height="66">
-            <span th:unless="${hasImage}" class="review-item-thumbnail review-item-no-photo">사진 없음</span>
-            <strong th:text="${review.itemTitle}">물품 이름</strong>
-        </a>
-        <p class="review-content" th:text="${review.content}">후기 내용이 들어갑니다.</p>
-        <div class="actions" th:unless="${detail == true}">
-            <a class="btn btn-outline" th:href="@{/reviews/{id}(id=${review.id})}">후기 상세 보기</a>
+            <article th:each="review : ${reviews}" class="card card-rounded review-card"
+                     th:classappend="${detail == true} ? 'stack review-detail-card' : 'review-list-card'"
+                     th:with="ownReview=${headerMember != null and headerMember.id == review.memberId},
+                              rentalPeriod=${review.rentalStartDate != null and review.rentalEndDate != null
+                                  ? #temporals.format(review.rentalStartDate, 'yyyy.MM.dd') + ' ~ ' + #temporals.format(review.rentalEndDate, 'yyyy.MM.dd')
+                                  : null}">
+                <a th:if="${detail == true}" class="card card-rounded review-item-preview"
+                   th:href="@{/items/item/{id}(id=${review.itemId})}"
+                   th:with="hasImage=${!#strings.isEmpty(review.itemImageUrl)}">
+                    <img th:if="${hasImage}" class="card-rounded review-item-thumbnail"
+                         th:src="${review.itemImageUrl}" alt="" width="144" height="90">
+                    <span th:unless="${hasImage}" class="review-item-thumbnail review-item-no-photo text-muted">사진 없음</span>
+                    <strong th:text="${review.itemTitle}">물품 이름</strong>
+                    <span aria-hidden="true">›</span>
+                </a>
+
+                <div class="rating review-score">
+                    <span class="rating-stars" th:if="${review.rating >= 1 and review.rating <= 5}"
+                          role="img" th:attr="aria-label=${'평점 ' + review.rating + ' / 5'}"
+                          th:text="${'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}">★★★★★</span>
+                    <span class="text-muted" th:if="${review.rating < 1 or review.rating > 5}">평점 표시 불가</span>
+                    <small th:if="${detail != true and rentalPeriod != null}" class="text-muted"
+                           th:text="|대여 기간 ${rentalPeriod}|"></small>
+                </div>
+
+                <hr th:if="${itemId != null and detail != true}" class="review-card-divider">
+
+                <div class="stack review-card-body">
+                    <div class="actions review-author">
+                        <strong th:if="${myReviewList == true}" th:text="${review.itemTitle}">대여한 물품명</strong>
+                        <strong th:unless="${myReviewList == true}"
+                                th:classappend="${ownReview} ? 'review-author-own' : ''"
+                                th:text="${review.memberName}">작성자명</strong>
+                        <small th:if="${detail == true and rentalPeriod != null}" class="text-muted"
+                               th:text="${rentalPeriod}"></small>
+                    </div>
+                    <p class="review-content" th:text="${review.content}">후기 내용이 들어갑니다.</p>
+                </div>
+
+                <a th:unless="${detail == true}" class="btn review-detail-link"
+                   th:classappend="${myReviewList == true} ? 'btn-secondary' : 'btn-outline'"
+                   th:href="@{/reviews/{id}(id=${review.id})}">후기 상세 보기</a>
+
+                <div class="actions" th:if="${detail == true and ownReview}">
+                    <a class="btn btn-outline" th:href="@{/reviews/{id}/edit(id=${review.id})}">후기 수정</a>
+                    <form th:action="@{/reviews/{id}/delete(id=${review.id})}" method="post"
+                          onsubmit="return confirm('삭제하시겠습니까?');">
+                        <button class="btn btn-danger" type="submit">후기 삭제</button>
+                    </form>
+                </div>
+            </article>
+
+            <th:block th:if="${reviewPage != null}">
+                <nav th:replace="~{fragments/pagination :: navigation(${reviewPage}, @{ ${reviewPagePath} })}"></nav>
+            </th:block>
         </div>
-        <!-- 작성자 검증을 거친 내 후기 상세에서만 관리 버튼을 표시합니다. -->
-        <div class="actions" th:if="${detail == true and ownReview}">
-            <a class="btn btn-outline" th:href="@{/reviews/{id}/edit(id=${review.id})}">후기 수정</a>
-            <form th:action="@{/reviews/{id}/delete(id=${review.id})}" method="post"
-                  onsubmit="return confirm('삭제하시겠습니까?');">
-                <button class="btn btn-danger" type="submit">후기 삭제</button>
-            </form>
-        </div>
-    </article>
-    <th:block th:if="${reviewPage != null}">
-        <nav th:replace="~{fragments/pagination :: navigation(${reviewPage}, @{ ${reviewPagePath} })}"></nav>
-    </th:block>
+    </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:if="${myReviewList == true}">
+    <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+    <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
+</th:block>
 </body>
 </html>

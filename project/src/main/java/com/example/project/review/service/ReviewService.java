@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -51,7 +50,7 @@ public class ReviewService {
         }
 
         validateReviewInput(request.getContent(), request.getRating());
-        ReviewEntity review = new ReviewEntity(member, rental, request.getContent(), request.getRating());
+        ReviewEntity review = new ReviewEntity(rental, request.getContent(), request.getRating());
         return reviewRepository.saveAndFlush(review).getId();
     }
 
@@ -90,28 +89,12 @@ public class ReviewService {
 
     // 물품 상세에 표시할 후기 수와 평균 평점을 계산합니다.
     public ReviewSummary getReviewSummary(Long itemId) {
-        List<ReviewEntity> reviews = reviewRepository.findByItemId(itemId);
-        int totalRating = 0;
-        int ratedCount = 0;
-        for (ReviewEntity review : reviews) {
-            int rating = review.getRating();
-            // 기존 데이터에 잘못된 평점이 있으면 평균 계산에서 제외합니다.
-            if (rating >= 1 && rating <= 5) {
-                totalRating += rating;
-                ratedCount++;
-            }
-        }
-
-        Double averageRating = null;
-        if (ratedCount > 0) {
-            averageRating = (double) totalRating / ratedCount;
-        }
-        return new ReviewSummary(reviews.size(), averageRating);
+        return reviewRepository.summarizeByItemId(itemId);
     }
 
     // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
     public Page<ReviewResponse> getReviewsByItem(Long itemId, Pageable pageable) {
-        return reviewRepository.findByItemId(itemId, pageable).map(ReviewResponse::new);
+        return reviewRepository.findByRental_Item_Id(itemId, pageable).map(ReviewResponse::new);
     }
 
     // 3. 단건 조회 (Read - Detail)

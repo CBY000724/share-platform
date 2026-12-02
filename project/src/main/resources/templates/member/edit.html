@@ -3,27 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>회원 서비스</title>
-    <link rel="stylesheet" th:href="@{/css/common/common.css}" href="/css/common/common.css">
-    <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
+    <title>회원 정보 수정 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/member/auth-layout.css}">
 </head>
 <body class="footer-layout">
-    <main class="container container-sm card">
-        <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
-        <p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
-        <h1>회원 정보 수정</h1>
-        <p>로그인 아이디: <span th:text="${member.username}"></span></p>
-        <p>이메일: <span th:text="${member.email}"></span></p>
-        <form method="post" th:action="@{/member/me/edit}">
-
-            <label>이름<input name="name" th:value="${member.name}" required maxlength="50"></label>
-            <button>저장</button>
-        </form>
-        <nav class="actions">
-            <a class="btn btn-outline" th:href="@{/member/me/password/verify}">비밀번호 변경</a>
-            <a th:href="@{/member/me}">마이페이지</a>
-        </nav>
-    </main>
-    <footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:with="headerMember=${member}">
+    <header th:replace="~{fragments/header :: header}"></header>
+</th:block>
+<main class="container auth-page" aria-labelledby="edit-title">
+    <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+    <p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
+    <h2 class="auth-section-title" id="edit-title">기본 정보</h2>
+    <!-- 1. 아이디·이메일은 조회만 하고 이름만 수정합니다. -->
+    <dl class="auth-read-info">
+        <div><dt>아이디</dt><dd th:text="${member.username}">아이디</dd></div>
+        <div><dt>이메일</dt><dd th:text="${member.email}">이메일</dd></div>
+    </dl>
+    <form method="post" th:action="@{/member/me/edit}">
+        <div class="auth-field">
+            <label for="edit-name">이름</label>
+            <div class="auth-input"><input id="edit-name" name="name" th:value="${member.name}" required maxlength="50" autocomplete="name"></div>
+        </div>
+        <div class="auth-submit"><button type="submit">변경사항 저장</button></div>
+    </form>
+    <div class="auth-security">
+        <div><p>비밀번호 변경</p><p class="help-text">현재 비밀번호 확인 후 변경할 수 있어요.</p></div>
+        <a class="btn btn-outline" th:href="@{/member/me/password/verify}">변경하기</a>
+    </div>
+    <nav class="auth-bottom" aria-label="마이페이지 이동"><a th:href="@{/member/me}">마이페이지로 돌아가기</a></nav>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

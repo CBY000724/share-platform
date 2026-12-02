@@ -8,24 +8,26 @@
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
+    <link rel="stylesheet" th:href="@{/css/member/mypage.css}">
+    <link rel="stylesheet" th:href="@{/css/rental/mypage-rental.css}">
 </head>
-<body>
+<body class="footer-layout mypage-screen">
 <header th:replace="~{fragments/header :: header}"></header>
 
-<div class="page-shell">
+<!-- 1. 공통 사이드바와 대여 목록 -->
+<main class="container mypage">
+<div class="mypage-layout">
+    <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'lending')}"></aside>
 
-    <main>
+    <div class="mypage-rental-content">
         <div class="page-heading">
-            <p class="eyebrow">LENDING DESK</p>
             <h1>내 물품 대여 관리</h1>
-            <p class="muted">내 물품에 들어온 신청을 확인하고 대여 상태를 관리합니다.</p>
         </div>
 
         <section class="list-section">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">LENDING LIST</p>
-                    <h2>대여 신청 내역</h2>
+                    <h2>내 물품에 들어온 신청</h2>
                 </div>
                 <span class="count-badge" th:text="|${#lists.size(lenderRentalList)}건|">0건</span>
             </div>
@@ -98,33 +100,27 @@
                 <div class="card-actions">
                     <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/lender-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
                     <!--/* 대기 상태: 승인 / 대여불가 */-->
-                    <form class="rental-status-form"
+                    <form
                           th:if="${rental.rentalStatus == '대기'}"
                           th:action="@{/rental/lender-pending/approve}"
                           method="post"
-                          th:attr="data-rental-id=${rental.rentalId}"
-                          data-status="승인"
                           onsubmit="return confirm('이 신청을 승인할까요?. 겹치는 대기 신청은 대여불가 처리됩니다.');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">승인</button>
                     </form>
-                    <form class="rental-status-form"
+                    <form
                           th:if="${rental.rentalStatus == '대기'}"
                           th:action="@{/rental/lender-pending/reject}"
                           method="post"
-                          th:attr="data-rental-id=${rental.rentalId}"
-                          data-status="대여불가"
                           onsubmit="return confirm('이 신청을 대여불가 처리할까요?');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn btn-secondary rental-small" type="submit">대여불가</button>
                     </form>
                     <!--/* 대여중 상태: 반납 */-->
-                    <form class="rental-status-form"
+                    <form
                           th:if="${rental.rentalStatus == '대여중'}"
                           th:action="@{/rental/lender-pending/approved/return-rental}"
                           method="post"
-                          th:attr="data-rental-id=${rental.rentalId}"
-                          data-status="반납"
                           onsubmit="return confirm('반납 처리할까요??');">
                         <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                         <button class="btn rental-small" type="submit">반납</button>
@@ -132,35 +128,13 @@
                 </div>
             </article>
         </section>
-    </main>
+    </div>
 </div>
+</main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
-<script>
-    document.querySelectorAll(".rental-status-form").forEach(form => {
-        form.addEventListener("submit", event => {
-            event.preventDefault();
-            const rentalId = form.dataset.rentalId;
-            const status = form.dataset.status;
 
-            const url = `/api/rental/${rentalId}/status`;
-
-            const csrfToken = form.querySelector('input[name="_csrf"]').value;
-
-            fetch(url, {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": csrfToken
-                },
-                body: JSON.stringify({ status: status })
-            })
-                .then(response => response.text())
-                .then(message => {
-                    alert(message);
-                    location.reload();
-                });
-        });
-    });
-</script>
+<!-- 2. 프로필 사진 모달만 JS를 사용합니다. 목록·상태 변경은 링크와 POST 폼으로 처리합니다. -->
+<dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+<script th:src="@{/js/member/profile-image-modal.js}" defer></script>
 </body>
 </html>
