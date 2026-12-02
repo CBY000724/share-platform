@@ -96,7 +96,7 @@ class RentalPaymentTests {
 
         mvc.perform(get("/rental/lender-list").with(user(lender))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("결제 요청")))
-                .andExpect(content().string(containsString("36,000원 (3일)")))
+                .andExpect(content().string(containsString("36,000원 (12,000원x3일)")))
                 .andExpect(content().string(not(containsString("대여 시작</button>"))));
         mvc.perform(get("/rental/lender-list/detail").with(user(lender)).param("rentalId", rentalId.toString()))
                 .andExpect(status().isOk())
@@ -104,7 +104,7 @@ class RentalPaymentTests {
                 .andExpect(content().string(containsString("36,000원")));
         mvc.perform(get("/rental/borrower-list").with(user(borrower))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("결제 대기")))
-                .andExpect(content().string(containsString("36,000원 (3일)")))
+                .andExpect(content().string(containsString("36,000원 (12,000원x3일)")))
                 .andExpect(content().string(containsString("#payment")));
         mvc.perform(borrowerDetail()).andExpect(status().isOk())
                 .andExpect(content().string(containsString("결제 전 확인해 주세요")))

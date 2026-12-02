@@ -65,8 +65,15 @@ public class RentalLenderResponseDto {
         this.returnedAt = rental.getReturnedAt();
 
         // [금액/일수 세팅]
-        this.dailyPrice = rental.getItem().getPrice();
         this.rentalDays = rental.calculateRentalDays();
+        // 승인된 건(payment != null)은 확정 총액 ÷ 대여 일수로 '승인 당시 1일 대여료'를 구합니다.
+        // 이렇게 하면 승인 뒤에 소유자가 물품 1일 대여료를 수정해도 목록의 "총액 (1일 가격x일수)"가 어긋나지 않습니다.
+        // 아직 승인 전(payment == null)이면 현재 물품의 1일 대여료를 사용합니다.
+        if (payment != null && this.rentalDays > 0) {
+            this.dailyPrice = (int) (payment.getAmount() / this.rentalDays);
+        } else {
+            this.dailyPrice = rental.getItem().getPrice();
+        }
         this.paymentFixed = payment != null;
         this.paymentConfirmed = payment != null && payment.getPaidAt() != null;
         // 승인되어 결제 정보가 저장된 건은 확정 금액을, 아직 승인 전인 건은 "1일 대여료 × 일수" 예상 금액을 사용합니다.
