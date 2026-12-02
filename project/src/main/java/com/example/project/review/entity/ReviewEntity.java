@@ -6,9 +6,12 @@ import lombok.Getter;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.rental.entity.RentalEntity;
+import org.hibernate.annotations.Check;
 
 @Entity
-@Table(name = "review") // 테이블
+@Table(name = "review")
+// DB에서 후기를 저장하거나 수정할 때 평점이 1~5점인지 검사합니다.
+@Check(name = "ck_review_rating", constraints = "rating BETWEEN 1 AND 5")
 @Getter // 가져오기 조회
 public class ReviewEntity {
 
@@ -16,9 +19,10 @@ public class ReviewEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // 후기 작성 시 회원과 물품은 연결된 대여 내역에서 가져와 저장합니다.
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_Id", nullable = false)
-    private MemberEntity member; // Member 테이블 가져오기
+    @JoinColumn(name = "member_id", nullable = false)
+    private MemberEntity member;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "item_id", nullable = false)
@@ -39,13 +43,20 @@ public class ReviewEntity {
     protected ReviewEntity() {
     }
 
-    // 등록 시 물품은 대여 내역의 연관관계에서 가져옵니다.
-    public ReviewEntity(MemberEntity member, RentalEntity rental, String content, int rating) {
-        this.member = member;
+    public ReviewEntity(RentalEntity rental, String content, int rating) {
+        this.member = rental.getMember();
         this.item = rental.getItem();
         this.rental = rental;
         this.content = content;
         this.rating = rating;
+    }
+
+    public MemberEntity getMember() {
+        return rental.getMember();
+    }
+
+    public ItemEntity getItem() {
+        return rental.getItem();
     }
 
     // 필드 변경 메서드
