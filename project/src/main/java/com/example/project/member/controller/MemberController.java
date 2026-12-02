@@ -145,8 +145,9 @@ public class MemberController {
 
     // 기존 확인 기록을 지우고 현재 비밀번호 입력 화면을 보여 줍니다.
     @GetMapping("/me/password/verify")
-    public String passwordVerifyForm(HttpSession session) {
+    public String passwordVerifyForm(HttpSession session, Principal principal, Model model) {
         clearPasswordVerification(session);
+        model.addAttribute("headerMember", service.findByUsername(principal.getName()));
         return "member/password-verify";
     }
 
@@ -171,7 +172,7 @@ public class MemberController {
 
     // 확인 기록이 유효할 때만 새 비밀번호 화면을 보여 줍니다. 만료되면 재확인 화면으로 보냅니다.
     @GetMapping("/me/password")
-    public String passwordForm(Principal principal, HttpSession session, RedirectAttributes flash) {
+    public String passwordForm(Principal principal, HttpSession session, RedirectAttributes flash, Model model) {
         Long id = memberId(principal);
         if (id == null) return "redirect:/member/login";
         if (!hasPasswordVerification(session, id)) {
@@ -185,6 +186,7 @@ public class MemberController {
             clearPasswordVerification(session);
             return "redirect:/member/me/password/verify";
         }
+        model.addAttribute("headerMember", service.findByUsername(principal.getName()));
         return "member/password";
     }
 
