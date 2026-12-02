@@ -1,6 +1,7 @@
 package com.example.project.member.service;
 
 import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.dto.MemberSignupDto;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
 import java.util.List;
@@ -27,8 +28,16 @@ public class MemberService {
     // 1. 회원가입과 아이디 중복 확인
 
     // 가입 입력값을 검사하고 비밀번호 해시를 만든 뒤 새 회원을 저장합니다.
-    public void signup(String username, String password, String passwordConfirm, String name, String email,
-                       String postcode, String roadAddress, String detailAddress) {
+    public void signup(MemberSignupDto form) {
+        // DTO에서 입력값을 꺼낸 뒤 기존 검사를 그대로 적용합니다.
+        String username = form.getUsername();
+        String password = form.getPassword();
+        String passwordConfirm = form.getPasswordConfirm();
+        String name = form.getName();
+        String email = form.getEmail();
+        String postcode = form.getPostcode();
+        String roadAddress = form.getRoadAddress();
+        String detailAddress = form.getDetailAddress();
         validateUsername(username);
         validatePassword(password);
         // 확인용 비밀번호는 비교할 때만 사용하고 DB에는 저장하지 않습니다.

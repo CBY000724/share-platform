@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpSession;
 import com.example.project.member.security.MemberLoginSuccessHandler;
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
+import com.example.project.member.dto.MemberSignupDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,17 +39,10 @@ public class MemberController {
 
     // 가입 입력값을 Service에 전달하고 성공·오류 메시지를 다음 화면에 한 번 표시합니다.
     @PostMapping("/signup")
-    public String signup(@RequestParam String username, @RequestParam String password,
-                         @RequestParam(defaultValue = "") String passwordConfirm,
-                         @RequestParam String name, @RequestParam String email,
-                         @RequestParam(defaultValue = "") String postcode,
-                         @RequestParam(defaultValue = "") String roadAddress,
-                         @RequestParam(defaultValue = "") String detailAddress,
-                         RedirectAttributes flash) {
+    public String signup(@ModelAttribute MemberSignupDto form, RedirectAttributes flash) {
         try {
             // 누락된 주소도 Service에서 검사하여 가입 화면에 오류 메시지로 안내합니다.
-            service.signup(username, password, passwordConfirm, name, email,
-                    postcode, roadAddress, detailAddress);
+            service.signup(form);
         } catch (IllegalArgumentException e) {
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/member/signup";
