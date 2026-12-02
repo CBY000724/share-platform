@@ -66,7 +66,15 @@ class UsernameAvailabilityTests {
     @Test void signupRechecksDuplicateEvenAfterAvailabilityWasTrue() throws Exception {
         mvc.perform(get(URL).param("username", "newuser"))
                 .andExpect(jsonPath("$.available").value(true));
-        service.signup("newuser", "Password123!", "Password123!", "First", "first@example.com", "12345", "테스트로 1", "");
+        var form = new com.example.project.member.dto.MemberSignupDto();
+        form.setUsername("newuser");
+        form.setPassword("Password123!");
+        form.setPasswordConfirm("Password123!");
+        form.setName("First");
+        form.setEmail("first@example.com");
+        form.setPostcode("12345");
+        form.setRoadAddress("테스트로 1");
+        service.signup(form);
         mvc.perform(post("/member/signup").with(csrf()).param("username", "newuser")
                 .param("password", "Password456!").param("passwordConfirm", "Password456!")
                 .param("name", "Second").param("email", "second@example.com")

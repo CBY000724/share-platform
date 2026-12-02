@@ -47,7 +47,6 @@
                         <p class="text-muted">탈퇴하면 회원 정보가 삭제되고 현재 계정에서 로그아웃됩니다.</p>
                         <form method="post" th:action="@{/member/me/delete}"
                               onsubmit="return confirm('회원 정보가 삭제됩니다. 정말 탈퇴하시겠습니까?')">
-
                             <label for="withdrawal-password">현재 비밀번호 확인</label>
                             <input id="withdrawal-password" type="password" name="password" required
                                    maxlength="128" autocomplete="current-password"
@@ -57,17 +56,11 @@
                         </form>
                     </details>
                 </section>
-
-
-
-
             </div>
-
         </div>
     </main>
     <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${member})}"></dialog>
     <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
-
 </body>
 </html>

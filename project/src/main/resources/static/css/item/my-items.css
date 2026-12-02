@@ -8,8 +8,8 @@
 .my-items-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0 16px; font-size: 13px; }
 .my-items-summary p { margin: 0; }
 .my-items-content { min-width: 0; }
-/* 사이드바를 제외한 본문 너비에 맞춰 카드가 너무 좁아지지 않도록 줄바꿈합니다. */
-.my-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 20px 16px; max-width: 920px; }
+/* 상단 제목·구분선과 같은 너비를 사용하고 넓은 화면에서는 4열로 배치합니다. */
+.my-items-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; }
 .my-item-card { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; }
 .my-item-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--color-layout-background); text-decoration: none; }
 .my-item-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -27,3 +27,10 @@
 .my-item-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 8px; }
 .my-item-actions .btn { min-height: 36px; padding: 6px; font-size: 13px; }
 .my-items-page .my-item-actions .btn-outline { background: var(--color-surface); color: var(--color-primary); }
+/* 사이드바가 있는 동안에는 본문 너비에 맞춰 열 수를 줄입니다. */
+@media (max-width: 1500px) { .my-items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1250px) { .my-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .my-items-grid { grid-template-columns: minmax(0, 1fr); } }
+/* 모바일에서는 사이드바가 위로 이동하므로 다시 2열을 사용할 수 있습니다. */
+@media (max-width: 760px) { .my-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .my-items-grid { grid-template-columns: minmax(0, 1fr); } }
