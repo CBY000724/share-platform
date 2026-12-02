@@ -43,13 +43,31 @@ class FavoriteApiTests {
         mvc.perform(post("/member/me/favorites/api/"+item.getId()).with(user(viewer.getUsername())).with(csrf()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.favorite").value(true))
                 .andExpect(header().doesNotExist("Location"));
-        mvc.perform(get("/member/me#favorites").with(user(viewer.getUsername())))
+        mvc.perform(get("/member/me/favorites").with(user(viewer.getUsername())))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("찜 카드 테스트 물품")))
                 .andExpect(content().string(containsString("mypage-favorite-grid")))
                 .andExpect(content().string(containsString("/images/items/family-tent.png")))
                 .andExpect(content().string(not(containsString("내 찜 목록 보기"))))
                 .andDo(result -> java.nio.file.Files.writeString(java.nio.file.Path.of("build/favorites-mypage-preview.html"),
                         result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)));
+    }
+
+    @Test void favoriteListUsesServerFormsAndReturnsToSameCategory() throws Exception {
+        mvc.perform(post("/member/me/favorites/api/" + item.getId()).with(user(viewer.getUsername())).with(csrf()))
+                .andExpect(status().isOk());
+        mvc.perform(get("/member/me/favorites").with(user(viewer.getUsername())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("mypage-sidebar")))
+                .andExpect(content().string(containsString("name=\"fromList\"")))
+                .andExpect(content().string(not(containsString("/js/member/favorites.js"))));
+        mvc.perform(post("/member/me/favorites/" + item.getId() + "/delete")
+                        .param("fromList", "true").param("categoryId", item.getCategory().getId().toString())
+                        .with(user(viewer.getUsername())).with(csrf()))
+                .andExpect(redirectedUrl("/member/me/favorites?categoryId=" + item.getCategory().getId()));
+        mvc.perform(get("/member/me/favorites").with(user(viewer.getUsername())))
+                .andExpect(content().string(not(containsString(item.getTitle()))));
+        mvc.perform(get("/member/me").param("tab", "favorites").with(user(viewer.getUsername())))
+                .andExpect(redirectedUrl("/member/me/favorites"));
     }
     @Test void repeatedAddIsOneRecordAndIdsBelongOnlyToLoggedInMember() throws Exception {
         for(int i=0;i<2;i++) mvc.perform(post("/member/me/favorites/api/"+item.getId())

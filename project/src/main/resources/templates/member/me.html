@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/member/mypage.css}" href="/css/member/mypage.css">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
-    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
+
 </head>
 <body class="footer-layout mypage-screen">
     <header th:replace="~{fragments/header :: header}"></header>
@@ -60,49 +60,7 @@
 
 
 
-                <section class="card mypage-panel" id="favorites" aria-labelledby="favorites-title">
-                    <div class="mypage-section-header">
-                        <h2 id="favorites-title">찜한 물품</h2>
-                        <span class="mypage-badge"><span data-favorite-count th:text="${#lists.size(favoriteItems)}">0</span>개</span>
-                    </div>
-                    <p class="text-muted">관심 있는 물품을 모아 보고 찜을 해제할 수 있습니다.</p>
-                    <p id="favorites-empty" class="text-muted" th:hidden="${!#lists.isEmpty(favoriteItems)}">아직 찜한 물품이 없습니다.</p>
-                    <div class="mypage-favorite-grid">
-                        <article class="favorite-card mypage-favorite-card" th:each="item : ${favoriteItems}" th:attr="data-favorite-card=${item.id}">
-                            <a th:href="@{/items/item/{id}(id=${item.id})}">
-                                <img th:if="${!#strings.isEmpty(item.imageUrl)}" class="mypage-favorite-photo" th:src="${item.imageUrl}" th:alt="${item.title}">
-                                <span th:if="${#strings.isEmpty(item.imageUrl)}" class="mypage-favorite-photo mypage-favorite-no-photo" role="img" aria-label="등록된 사진 없음">📦</span>
-                                <div class="mypage-favorite-info">
-                                    <p class="text-muted" th:text="${item.category != null ? item.category.name : '미분류'}"></p>
-                                    <h3 th:text="${item.title}">물품명</h3>
-                                    <p th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원 / 대여' : '가격 문의'}"></p>
-                                </div>
-                            </a>
-                            <button type="button" class="favorite-heart" th:attr="data-favorite-id=${item.id}"
-                                    aria-pressed="true" aria-label="찜 해제">♥</button>
-                            <a class="btn mypage-favorite-request" th:href="@{/rental/request/{id}(id=${item.id})}">대여하기</a>
-                        </article>
-                    </div>
-                </section>
 
-                <section class="card mypage-reviews mypage-panel" id="reviews" aria-labelledby="reviews-title">
-                    <div class="mypage-section-header">
-                        <h2 id="reviews-title">내가 작성한 후기</h2>
-                    </div>
-                            <p class="text-muted" th:if="${#lists.isEmpty(myReviews)}">아직 작성한 리뷰가 없습니다.</p>
-                            <ul class="mypage-review-list" th:unless="${#lists.isEmpty(myReviews)}">
-                                <li th:each="review : ${myReviews}">
-                                    <a th:href="@{/items/item/{id}(id=${review.itemId})}"
-                                       th:text="${review.itemTitle}">물품명</a>
-                                    <span class="mypage-review-rating" th:text="'평점 ' + ${review.rating} + ' / 5'">평점</span>
-                                    <p class="mypage-review-content" th:text="${review.content}">리뷰 내용</p>
-                                    <a th:href="@{/reviews/{id}(id=${review.reviewId})}">후기 상세 보기</a>
-                                </li>
-                            </ul>
-                    <div class="actions mypage-review-actions">
-                        <a class="btn btn-outline" th:href="@{/reviews/my}">내 후기 전체 보기</a>
-                    </div>
-                </section>
             </div>
 
         </div>
@@ -110,7 +68,6 @@
     <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${member})}"></dialog>
     <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
-    <script th:src="@{/js/member/mypage.js}" src="/js/member/mypage.js"></script>
-    <th:block th:replace="~{fragments/favorite :: script}"></th:block>
+
 </body>
 </html>
