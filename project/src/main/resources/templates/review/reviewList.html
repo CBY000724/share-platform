@@ -10,15 +10,15 @@
     <link th:if="${myReviewList == true}" rel="stylesheet" th:href="@{/css/member/mypage.css}">
     <link rel="stylesheet" th:href="@{/css/review/review.css}">
 </head>
-<body class="footer-layout">
+<body class="footer-layout" th:classappend="${myReviewList == true} ? 'mypage-screen' : null">
 <header th:replace="~{fragments/header :: header}"></header>
-<main class="container review-page">
+<main class="container review-page" th:classappend="${myReviewList == true} ? 'mypage' : null">
     <div th:class="${myReviewList == true ? 'mypage-layout' : null}">
         <th:block th:if="${myReviewList == true}">
             <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'reviews')}"></aside>
         </th:block>
         <div class="stack review-section">
-            <header class="stack review-heading" th:classappend="${myReviewList == true} ? 'text-center' : ''">
+            <header class="stack review-heading">
                 <a th:if="${itemId != null}" th:href="@{/items/item/{id}(id=${itemId})}">← 물품 상세로 돌아가기</a>
                 <th:block th:if="${detail == true and !#lists.isEmpty(reviews)}">
                     <a th:with="firstReview=${reviews[0]}"
@@ -84,7 +84,8 @@
                     <p class="review-content" th:text="${review.content}">후기 내용이 들어갑니다.</p>
                 </div>
 
-                <a th:unless="${detail == true}" class="btn btn-outline review-detail-link"
+                <a th:unless="${detail == true}" class="btn review-detail-link"
+                   th:classappend="${myReviewList == true} ? 'btn-secondary' : 'btn-outline'"
                    th:href="@{/reviews/{id}(id=${review.id})}">후기 상세 보기</a>
 
                 <div class="actions" th:if="${detail == true and ownReview}">

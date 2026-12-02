@@ -16,10 +16,6 @@
     justify-content: space-between;
 }
 
-.review-heading.text-center .review-heading-row {
-    justify-content: center;
-}
-
 .review-heading h1,
 .review-heading p,
 .review-content,

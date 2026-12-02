@@ -26,18 +26,19 @@ body.mypage-screen {
 }
 .mypage .stack > .card { min-width: 0; padding: 24px; }
 .mypage h2 { font-size: 20px; font-weight: 700; }
-.mypage .btn,
+/* 목록 페이지 번호는 공통 버튼 스타일을 사용합니다. */
+.mypage .btn:not(:where(.list-pagination *)),
 .mypage button {
     border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
 }
-.mypage .btn-outline {
+.mypage .btn-outline:not(:where(.list-pagination *)) {
     border-color: var(--color-primary);
     color: #ffffff;
     background: var(--color-primary);
 }
-.mypage .btn-outline:hover { background: var(--color-primary-hover); color: #ffffff; }
+.mypage .btn-outline:not(:where(.list-pagination *)):hover { background: var(--color-primary-hover); color: #ffffff; }
 .mypage input[type="file"] { background: #f7f7f7; border-color: #dddddd; }
 .mypage input::file-selector-button {
     padding: 6px 10px;
