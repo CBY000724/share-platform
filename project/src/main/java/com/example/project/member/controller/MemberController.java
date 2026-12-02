@@ -6,8 +6,6 @@ import jakarta.servlet.http.HttpSession;
 import com.example.project.member.security.MemberLoginSuccessHandler;
 import com.example.project.member.service.MemberService;
 import com.example.project.member.entity.MemberEntity;
-import com.example.project.member.dto.MemberReviewDto;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,7 +27,6 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 public class MemberController {
     private final MemberService service;
     private final CategoryService categoryService;
-    private final com.example.project.favorite.service.FavoriteService favoriteService;
 
     // 1. 회원가입
 
@@ -73,21 +70,23 @@ public class MemberController {
 
     // 3. 마이페이지와 내 등록 물품 조회
 
-    // 로그인 회원을 기준으로 회원 정보·후기·찜 목록을 Model에 담아 마이페이지에 전달합니다.
+    // 로그인 회원 정보를 Model에 담아 내 정보 화면에 전달합니다.
     @GetMapping("/me")
-    public String me(Principal principal, Model model) {
+    public String me(@RequestParam(defaultValue = "profile") String tab,
+                     Principal principal, Model model) {
         if (principal == null) {
             return "redirect:/member/login";
         }
-        // 로그인 아이디로 회원을 한 번만 조회합니다.
+        // 이전 후기 메뉴 주소도 기존 후기 목록으로 연결합니다.
+        if (tab.equals("reviews")) {
+            return "redirect:/reviews/my";
+        }
+        if (tab.equals("favorites")) {
+            return "redirect:/member/me/favorites";
+        }
         MemberEntity member = service.findByUsername(principal.getName());
-        Long id = member.getId();
         model.addAttribute("member", member);
         model.addAttribute("headerMember", member);
-        // 폼이나 URL의 회원 ID 대신 Security로 확인한 로그인 회원 ID를 사용합니다.
-        List<MemberReviewDto> myReviews = service.findMyReviews(id);
-        model.addAttribute("myReviews", myReviews);
-        model.addAttribute("favoriteItems", favoriteService.getFavorites(member.getUsername(), null));
 
         return "member/me";
     }

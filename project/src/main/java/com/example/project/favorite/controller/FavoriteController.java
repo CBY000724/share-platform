@@ -21,8 +21,8 @@ public class FavoriteController {
     private final CategoryService categoryService;
 
     @GetMapping
-    public String list(Principal principal, Model model) {
-        return filterPage(null, principal, model);
+    public String list(@RequestParam(required = false) Long categoryId, Principal principal, Model model) {
+        return filterPage(categoryId, principal, model);
     }
 
     @GetMapping(value = "/items", params = "view=html")
@@ -32,7 +32,7 @@ public class FavoriteController {
         model.addAttribute("items", favoriteService.getFavorites(principal.getName(), categoryId));
         model.addAttribute("categories", categoryService.findAllCategories());
         model.addAttribute("selectedCategoryId", categoryId);
-        return "favorite/list";
+        return "favorite/myFavorites";
     }
 
     @GetMapping(value = "/items", params = "!view", produces = "application/json")
@@ -50,8 +50,16 @@ public class FavoriteController {
     }
 
     @PostMapping("/{itemId}/delete")
-    public String remove(@PathVariable Long itemId, Principal principal) {
+    public String remove(@PathVariable Long itemId, Principal principal,
+                         @RequestParam(defaultValue = "false") boolean fromList,
+                         @RequestParam(required = false) Long categoryId,
+                         org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
         favoriteService.removeFavorite(principal.getName(), itemId);
+        // 2. 찜 목록에서 해제했다면 같은 카테고리 목록으로 돌아갑니다.
+        if (fromList) {
+            if (categoryId != null) redirect.addAttribute("categoryId", categoryId);
+            return "redirect:/member/me/favorites";
+        }
         return "redirect:/items/item/" + itemId;
     }
 }
