@@ -23,7 +23,7 @@
         <a class="btn" th:href="@{/items/new}">＋ 물품 등록</a>
     </div>
     <div class="my-items-count">
-        <h2>등록한 물품</h2>
+        <h2>총 등록 물품</h2>
         <span class="text-muted" th:text="|${#lists.size(items)}개|">0개</span>
     </div>
     <!-- 카테고리 선택은 JS 없이 기존 Controller에 GET 요청을 보냅니다. -->

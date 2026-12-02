@@ -16,6 +16,11 @@
     justify-content: space-between;
 }
 
+/* 내 후기 목록만 다른 마이페이지 목록과 같은 제목·전체 건수 배치를 사용합니다. */
+.mypage .review-heading-my { gap: 32px; }
+.review-my-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.review-my-count h2 { margin: 0; }
+
 .review-heading h1,
 .review-heading p,
 .review-content,
