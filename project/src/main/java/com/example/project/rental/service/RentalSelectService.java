@@ -2,6 +2,8 @@ package com.example.project.rental.service;
 
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
+import com.example.project.payment.entity.RentalPayment;
+import com.example.project.payment.repository.RentalPaymentRepository;
 import com.example.project.rental.dto.RentalBorrowerResponseDto;
 import com.example.project.rental.dto.RentalLenderResponseDto;
 import com.example.project.rental.entity.RentalEntity;
@@ -11,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 // (조회 서비스) 대여 목록 조회 관련 서비스
@@ -22,6 +26,8 @@ public class RentalSelectService {
 
     private final RentalRepository rentalRepository;
     private final MemberRepository memberRepository;
+    // [추가] 대여 목록/상세 화면에서 승인 후 확정된 결제 금액과 결제 완료 여부를 함께 조회하기 위해 주입합니다.
+    private final RentalPaymentRepository rentalPaymentRepository;
 
     // 제목의 숫자는 선택한 상태와 관계없이 전체 목록에 해당하는 건수를 표시합니다.
     @Transactional(readOnly = true)
@@ -55,9 +61,15 @@ public class RentalSelectService {
             rentalEntityList = rentalRepository.findByMember_IdAndRentalStatus(memberId,status);
         }
 
+        // [추가] 조회된 대여 건들의 결제 정보(확정 금액, 결제 여부)를 DB에서 한 번에 모아서 조회합니다.
+        // for문 안에서 매번 findById를 호출하면 대여 건수만큼 SQL이 나가는(N+1 문제) 비효율이 생기므로 일괄 조회합니다.
+        Map<Long, RentalPayment> paymentMap = findPaymentsByRentals(rentalEntityList);
+
         List<RentalBorrowerResponseDto> rentalBorrowerResponseDtoList=new ArrayList<>();
         for(RentalEntity rental:rentalEntityList){
-            rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental));
+            // paymentMap에 결제 정보가 있으면 확정 금액을, 없으면(승인 전 등) DTO 내부에서 "1일 대여료 × 일수"로 계산합니다.
+            RentalPayment payment = paymentMap.get(rental.getId());
+            rentalBorrowerResponseDtoList.add(new RentalBorrowerResponseDto(rental, payment));
         }
 
         return rentalBorrowerResponseDtoList;
@@ -80,7 +92,9 @@ public class RentalSelectService {
             throw new IllegalArgumentException("본인의 대여 신청만 조회할 수 있습니다.");
         }
 
-        return Optional.of(new RentalBorrowerResponseDto(rental));
+        // [추가] 상세 1건의 결제 정보(확정 금액/결제 여부)를 함께 조회해서 DTO에 전달합니다.
+        RentalPayment payment = rentalPaymentRepository.findById(rentalId).orElse(null);
+        return Optional.of(new RentalBorrowerResponseDto(rental, payment));
     }
 
     // (물건을 빌려주는 사람)
@@ -102,11 +116,15 @@ public class RentalSelectService {
             rentalEntityList = rentalRepository.findByItem_Member_IdAndRentalStatus(memberId,status);
         }
 
+        // [추가] 소유자 목록에서도 각 대여 건의 결제 정보를 한 번의 쿼리로 일괄 조회합니다.
+        Map<Long, RentalPayment> paymentMap = findPaymentsByRentals(rentalEntityList);
+
         // Entity → DTO 변환
         List<RentalLenderResponseDto> rentalLenderResponseDtoList = new ArrayList<>();
 
         for (RentalEntity rental : rentalEntityList) {
-            rentalLenderResponseDtoList.add(new RentalLenderResponseDto(rental));
+            RentalPayment payment = paymentMap.get(rental.getId());
+            rentalLenderResponseDtoList.add(new RentalLenderResponseDto(rental, payment));
         }
 
         return rentalLenderResponseDtoList;
@@ -129,11 +147,32 @@ public class RentalSelectService {
             throw new IllegalArgumentException("본인 물품의 대여 신청만 조회할 수 있습니다.");
         }
 
-        return Optional.of(new RentalLenderResponseDto(rental));
+        // [추가] 소유자 상세 화면에서도 확정 금액과 대여자의 결제 완료 여부를 볼 수 있게 결제 정보를 함께 조회합니다.
+        RentalPayment payment = rentalPaymentRepository.findById(rentalId).orElse(null);
+        return Optional.of(new RentalLenderResponseDto(rental, payment));
     }
 
     @Transactional(readOnly = true)
     public List<RentalEntity> reversedPeriods(Long itemId){
       return rentalRepository.findByItem_IdAndRentalStatusIn(itemId,List.of("승인", "대여중"));
+    }
+
+    // [추가 헬퍼] 대여 목록에 포함된 모든 rentalId의 결제 정보(RentalPayment)를 한 번에 조회해 Map<rentalId, RentalPayment>으로 정리합니다.
+    private Map<Long, RentalPayment> findPaymentsByRentals(List<RentalEntity> rentalEntityList) {
+        Map<Long, RentalPayment> paymentMap = new HashMap<>();
+        // 목록이 비어 있으면 불필요한 DB 조회를 하지 않습니다.
+        if (rentalEntityList.isEmpty()) {
+            return paymentMap;
+        }
+        // 목록에 들어있는 모든 대여 ID(PK)를 리스트로 모읍니다.
+        List<Long> rentalIds = new ArrayList<>(rentalEntityList.size());
+        for (RentalEntity rental : rentalEntityList) {
+            rentalIds.add(rental.getId());
+        }
+        // RentalPayment의 기본 키(@Id)가 rental_id이므로 findAllById로 한 번에(IN 쿼리) 가져올 수 있습니다.
+        for (RentalPayment payment : rentalPaymentRepository.findAllById(rentalIds)) {
+            paymentMap.put(payment.getRentalId(), payment);
+        }
+        return paymentMap;
     }
 }

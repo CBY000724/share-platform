@@ -47,11 +47,13 @@ public class RentalStatusService {
         // 신청 후 소유자가 가능 기간을 수정했을 수 있으므로 승인할 때 다시 검사합니다.
         item.validateAvailability(rental.getRentalStartDate().toLocalDate(), rental.getRentalEndDate().toLocalDate());
 
-        // 이전 승인 처리에는 결제 금액 검사가 없었습니다. 현재는 등록 가격을 건당 결제 금액으로 사용하며,
-        // 카드 결제 최소 금액을 충족하는지 먼저 검사합니다.
-        Integer amount = item.getPrice();
+        // [변경] 이전에는 item.getPrice()를 1회 고정 금액으로 바로 사용했습니다.
+        // 이제는 물품의 1일 대여료(item.getPrice()) × 대여 일수(양 끝 날짜 포함)로 총 결제 금액을 계산합니다.
+        // 위에서 findByIdForUpdate로 잠근 최신 물품 가격(item.getPrice())을 직접 넘겨 계산합니다.
+        // 예: 1일 10,000원 물품을 12-02 ~ 12-03(2일) 신청 → 20,000원이 확정 금액으로 저장됩니다.
+        Integer amount = rental.calculateTotalAmount(item.getPrice());
         if (amount == null || amount < RentalPayment.MIN_CARD_AMOUNT) {
-            throw new IllegalArgumentException("카드 결제는 100원 이상 가능합니다. 물품 가격을 확인해 주세요.");
+            throw new IllegalArgumentException("카드 결제는 100원 이상 가능합니다. 물품 가격과 대여 기간을 확인해 주세요.");
         }
         // 이전에는 다른 대기 신청만 비교했습니다. 승인 또는 대여중 건도 다시 확인해 이미 잡힌 기간을
         // 재승인하지 않게 합니다. 시작일과 종료일 전체를 비교하는 것은 기존 날짜 단위 중복 기준을 따릅니다.
@@ -86,8 +88,9 @@ public class RentalStatusService {
             }
         }
         // 이전 코드: rental.updateRentalStatus("승인");
-        // 이전에는 상태만 저장했습니다. 이제 승인 시각과 결제 주문을 함께 저장해
-        // 대여자가 나중에 결제할 때도 승인 당시 금액으로 진행하게 합니다.
+        // 승인 시각과 함께, 위에서 계산한 총 금액(1일 대여료 × 일수)을 RentalPayment에 고정 저장합니다.
+        // 이렇게 스냅샷으로 저장해 두면, 승인 뒤에 소유자가 물품 1일 대여료를 수정해도
+        // 이미 승인된 이 대여 건의 결제 금액과 조회 금액은 바뀌지 않습니다.
         rental.approve();
         paymentRepository.save(new RentalPayment(rental, amount));
     }

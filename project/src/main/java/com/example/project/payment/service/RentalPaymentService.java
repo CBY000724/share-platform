@@ -34,12 +34,14 @@ public class RentalPaymentService {
     public Summary summary(Long rentalId) {
         return payments.findById(rentalId)
                 // 결제 키가 있고 완료 시각이 없으면 화면에 결제 확인 버튼을 표시합니다.
+                // 승인 시 RentalPayment에 이미 "1일 대여료 × 일수" 확정 금액이 저장되어 있으므로 그 값을 그대로 보여줍니다.
                 .map(payment -> new Summary(payment.getAmount(), payment.getPaidAt() != null,
                         payment.getPaymentKey() != null && payment.getPaidAt() == null))
-                // 결제 도입 전에 승인된 신청은 주문이 없을 수 있어 기존 물품 가격으로 화면 요약을 구성합니다.
+                // 결제 기능 도입 전에 승인되어 RentalPayment 행이 아직 없는 기존 데이터(레거시)의 경우,
+                // 이전에는 rental.getItem().getPrice()(1회 금액)를 썼지만 이제는 일수 계산 기준(1일 대여료 × 일수)으로 통일합니다.
                 .orElseGet(() -> rentals.findById(rentalId)
                         .filter(rental -> "승인".equals(rental.getRentalStatus()))
-                        .map(rental -> new Summary(rental.getItem().getPrice(), false, false))
+                        .map(rental -> new Summary(rental.calculateTotalAmount(), false, false))
                         .orElse(null));
     }
 
@@ -129,9 +131,16 @@ public class RentalPaymentService {
         return rental;
     }
 
-    // 기존 승인 건에 첫 주문을 만들 때, 사용자에게 보였던 금액이 현재 물품 가격과 같은지 확인합니다.
+    // 기존 승인 건(레거시)에 첫 결제 주문을 만들 때, 사용자에게 보였던 총 금액이 서버가 계산한 총 금액(1일 대여료 × 일수)과 같은지 확인합니다.
     private int validateLegacyAmount(RentalEntity rental, int displayedAmount) {
-        Integer amount = rental.getItem().getPrice();
+        Integer amount;
+        try {
+            // 이전 코드: Integer amount = rental.getItem().getPrice();
+            // 이제는 summary()와 똑같이 일수 기준 총 금액으로 계산해서 화면 금액(displayedAmount)과 비교합니다.
+            amount = rental.calculateTotalAmount();
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, error.getMessage());
+        }
         if (amount == null || amount < RentalPayment.MIN_CARD_AMOUNT || amount != displayedAmount) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "결제 금액을 다시 확인해 주세요.");
         }

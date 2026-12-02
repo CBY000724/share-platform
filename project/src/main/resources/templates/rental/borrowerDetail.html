@@ -40,12 +40,20 @@
                 <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
                 <div class="detail"><span>대여 시작 희망</span><strong th:text="${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
                 <div class="detail"><span>대여 종료 희망</span><strong th:text="${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                <!--/* [추가] 양 끝 날짜를 포함한 총 대여 일수를 표시합니다. (예: 12-02 ~ 12-03 → 2일) */-->
+                <div class="detail" th:if="${detail.rentalDays > 0}"><span>대여 일수</span><strong th:text="|${detail.rentalDays}일|">0일</strong></div>
                 <div class="detail" th:if="${detail.returnedAt != null}"><span>반납일</span><strong th:text="${#temporals.format(detail.returnedAt, 'yyyy-MM-dd')}">날짜</strong></div>
-                <!--/* 결제 대기 중에는 승인 시점의 금액을 표시하고, 결제 완료 후에는 같은 금액을 완료 금액으로 표시합니다.
-                         기존 승인 건에 결제 주문이 아직 없으면 첫 요청에 사용할 현재 물품 가격을 서버가 전달합니다. */-->
+                <!--/* 결제 대기 중에는 승인 시점의 확정 총 금액을 표시하고, 결제 완료 후에는 같은 금액을 완료 금액으로 표시합니다.
+                         기존 승인 건에 결제 주문이 아직 없으면 첫 요청에 사용할 일수 계산 총 금액을 서버가 전달합니다. */-->
                 <div class="detail" th:if="${payment != null and payment.amount != null and (payment.paid or detail.rentalStatus == '승인')}">
                     <span th:text="${payment.paid ? '결제 완료 금액' : '결제 금액'}">결제 금액</span>
                     <strong th:text="|${#numbers.formatInteger(payment.amount, 0, 'COMMA')}원|">0원</strong>
+                </div>
+                <!--/* [추가] 위 결제 금액 영역이 표시되지 않는 상태(대기·대여불가·취소)에서도
+                         선택한 날짜에 맞춰 계산된 예상 금액(또는 승인 후 취소 시 당시 확정 금액)을 확인할 수 있게 합니다. */-->
+                <div class="detail" th:if="${detail.totalAmount != null and !(payment != null and payment.amount != null and (payment.paid or detail.rentalStatus == '승인'))}">
+                    <span th:text="${detail.paymentFixed ? '확정 대여 금액' : '예상 대여 금액'}">예상 대여 금액</span>
+                    <strong th:text="${detail.paymentFixed or detail.dailyPrice == null} ? |${#numbers.formatInteger(detail.totalAmount, 0, 'COMMA')}원| : |${#numbers.formatInteger(detail.totalAmount, 0, 'COMMA')}원 (1일 ${#numbers.formatInteger(detail.dailyPrice, 0, 'COMMA')}원 × ${detail.rentalDays}일)|">0원</strong>
                 </div>
             </div>
             <div class="message-box">
@@ -85,7 +93,8 @@
                     <h2 id="payment-notice-title">결제 전 확인해 주세요</h2>
                     <div>
                         <strong th:text="${detail.itemTitle}">물품명</strong>
-                        <p th:text="|${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')} ~ ${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')}|">대여 기간</p>
+                        <!--/* [보완] 결제 직전 팝업에서도 대여 기간과 총 대여 일수를 함께 보여줘 금액 근거를 바로 확인할 수 있게 합니다. */-->
+                        <p th:text="|${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')} ~ ${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')} (총 ${detail.rentalDays}일)|">대여 기간</p>
                         <p th:text="|결제 금액 ${#numbers.formatInteger(payment.amount, 0, 'COMMA')}원|">결제 금액</p>
                     </div>
                     <p>물품과 대여 기간을 확인하고, 물품을 받을 장소와 시간을 소유자와 확인해 주세요. 결제를 완료하면 대여 중으로 바뀝니다.</p>

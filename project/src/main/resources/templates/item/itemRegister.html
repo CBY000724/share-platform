@@ -36,7 +36,8 @@
                     <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
                 </select>
             </label>
-            <label>대여료 (원 / 1회)
+            <!--/* [변경] 대여 금액이 "1일 대여료 × 대여 일수" 기준으로 계산되므로 등록 문구도 1일 기준으로 통일합니다. */-->
+            <label>대여료 (원 / 1일)
                 <input type="number" th:field="*{price}" min="100" max="2147483647" step="1" placeholder="100원 이상 입력" required>
             </label>
         </div>

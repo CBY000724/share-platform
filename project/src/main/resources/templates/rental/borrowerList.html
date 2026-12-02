@@ -84,6 +84,11 @@
                     <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
                     <div class="detail"><span>희망 시작</span><strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
                     <div class="detail"><span>희망 종료</span><strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
+                    <!--/* [추가] 승인 전에는 예상 총액(1일 대여료 × 일수), 승인 후에는 확정/결제 금액을 일수와 함께 보여줍니다. */-->
+                    <div class="detail" th:if="${rental.totalAmount != null}">
+                        <span th:text="${rental.paymentConfirmed ? '결제 완료 금액' : (rental.paymentFixed ? '결제 금액' : '예상 금액')}">대여 금액</span>
+                        <strong th:text="|${#numbers.formatInteger(rental.totalAmount, 0, 'COMMA')}원 (${rental.rentalDays}일)|">0원</strong>
+                    </div>
                 </div>
                 <div class="message-box">
                     <span>신청 내용</span>

@@ -24,6 +24,10 @@
             <div class="item-summary">
                 <span class="summary-label">신청할 물품</span>
                 <strong th:text="${itemTitle}">물품 이름</strong>
+                <!--/* [추가] 물품에 등록된 1일 대여료를 신청 화면 상단에 함께 보여줍니다. */-->
+                <p class="item-summary-price"
+                   th:if="${availabilityItem.price != null}"
+                   th:text="|1일 대여료: ${#numbers.formatInteger(availabilityItem.price, 0, 'COMMA')}원|">1일 대여료: 0원</p>
                 <!--  <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>  -->
             </div>
 
@@ -48,6 +52,14 @@
                 </div>
                 <!--  이미 대여중인 기간을 알려주고 메세지를 화면으로 전달해줌  -->
                 <p id="dateError" hidden></p>
+                <!--/* [추가] 사용자가 날짜를 고르면 "1일 대여료 × 대여 일수(양 끝 날짜 포함)"를 실시간으로 계산해 보여주는 영역입니다.
+                         data-daily-price 속성에 서버의 물품 1일 대여료 숫자를 담아 아래 JS에서 읽어 사용합니다. */-->
+                <div id="priceEstimate" class="price-estimate-box"
+                     th:attr="data-daily-price=${availabilityItem.price}">
+                    <span class="summary-label">예상 대여 금액</span>
+                    <strong id="estimatedPriceText">대여 시작일과 종료일을 선택하면 예상 금액이 계산됩니다.</strong>
+                    <span id="estimatedPriceDetail" class="field-hint" hidden></span>
+                </div>
                 <!--  기존 예약기간을 담아둠/보이지 않음  -->
                 <div id="reservedPeriods" hidden>
                     <span th:each="rental : ${reversedPeriods}"
@@ -171,9 +183,74 @@
         }
     }
 
-    // 입력한 날짜들이 바뀌면 중복검사도 다시 실행
+    // =========================================================================
+    // [추가] 선택한 대여 기간에 맞춰 예상 금액을 실시간으로 계산하는 로직
+    // 서버(RentalEntity.calculateTotalAmount)와 완전히 같은 기준을 사용합니다.
+    // 계산 기준: 양 끝 날짜 포함 → (종료일 - 시작일) + 1일
+    // 예: 12월 2일 ~ 12월 3일 → 2일 × 1일 대여료
+    // =========================================================================
+    const priceEstimate = document.getElementById('priceEstimate');
+    const estimatedPriceText = document.getElementById('estimatedPriceText');
+    const estimatedPriceDetail = document.getElementById('estimatedPriceDetail');
+    const MAX_INT_AMOUNT = 2147483647; // 서버의 int 결제 금액 최대값과 동일
+
+    // 'YYYY-MM-DD' 문자열을 타임존 오차가 없는 UTC 기준 밀리초 숫자로 바꿉니다.
+    // new Date('YYYY-MM-DD') 대신 Date.UTC를 쓰면 브라우저 시간대/서머타임 때문에 일수가 1일 어긋나는 문제를 막을 수 있습니다.
+    function parseDateToUtcMs(dateString) {
+        const [year, month, day] = dateString.split('-').map(Number);
+        return Date.UTC(year, month - 1, day);
+    }
+
+    function updateEstimatedPrice() {
+        const rawDailyPrice = priceEstimate.dataset.dailyPrice;
+        const dailyPrice = rawDailyPrice ? Number(rawDailyPrice) : NaN;
+        const startDate = startInput.value;
+        const endDate = endInput.value;
+
+        // 1. 물품에 가격 정보가 없는 경우
+        if (!Number.isFinite(dailyPrice)) {
+            estimatedPriceText.textContent = '물품 가격 정보가 없어 예상 금액을 계산할 수 없습니다.';
+            estimatedPriceDetail.hidden = true;
+            return;
+        }
+        // 2. 시작일 또는 종료일 중 하나라도 아직 고르지 않은 경우
+        if (!startDate || !endDate) {
+            estimatedPriceText.textContent = '대여 시작일과 종료일을 선택하면 예상 금액이 계산됩니다.';
+            estimatedPriceDetail.hidden = true;
+            return;
+        }
+
+        // 3. 일수 계산: (종료일 UTC - 시작일 UTC) / 하루(86,400,000ms) + 1일 (시작일·종료일 모두 포함)
+        const diffDays = Math.floor((parseDateToUtcMs(endDate) - parseDateToUtcMs(startDate)) / (1000 * 60 * 60 * 24));
+        const rentalDays = diffDays + 1;
+
+        // 4. 종료일이 시작일과 같거나 이전이면 서버 검증과 마찬가지로 안내합니다.
+        if (diffDays <= 0) {
+            estimatedPriceText.textContent = '대여 종료일은 시작일보다 하루 이상 뒤로 선택해 주세요.';
+            estimatedPriceDetail.hidden = true;
+            return;
+        }
+
+        // 5. 총 금액 계산 (1일 대여료 × 대여 일수)
+        const totalAmount = dailyPrice * rentalDays;
+        if (totalAmount > MAX_INT_AMOUNT) {
+            estimatedPriceText.textContent = '결제 가능한 금액 범위를 초과했습니다. 대여 기간을 다시 확인해 주세요.';
+            estimatedPriceDetail.hidden = true;
+            return;
+        }
+
+        // 6. 계산된 일수와 총 금액을 천 단위 콤마와 함께 화면에 표시합니다.
+        estimatedPriceText.textContent = `총 ${rentalDays}일 · ${totalAmount.toLocaleString('ko-KR')}원`;
+        estimatedPriceDetail.textContent = `1일 ${dailyPrice.toLocaleString('ko-KR')}원 × ${rentalDays}일 (시작일·종료일 포함)`;
+        estimatedPriceDetail.hidden = false;
+    }
+
+    // 입력한 날짜들이 바뀌면 중복검사와 예상 금액 계산을 함께 다시 실행
+    // (위의 startInput 리스너에서 endInput 값을 자동 보정한 뒤에 실행되도록 아래에 등록합니다.)
     startInput.addEventListener('change', checkReservedPeriod);
     endInput.addEventListener('change', checkReservedPeriod);
+    startInput.addEventListener('change', updateEstimatedPrice);
+    endInput.addEventListener('change', updateEstimatedPrice);
 </script>
 <!--  서버 저장 전 오류 검증을 해주는 예외처리 팝업  -->
 <script th:if="${errorMessage != null}" th:inline="javascript">
