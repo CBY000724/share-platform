@@ -29,6 +29,19 @@ public class RentalSelectService {
     // [추가] 대여 목록/상세 화면에서 승인 후 확정된 결제 금액과 결제 완료 여부를 함께 조회하기 위해 주입합니다.
     private final RentalPaymentRepository rentalPaymentRepository;
 
+    // 제목의 숫자는 선택한 상태와 관계없이 전체 목록에 해당하는 건수를 표시합니다.
+    @Transactional(readOnly = true)
+    public long getBorrowerTotalCount(String username) {
+        return rentalRepository.countByMember_UsernameAndRentalStatusIn(username,
+                List.of("대기", "승인", "대여중", "반납", "대여불가", "취소"));
+    }
+
+    @Transactional(readOnly = true)
+    public long getLenderTotalCount(String username) {
+        return rentalRepository.countByItem_Member_UsernameAndRentalStatusIn(username,
+                List.of("대기", "승인", "대여중", "반납", "대여불가", "취소"));
+    }
+
     // (물건을 대여하는 사람)
     // 전체/상태별 대여 신청 목록
     @Transactional(readOnly = true)

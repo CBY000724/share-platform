@@ -21,6 +21,34 @@ class MypageRentalPageTests {
     @Autowired WebApplicationContext context;
     @Autowired MemberRepository members;
 
+    @Test void statusFiltersKeepTotalCountAndOnlyFilterTheList() throws Exception {
+        MockMvc mvc = webAppContextSetup(context).apply(springSecurity()).build();
+        var lender = members.saveAndFlush(new MemberEntity("countlender", "hash", "소유자", "lender@count.test"));
+        var borrower = members.saveAndFlush(new MemberEntity("countborrower", "hash", "대여자", "borrower@count.test"));
+        var other = members.saveAndFlush(new MemberEntity("countother", "hash", "다른회원", "other@count.test"));
+        var items = context.getBean(com.example.project.item.repository.ItemRepository.class);
+        var rentals = context.getBean(com.example.project.rental.repository.RentalRepository.class);
+        var item = items.saveAndFlush(new com.example.project.item.entity.ItemEntity("건수 확인 물품", "설명", 1000, null, lender));
+        var otherItem = items.saveAndFlush(new com.example.project.item.entity.ItemEntity("다른 물품", "설명", 1000, null, other));
+        var start = java.time.LocalDateTime.now().plusDays(2);
+        rentals.saveAndFlush(new com.example.project.rental.entity.RentalEntity(borrower, item, start, start.plusDays(1), "대기 신청"));
+        var approved = new com.example.project.rental.entity.RentalEntity(borrower, item, start.plusDays(3), start.plusDays(4), "승인 신청");
+        approved.approve();
+        rentals.saveAndFlush(approved);
+        rentals.saveAndFlush(new com.example.project.rental.entity.RentalEntity(other, otherItem, start, start.plusDays(1), "다른 신청"));
+        for (String role : new String[]{"borrower", "lender"}) {
+            String username = role.equals("borrower") ? borrower.getUsername() : lender.getUsername();
+            String listName = role.equals("borrower") ? "rentalList" : "lenderRentalList";
+            for (String selected : new String[]{"", "대기", "승인", "반납"}) {
+                int expected = selected.isEmpty() ? 2 : selected.equals("반납") ? 0 : 1;
+                mvc.perform(get("/rental/" + role + "-list").param("status", selected).with(user(username)))
+                        .andExpect(status().isOk())
+                        .andExpect(model().attribute("totalRentalCount", 2L))
+                        .andExpect(model().attribute(listName, org.hamcrest.Matchers.hasSize(expected)));
+            }
+        }
+    }
+
     @Test void mypageRendersOnlyTheSelectedTabWithoutMenuJavascript() throws Exception {
         MockMvc mvc = webAppContextSetup(context).apply(springSecurity()).build();
         members.saveAndFlush(new MemberEntity("infopageuser", "hash", "정보회원", "info@example.com"));

@@ -132,6 +132,7 @@ public class RentalController {
                 // return값이 borrowerList 화면을 반환하기 때문에 전달할 데이터를 다시 불러옴
                 model.addAttribute("username",username);
                 model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,null));
+                model.addAttribute("totalRentalCount", rentalSelectService.getBorrowerTotalCount(username));
                 model.addAttribute("selectedStatus",null);
                 // 대여 상태 관련 로직 오류 팝업
                 model.addAttribute("errorMessage",e.getMessage());
@@ -169,6 +170,7 @@ public class RentalController {
 
         // 전체/상태별 대여 신청 목록
         model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,status));
+        model.addAttribute("totalRentalCount", rentalSelectService.getBorrowerTotalCount(username));
         // 현재 선택된 상태
         model.addAttribute("selectedStatus",status);
         return "rental/borrowerList";
@@ -245,6 +247,7 @@ public class RentalController {
 
         // 전체/상태별 대여 신청 목록
         model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username,status));
+        model.addAttribute("totalRentalCount", rentalSelectService.getLenderTotalCount(username));
         // 현재 선택된 상태
         model.addAttribute("selectedStatus",status);
 

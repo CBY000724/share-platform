@@ -13,6 +13,10 @@ import java.util.Optional;
 
 public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
 
+    // 목록 필터와 별도로 로그인 회원의 전체 신청 건수만 조회합니다.
+    long countByMember_UsernameAndRentalStatusIn(String username, List<String> statuses);
+    long countByItem_Member_UsernameAndRentalStatusIn(String username, List<String> statuses);
+
     // 이전의 findById는 일반 조회였습니다. 승인, 취소, 결제 확인 등이 같은 신청을 동시에 바꾸지 않도록
     // 상태 변경용 조회는 트랜잭션이 끝날 때까지 이 대여 행에 쓰기 잠금을 잡습니다.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
