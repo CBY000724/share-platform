@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 마이페이지의 각 목록 페이지에서 같은 프로필·메뉴를 사용합니다. -->
+<aside th:fragment="sidebar(member, activeMenu)" class="card mypage-profile mypage-sidebar" aria-label="회원 프로필">
+                <div class="mypage-avatar-wrap">
+                    <img class="mypage-avatar mypage-profile-image" th:if="${member.hasProfileImage()}"
+                         th:src="@{/member/me/profile-image}" alt="내 프로필 이미지" width="96" height="96">
+                    <span class="mypage-avatar" th:unless="${member.hasProfileImage()}" aria-hidden="true"
+                          th:text="${#strings.substring(member.name, 0, 1)}">이</span>
+                </div>
+                <h2 class="mypage-profile-name"><span th:text="${member.name}">이름</span>님</h2>
+                <p class="mypage-profile-username text-muted" th:text="${member.username}">아이디</p>
+                <button type="button" class="mypage-image-toggle" id="profile-image-open"
+                        aria-haspopup="dialog" aria-controls="profile-image-modal">프로필 사진 변경</button>
+                <nav class="mypage-sidebar-nav" aria-label="마이페이지 메뉴">
+                    <a th:href="@{/member/me#profile}" th:classappend="${activeMenu == 'profile' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'profile' ? 'page' : null}">내 정보</a>
+                    <div class="mypage-menu-group">
+                        <p class="mypage-menu-group-title">빌리기</p>
+                        <a th:href="@{/rental/borrower-list}" th:classappend="${activeMenu == 'rentals' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'rentals' ? 'page' : null}">내가 빌린 물품</a>
+                    </div>
+                    <div class="mypage-menu-group">
+                        <p class="mypage-menu-group-title">빌려주기</p>
+                        <a th:href="@{/member/me/items}" th:classappend="${activeMenu == 'items' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'items' ? 'page' : null}">내가 등록한 물품</a>
+                        <a th:href="@{/rental/lender-list}" th:classappend="${activeMenu == 'lending' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'lending' ? 'page' : null}">내 물품 대여 관리</a>
+                    </div>
+                    <div class="mypage-menu-group">
+                        <p class="mypage-menu-group-title">내 활동</p>
+                        <a th:href="@{/member/me#reviews}">내가 작성한 후기</a>
+                        <a th:href="@{/member/me#favorites}">찜한 물품</a>
+                    </div>
+                </nav>
+            </aside>
+<!-- dialog의 showModal()로 배경 클릭을 막고 키보드 초점을 모달 안에 둡니다. -->
+    <dialog th:fragment="profileModal(member)" class="mypage-image-modal" id="profile-image-modal" aria-labelledby="profile-image-title">
+        <div class="mypage-modal-heading">
+            <h2 id="profile-image-title">프로필 사진 변경</h2>
+            <button type="button" class="btn btn-outline" id="profile-image-close" autofocus>닫기 ×</button>
+        </div>
+        <form class="mypage-image-form" method="post" enctype="multipart/form-data"
+              th:action="@{/member/me/profile-image}">
+            <label for="profile-image">프로필 이미지</label>
+            <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png"
+                   required aria-describedby="profile-image-help">
+            <p class="help-text" id="profile-image-help">JPG·PNG, 최대 2MB<br>가로·세로 각각 4096px 이하</p>
+            <button class="btn-block" type="submit">이미지 저장</button>
+        </form>
+        <form class="mypage-image-reset" th:if="${member.hasProfileImage()}" method="post"
+              th:action="@{/member/me/profile-image/delete}">
+            <button class="btn-outline btn-block" type="submit">기본 이미지로 변경</button>
+        </form>
+    </dialog>
+</body>
+</html>

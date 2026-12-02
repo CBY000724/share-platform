@@ -68,10 +68,14 @@ class MemberItemPageTests {
 
     @Test void emptyListAndMypageLinksRender() throws Exception {
         mvc.perform(get("/member/me/items").with(user(owner.getUsername())))
-                .andExpect(status().isOk()).andExpect(model().attributeExists("items", "headerMember"));
+                .andExpect(status().isOk()).andExpect(model().attributeExists("items", "headerMember"))
+                .andExpect(content().string(containsString("mypage-sidebar-nav")))
+                .andExpect(content().string(containsString("/js/member/profile-image-modal.js")))
+                .andExpect(content().string(not(containsString("/js/member/mypage.js"))));
         mvc.perform(get("/member/me").with(user(owner.getUsername())))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/member/me/items\"")))
+                .andExpect(content().string(not(containsString("내 등록 물품 보기"))))
                 .andExpect(content().string(containsString("href=\"/member/me#favorites\"")));
     }
 
@@ -96,8 +100,14 @@ class MemberItemPageTests {
                 .andExpect(content().string(containsString("OwnCampingItem")))
                 .andExpect(content().string(not(containsString("OwnCameraItem"))))
                 .andExpect(content().string(not(containsString("OtherCampingItem"))))
-                .andExpect(content().string(containsString("favorites-sidebar")))
-                .andExpect(content().string(containsString("favorite-thumbnail")));
+                .andExpect(content().string(containsString("my-items-categories")))
+                .andExpect(content().string(containsString("my-item-photo")))
+                .andExpect(content().string(containsString("my-items-grid")))
+                .andExpect(content().string(containsString("/items/item/")))
+                .andExpect(content().string(containsString("/edit")))
+                .andExpect(content().string(containsString("별도 기간 제한 없음")))
+                .andDo(result -> java.nio.file.Files.writeString(java.nio.file.Path.of("build/my-items-preview.html"),
+                        result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     @Test void categoriesAreLoadedAndUncategorizedItemsRemainInAllList() {

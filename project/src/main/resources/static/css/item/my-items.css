@@ -1,0 +1,29 @@
+/* 내 등록 물품 전용 배치. 글꼴·색상·버튼은 공통 CSS를 사용합니다. */
+.my-items-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.my-items-heading p { margin: 0 0 8px; font-size: 13px; }
+.my-items-heading h1 { margin: 0; }
+.my-items-categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding-bottom: 24px; border-bottom: 1px solid var(--color-border); }
+.my-items-page .my-items-categories .btn { min-height: 36px; padding: 6px 12px; font-size: 13px; background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
+.my-items-page .my-items-categories .btn[aria-current="page"] { background: var(--color-primary); color: var(--color-surface); border-color: var(--color-primary); }
+.my-items-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0 16px; font-size: 13px; }
+.my-items-summary p { margin: 0; }
+.my-items-content { min-width: 0; }
+/* 사이드바를 제외한 본문 너비에 맞춰 카드가 너무 좁아지지 않도록 줄바꿈합니다. */
+.my-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 20px 16px; max-width: 920px; }
+.my-item-card { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; }
+.my-item-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--color-layout-background); text-decoration: none; }
+.my-item-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.my-item-photo > span { font-size: 42px; }
+.my-item-info { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 14px; }
+.my-item-info p { margin: 0; }
+.my-item-info .my-item-category { font-size: 12px; }
+.my-item-info h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.my-item-info h2 a { color: var(--color-text); text-decoration: none; }
+.my-item-info h2 a:hover { color: var(--color-primary); }
+.my-item-price { font-size: 15px; }
+.my-item-price span { font-size: 12px; }
+.my-item-period { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border); font-size: 12px; }
+.my-item-period p { margin-top: 4px; }
+.my-item-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 8px; }
+.my-item-actions .btn { min-height: 36px; padding: 6px; font-size: 13px; }
+.my-items-page .my-item-actions .btn-outline { background: var(--color-surface); color: var(--color-primary); }
