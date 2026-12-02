@@ -22,6 +22,10 @@
         </div>
         <a class="btn" th:href="@{/items/new}">＋ 물품 등록</a>
     </div>
+    <div class="my-items-count">
+        <h2>등록한 물품</h2>
+        <span class="text-muted" th:text="|${#lists.size(items)}개|">0개</span>
+    </div>
     <!-- 카테고리 선택은 JS 없이 기존 Controller에 GET 요청을 보냅니다. -->
     <nav class="my-items-categories" aria-label="내 등록 물품 카테고리">
         <a class="btn btn-outline" th:href="@{/member/me/items}"
@@ -31,10 +35,6 @@
            th:attr="aria-current=${selectedCategoryId == category.id ? 'page' : null}"
            th:text="${category.name}">카테고리</a>
     </nav>
-    <div class="my-items-summary">
-        <p class="text-muted" th:text="|등록한 물품 ${#lists.size(items)}개|">등록한 물품 0개</p>
-        <span class="text-muted">최근 등록순</span>
-    </div>
     <p class="empty-state" th:if="${#lists.isEmpty(items)}"
        th:text="${selectedCategoryId == null ? '아직 등록한 물품이 없습니다.' : '이 카테고리에 등록한 물품이 없습니다.'}"></p>
     <!-- 조회한 내 물품 하나당 카드 하나를 만듭니다. -->

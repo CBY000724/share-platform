@@ -1,5 +1,8 @@
 /* 마이페이지 공통 틀 안에서 대여 목록을 배치합니다. */
 .mypage-rental-content { min-width: 0; }
+/* 신청 건수는 제목 바로 옆에 같은 글줄로 표시합니다. */
+.mypage-rental-content .section-heading { justify-content: flex-start; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mypage-rental-content .section-heading h2 { margin: 0; }
 .mypage-rental-content .status-filter { flex-wrap: wrap; }
 .mypage-rental-content .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mypage-rental-content .card-actions { flex-wrap: wrap; }
