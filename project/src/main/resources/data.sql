@@ -253,6 +253,208 @@ VALUES (50, '대형 돗자리 빌려드려요', '공원 나들이와 야외 모�
        6, 6, '/images/items/picnic-mat.png', DATE '2026-09-01', DATE '2027-12-31');
 
 
+-- 4-2. 추가 물품 50개 (이미지 연결)
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (51, '그물형 캠핑 해먹', '나무 사이에 설치하는 그물형 해먹입니다.', 4500,
+       1, 2, '/images/items/camping-hammock.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (52, '캠핑용 주전자', '모닥불이나 버너에 올려 쓰는 작은 주전자입니다.', 3000,
+       1, 3, '/images/items/camping-kettle.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (53, '캠핑 코펠 세트', '냄비와 팬을 포개 보관하는 캠핑 조리 세트입니다.', 5500,
+       1, 4, '/images/items/camping-cookware.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (54, '휴대용 캠핑 샤워기', '물통에 연결해 쓰는 휴대용 샤워기입니다.', 4500,
+       1, 5, '/images/items/camping-shower.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (55, '접이식 캠핑 야전침대', '설치가 간편한 접이식 1인용 야전침대입니다.', 7000,
+       1, 6, '/images/items/camping-cot.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (56, '등산 스틱 2개 세트', '길이 조절이 가능한 등산 스틱 두 개입니다.', 3500,
+       1, 2, '/images/items/trekking-poles.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (57, '캠핑 버너 바람막이', '버너 주변에 세우는 접이식 바람막이입니다.', 2500,
+       1, 3, '/images/items/camping-windscreen.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (58, '캠핑 물통 10L', '수도꼭지가 달린 캠핑용 물통입니다.', 3000,
+       1, 4, '/images/items/camping-water-jug.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (59, '접이식 캠핑 화로대', '야외에서 사용하는 접이식 스테인리스 화로대입니다.', 7500,
+       1, 5, '/images/items/camping-fire-pit.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (60, '휴대용 보조 모니터', '노트북에 연결해 사용하는 휴대용 모니터입니다.', 8500,
+       2, 6, '/images/items/portable-monitor.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (61, 'USB 콘덴서 마이크', '회의나 녹음에 사용할 수 있는 USB 마이크입니다.', 6000,
+       2, 2, '/images/items/usb-microphone.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (62, '휴대용 문서 스캐너', '종이 문서를 디지털 파일로 저장하는 스캐너입니다.', 7000,
+       2, 3, '/images/items/document-scanner.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (63, '휴대용 라벨 프린터', '물건 정리용 라벨을 인쇄하는 소형 프린터입니다.', 4500,
+       2, 4, '/images/items/label-printer.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (64, '펜 드로잉 태블릿', '컴퓨터에 연결해 사용하는 펜 태블릿입니다.', 6500,
+       2, 5, '/images/items/drawing-tablet.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (65, '즉석 필름 카메라', '촬영 직후 사진을 인화할 수 있는 카메라입니다.', 8000,
+       2, 6, '/images/items/instant-camera.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (66, '카메라 짐벌', '동영상 촬영 시 흔들림을 줄이는 짐벌입니다.', 11000,
+       2, 2, '/images/items/camera-gimbal.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (67, '탁상용 링 조명', '화상 통화와 촬영에 쓰는 원형 조명입니다.', 5000,
+       2, 3, '/images/items/ring-light.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (68, 'VR 헤드셋 세트', '헤드셋과 컨트롤러가 포함된 VR 세트입니다.', 15000,
+       2, 4, '/images/items/vr-headset.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (69, '스팀 물걸레 청소기', '바닥을 스팀으로 닦는 물걸레 청소기입니다.', 7500,
+       3, 5, '/images/items/steam-mop.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (70, '유리창 물기 제거기', '창문이나 거울에 남은 물기를 제거하는 청소기입니다.', 5500,
+       3, 6, '/images/items/window-vacuum.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (71, '싱글 에어매트리스', '손님용으로 사용할 수 있는 싱글 에어매트리스입니다.', 6500,
+       3, 2, '/images/items/air-mattress.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (72, '레이저 거리 측정기', '실내 치수를 재는 데 쓰는 휴대용 측정기입니다.', 5000,
+       3, 3, '/images/items/laser-measure.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (73, '레이저 수평기', '선반이나 액자를 설치할 때 쓰는 수평기입니다.', 6500,
+       3, 4, '/images/items/laser-level.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (74, '벽지 제거 스팀기', '벽지를 떼어낼 때 사용하는 스팀기입니다.', 7500,
+       3, 5, '/images/items/wallpaper-steamer.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (75, '소켓 렌치 세트', '다양한 크기의 볼트를 조이는 렌치 세트입니다.', 4500,
+       3, 6, '/images/items/socket-wrench-set.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (76, '디지털 캘리퍼스', '작은 부품의 두께와 지름을 재는 측정기입니다.', 3500,
+       3, 2, '/images/items/digital-caliper.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (77, '조절식 덤벨 세트', '무게를 바꿔가며 사용할 수 있는 덤벨 두 개입니다.', 8500,
+       4, 3, '/images/items/adjustable-dumbbells.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (78, '케틀벨 12kg', '홈트레이닝용 손잡이 달린 케틀벨입니다.', 4500,
+       4, 4, '/images/items/kettlebell.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (79, '복싱 글러브 세트', '샌드백 운동에 사용할 수 있는 복싱 글러브 한 쌍입니다.', 5000,
+       4, 5, '/images/items/boxing-gloves.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (80, '자전거 스탠드 펌프', '게이지를 보며 공기를 넣을 수 있는 자전거 펌프입니다.', 3000,
+       4, 6, '/images/items/bike-floor-pump.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (81, '입문용 스케이트보드', '기본 주행을 연습하기 좋은 스케이트보드입니다.', 5500,
+       4, 2, '/images/items/skateboard.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (82, '피클볼 라켓 세트', '라켓 두 개와 공이 포함된 피클볼 세트입니다.', 6000,
+       4, 3, '/images/items/pickleball-set.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (83, '수영 킥보드 2개', '발차기 연습에 사용하는 수영 보조판입니다.', 3000,
+       4, 4, '/images/items/swim-kickboard.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (84, '접이식 로잉머신', '집에서 전신 운동을 할 수 있는 접이식 로잉머신입니다.', 13000,
+       4, 5, '/images/items/rowing-machine.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (85, '소프라노 우쿨렐레', '가볍게 연주하기 좋은 소프라노 우쿨렐레입니다.', 5000,
+       5, 6, '/images/items/ukulele.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (86, '입문용 바이올린 세트', '바이올린과 활이 포함된 입문용 세트입니다.', 8500,
+       5, 2, '/images/items/violin.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (87, '뜨개질 도구 세트', '대바늘과 코바늘이 들어 있는 뜨개 도구 세트입니다.', 4000,
+       5, 3, '/images/items/knitting-kit.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (88, '캘리그래피 도구 세트', '펜촉과 잉크가 포함된 캘리그래피 세트입니다.', 4500,
+       5, 4, '/images/items/calligraphy-kit.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (89, '케이크 돌림판 세트', '케이크를 꾸밀 때 사용하는 돌림판과 스패튤러입니다.', 4000,
+       5, 5, '/images/items/cake-turntable.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (90, '수동 파스타 제면기', '손잡이를 돌려 반죽을 펴고 면을 자르는 제면기입니다.', 7000,
+       5, 6, '/images/items/pasta-maker.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (91, '접이식 체스 세트', '체스 말을 안에 보관할 수 있는 접이식 체스판입니다.', 4000,
+       5, 2, '/images/items/chess-set.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (92, '보석 십자수 도구 세트', '작은 비즈를 붙이는 취미용 펜과 트레이 세트입니다.', 3500,
+       5, 3, '/images/items/diamond-drill-kit.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (93, '정장용 가먼트백', '정장이나 긴 옷을 접어 운반할 수 있는 가방입니다.', 4500,
+       6, 4, '/images/items/portable-garment-bag.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (94, '반려동물 유모차', '소형 반려동물 이동에 쓰는 접이식 유모차입니다.', 8500,
+       6, 5, '/images/items/pet-stroller.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (95, '접이식 반려동물 울타리', '실내에서 반려동물 공간을 구분하는 접이식 울타리입니다.', 6000,
+       6, 6, '/images/items/pet-playpen.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (96, '장식용 전구 조명', '행사 공간에 걸어 사용하는 전구 조명입니다.', 4000,
+       6, 2, '/images/items/decorative-string-lights.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (97, '의류 전시용 마네킹', '옷을 걸어 전시할 수 있는 상반신 마네킹입니다.', 6500,
+       6, 3, '/images/items/clothing-mannequin.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (98, '휴대용 현금 보관함', '행사나 바자회에서 쓰는 소형 잠금 보관함입니다.', 3000,
+       6, 4, '/images/items/cash-box.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (99, '휴대용 접이식 선풍기', '실내 행사에 쓰기 편한 충전식 선풍기입니다.', 4000,
+       6, 5, '/images/items/cooling-fan.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+INSERT INTO item (item_id, title, description, price, category_id, member_id, image_url, available_from, available_until)
+VALUES (100, '접이식 연설대', '발표 자료를 올려놓을 수 있는 가벼운 연설대입니다.', 7500,
+       6, 6, '/images/items/portable-podium.jpg', DATE '2026-09-01', DATE '2027-12-31');
+
+
 -- 5. 김민준의 카메라 대여 신청 (기간 중복 및 승인 충돌 확인)
 INSERT INTO rental (rental_id, item_id, member_id, requested_at, rental_start_date, rental_end_date, rental_status, request_content)
 VALUES (1, 2, 3, TIMESTAMP '2026-11-01 09:00:00', TIMESTAMP '2026-11-20 10:00:00', TIMESTAMP '2026-11-22 09:00:00', '대기', '가족 여행에서 사용하려고 신청합니다.');
@@ -557,5 +759,5 @@ VALUES
 -- 예시 ID 다음 번호부터 실제 등록에 사용합니다.
 ALTER TABLE member ALTER COLUMN id RESTART WITH 7;
 ALTER TABLE category ALTER COLUMN category_id RESTART WITH 7;
-ALTER TABLE item ALTER COLUMN item_id RESTART WITH 51;
+ALTER TABLE item ALTER COLUMN item_id RESTART WITH 101;
 ALTER TABLE rental ALTER COLUMN rental_id RESTART WITH 76;
