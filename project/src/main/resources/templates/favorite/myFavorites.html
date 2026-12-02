@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>찜한 물품 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/member/mypage.css}">
+    <link rel="stylesheet" th:href="@{/css/favorite/favorite-button.css}">
+</head>
+<body class="footer-layout mypage-screen">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container mypage">
+    <div class="mypage-layout">
+        <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'favorites')}"></aside>
+        <div class="stack">
+                <section class="card mypage-panel" id="favorites" aria-labelledby="favorites-title">
+                    <div class="mypage-section-header">
+                        <h2 id="favorites-title">찜한 물품</h2>
+                        <span class="mypage-badge" th:text="|${#lists.size(items)}개|">0개</span>
+                    </div>
+                    <p class="text-muted">관심 있는 물품을 모아 보고 찜을 해제할 수 있습니다.</p>
+                    <!-- 1. 카테고리를 GET 요청으로 조회합니다. -->
+                    <form class="actions" method="get" th:action="@{/member/me/favorites}">
+                        <label for="favorite-category">카테고리</label>
+                        <select id="favorite-category" name="categoryId">
+                            <option value="">전체</option>
+                            <option th:each="category : ${categories}" th:value="${category.id}"
+                                    th:selected="${selectedCategoryId == category.id}" th:text="${category.name}">카테고리</option>
+                        </select>
+                        <button type="submit">조회</button>
+                    </form>
+                    <p id="favorites-empty" class="text-muted" th:if="${#lists.isEmpty(items)}">아직 찜한 물품이 없습니다.</p>
+                    <div class="mypage-favorite-grid">
+                        <article class="favorite-card mypage-favorite-card" th:each="item : ${items}">
+                            <a th:href="@{/items/item/{id}(id=${item.id})}">
+                                <img th:if="${!#strings.isEmpty(item.imageUrl)}" class="mypage-favorite-photo" th:src="${item.imageUrl}" th:alt="${item.title}">
+                                <span th:if="${#strings.isEmpty(item.imageUrl)}" class="mypage-favorite-photo mypage-favorite-no-photo" role="img" aria-label="등록된 사진 없음">📦</span>
+                                <div class="mypage-favorite-info">
+                                    <p class="text-muted" th:text="${item.category != null ? item.category.name : '미분류'}"></p>
+                                    <h3 th:text="${item.title}">물품명</h3>
+                                    <p th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원 / 대여' : '가격 문의'}"></p>
+                                </div>
+                            </a>
+                            <form class="favorite-remove-form" method="post"
+                                  th:action="@{/member/me/favorites/{id}/delete(id=${item.id})}">
+                                <input type="hidden" name="fromList" value="true">
+                                <input type="hidden" name="categoryId" th:if="${selectedCategoryId != null}" th:value="${selectedCategoryId}">
+                                <button type="submit" class="favorite-heart" aria-pressed="true" aria-label="찜 해제" title="찜 해제">♥</button>
+                            </form>
+                            <a class="btn mypage-favorite-request" th:href="@{/rental/request/{id}(id=${item.id})}">대여하기</a>
+                        </article>
+                    </div>
+                </section>
+        </div>
+    </div>
+</main>
+<dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+<script th:src="@{/js/member/profile-image-modal.js}" defer></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

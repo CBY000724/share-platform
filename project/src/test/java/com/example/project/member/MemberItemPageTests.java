@@ -76,14 +76,14 @@ class MemberItemPageTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/member/me/items\"")))
                 .andExpect(content().string(not(containsString("내 등록 물품 보기"))))
-                .andExpect(content().string(containsString("href=\"/member/me#favorites\"")));
+                .andExpect(content().string(containsString("href=\"/member/me/favorites\"")));
     }
 
     @Test void linkedFavoritePageShowsSavedFavorite() throws Exception {
         ItemEntity item = items.saveAndFlush(new ItemEntity("FavoriteItem", "description", 3000, null, owner));
         favorites.saveAndFlush(new FavoriteEntity(owner, item));
         mvc.perform(get("/member/me/favorites").with(user(owner.getUsername())))
-                .andExpect(status().isOk()).andExpect(view().name("favorite/list"))
+                .andExpect(status().isOk()).andExpect(view().name("favorite/myFavorites"))
                 .andExpect(content().string(containsString("FavoriteItem")));
     }
     @Test void categoryFilterKeepsOnlyOwnItemsInSelectedCategory() throws Exception {

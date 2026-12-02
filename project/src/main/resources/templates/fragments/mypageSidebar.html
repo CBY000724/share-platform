@@ -14,7 +14,7 @@
                 <button type="button" class="mypage-image-toggle" id="profile-image-open"
                         aria-haspopup="dialog" aria-controls="profile-image-modal">프로필 사진 변경</button>
                 <nav class="mypage-sidebar-nav" aria-label="마이페이지 메뉴">
-                    <a th:href="@{/member/me#profile}" th:classappend="${activeMenu == 'profile' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'profile' ? 'page' : null}">내 정보</a>
+                    <a th:href="@{/member/me}" th:classappend="${activeMenu == 'profile' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'profile' ? 'page' : null}">내 정보</a>
                     <div class="mypage-menu-group">
                         <p class="mypage-menu-group-title">빌리기</p>
                         <a th:href="@{/rental/borrower-list}" th:classappend="${activeMenu == 'rentals' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'rentals' ? 'page' : null}">내가 빌린 물품</a>
@@ -26,8 +26,8 @@
                     </div>
                     <div class="mypage-menu-group">
                         <p class="mypage-menu-group-title">내 활동</p>
-                        <a th:href="@{/member/me#reviews}">내가 작성한 후기</a>
-                        <a th:href="@{/member/me#favorites}">찜한 물품</a>
+                        <a th:href="@{/reviews/my}" th:classappend="${activeMenu == 'reviews' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'reviews' ? 'page' : null}">내가 작성한 후기</a>
+                        <a th:href="@{/member/me/favorites}" th:classappend="${activeMenu == 'favorites' ? 'is-active' : ''}" th:attr="aria-current=${activeMenu == 'favorites' ? 'page' : null}">찜한 물품</a>
                     </div>
                 </nav>
             </aside>

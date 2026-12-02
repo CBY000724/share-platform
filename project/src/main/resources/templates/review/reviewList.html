@@ -8,10 +8,17 @@
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/review/review.css}">
+    <link th:if="${myReviewList == true}" rel="stylesheet" th:href="@{/css/member/mypage.css}">
 </head>
-<body class="footer-layout">
+<body class="footer-layout" th:classappend="${myReviewList == true} ? 'mypage-screen' : ''">
 <header th:replace="~{fragments/header :: header}"></header>
-<main class="container review-page stack" th:classappend="${detail == true} ? 'review-detail-page' : ''">
+<main class="container review-page" th:classappend="${myReviewList == true ? 'mypage' : (detail == true ? 'review-detail-page' : '')}">
+    <!-- 내 후기 목록에서만 공통 사이드바를 표시합니다. -->
+    <div th:class="${myReviewList == true ? 'mypage-layout' : ''}">
+        <th:block th:if="${myReviewList == true}">
+            <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'reviews')}"></aside>
+        </th:block>
+        <div class="stack">
     <header class="review-heading">
         <p class="review-label" th:text="${myReviewList == true ? '내 후기 관리' : '물품 이용 후기'}">물품 이용 후기</p>
         <div class="review-summary">
@@ -73,7 +80,13 @@
     <th:block th:if="${reviewPage != null}">
         <nav th:replace="~{fragments/pagination :: navigation(${reviewPage}, @{ ${reviewPagePath} })}"></nav>
     </th:block>
+        </div>
+    </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:if="${myReviewList == true}">
+    <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+    <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
+</th:block>
 </body>
 </html>
