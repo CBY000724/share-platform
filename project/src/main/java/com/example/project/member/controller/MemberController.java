@@ -1,6 +1,5 @@
 package com.example.project.member.controller;
 
-import com.example.project.rental.service.*;
 import com.example.project.item.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpSession;
@@ -29,7 +28,6 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 @RequestMapping("/member")
 public class MemberController {
     private final MemberService service;
-    private final RentalSelectService rentalSelectService;
     private final CategoryService categoryService;
     private final com.example.project.favorite.service.FavoriteService favoriteService;
 
@@ -75,7 +73,7 @@ public class MemberController {
 
     // 3. 마이페이지와 내 등록 물품 조회
 
-    // 로그인 회원을 기준으로 회원 정보·후기·대여 요약 목록을 Model에 담아 마이페이지에 전달합니다.
+    // 로그인 회원을 기준으로 회원 정보·후기·찜 목록을 Model에 담아 마이페이지에 전달합니다.
     @GetMapping("/me")
     public String me(Principal principal, Model model) {
         if (principal == null) {
@@ -91,10 +89,6 @@ public class MemberController {
         model.addAttribute("myReviews", myReviews);
         model.addAttribute("favoriteItems", favoriteService.getFavorites(member.getUsername(), null));
 
-        // 내가 빌린 물품 간략하게 조회 (대기 포함 전체 상태)
-        model.addAttribute("borrowerRentals",rentalSelectService.getAllRentalList(member.getUsername(),null));
-        // 나에게 들어온 대여신청 간략하게 조회 (대기 포함 전체 상태)
-        model.addAttribute("lenderRentals",rentalSelectService.getAllLenderRentalList(member.getUsername(),null));
         return "member/me";
     }
 

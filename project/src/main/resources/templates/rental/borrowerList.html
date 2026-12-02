@@ -8,12 +8,17 @@
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
+    <link rel="stylesheet" th:href="@{/css/member/mypage.css}">
+    <link rel="stylesheet" th:href="@{/css/rental/mypage-rental.css}">
 </head>
-<body>
+<body class="footer-layout mypage-screen">
 <header th:replace="~{fragments/header :: header}"></header>
-<div class="page-shell">
+<!-- 1. 공통 사이드바와 대여 목록 -->
+<main class="container mypage">
+<div class="mypage-layout">
+    <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'rentals')}"></aside>
 
-    <main>
+    <div class="mypage-rental-content">
         <div class="page-heading heading-row">
             <div>
                 <p class="eyebrow">MY RENTALS</p>
@@ -111,8 +116,12 @@
                 </div>
             </article>
         </section>
-    </main>
+    </div>
 </div>
+</main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<!-- 2. 프로필 사진 모달만 JS를 사용합니다. 목록·상태 변경은 링크와 POST 폼으로 처리합니다. -->
+<dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+<script th:src="@{/js/member/profile-image-modal.js}" defer></script>
 </body>
 </html>
