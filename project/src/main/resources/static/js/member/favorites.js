@@ -64,13 +64,26 @@
             })
             .then(result => {
                 result.favorite ? favoriteIds.add(id) : favoriteIds.delete(id);
+                if (!result.favorite) {
+                    const card = document.querySelector('#favorites [data-favorite-card="' + id + '"]');
+                    if (card) card.remove();
+                }
+                updateMypageCount();
                 showNotice(result.favorite ? "내 찜목록에 추가했습니다." : "찜을 해제했습니다.");
             })
             .catch(error => { showNotice(error.message); })
             .finally(() => { pendingIds.delete(id); refreshButtons(); });
     });
 
-    // 4. 무한스크롤로 추가된 물품의 하트 상태를 갱신할 수 있도록 연결
+    // 4. 마이페이지 찜 개수·빈 목록 안내 갱신과 외부 호출 연결
+    function updateMypageCount() {
+        const panel = document.getElementById("favorites");
+        if (!panel) return;
+        const count = panel.querySelectorAll("[data-favorite-card]").length;
+        document.querySelectorAll("[data-favorite-count]").forEach(label => { label.textContent = count; });
+        document.getElementById("favorites-empty").hidden = count > 0;
+    }
+
     window.FavoriteButtons = {refresh: refreshButtons};
     refreshButtons();
 })();

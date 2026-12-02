@@ -15,7 +15,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "spring.sql.init.mode=never")
+@SpringBootTest
 class MemberFlowTests {
     @Autowired WebApplicationContext context;
     @Autowired MemberRepository repository;
@@ -238,18 +238,18 @@ class MemberFlowTests {
     }
 
     @Test
-    void myReviewPageShowsEmptyReviewMessage() throws Exception {
-        repository.saveAndFlush(new com.example.project.member.entity.MemberEntity("tester", "hash", "Tester", "test@example.com"));
-        mvc.perform(get("/reviews/my").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("tester")))
+    void mypageShowsEmptyReviewMessage() throws Exception {
+        MockHttpSession session = loggedInSession();
+        mvc.perform(get("/member/me").session(session))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("reviews", org.hamcrest.Matchers.empty()))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("아직 작성한 후기가 없어요")));
+                .andExpect(model().attribute("myReviews", org.hamcrest.Matchers.empty()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("아직 작성한 리뷰가 없습니다.")));
     }
 
     @Test
     @org.springframework.transaction.annotation.Transactional
-    void myReviewPageJoinsItemAndOnlyShowsLoggedInMembersReviews() throws Exception {
-        repository.saveAndFlush(new com.example.project.member.entity.MemberEntity("tester", "hash", "Tester", "test@example.com"));
+    void mypageJoinsItemAndOnlyShowsLoggedInMembersReviews() throws Exception {
+        MockHttpSession session = loggedInSession();
         Long myId = repository.findByUsername("tester").orElseThrow().getId();
         var jdbc = new org.springframework.jdbc.core.JdbcTemplate(context.getBean(javax.sql.DataSource.class));
         // 연결 조회 검증에 필요한 데이터만 테스트 DB에 준비합니다. 테스트 후 자동 롤백합니다.
@@ -271,17 +271,17 @@ class MemberFlowTests {
                     authors[i], itemId, rentalId, contents[i], ratings[i]);
         }
 
-        var result = mvc.perform(get("/reviews/my").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("tester")).param("memberId", otherId.toString()))
+        var result = mvc.perform(get("/member/me").session(session).param("memberId", otherId.toString()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("reviews", org.hamcrest.Matchers.hasSize(2)))
+                .andExpect(model().attribute("myReviews", org.hamcrest.Matchers.hasSize(2)))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("테스트 대여 물품")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("평점 5 / 5")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("후기 상세 보기")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/items/item/" + itemId)))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("다른 회원의 비공개 확인용 리뷰"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("<script>alert(1)</script>"))))
                 .andReturn();
-        java.util.List<?> reviews = (java.util.List<?>) result.getModelAndView().getModel().get("reviews");
-        var first = (com.example.project.review.dto.ReviewResponse) reviews.get(0);
+        java.util.List<?> reviews = (java.util.List<?>) result.getModelAndView().getModel().get("myReviews");
+        var first = (com.example.project.member.dto.MemberReviewDto) reviews.get(0);
         assertThat(first.getContent()).startsWith("최근 리뷰");
         assertThat(first.getItemTitle()).isEqualTo("테스트 대여 물품");
     }
