@@ -3,6 +3,7 @@ package com.example.project.item.repository;
 import com.example.project.item.entity.ItemEntity;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -30,7 +31,14 @@ public interface ItemRepository  extends JpaRepository<ItemEntity, Long> {
     @Query("SELECT i FROM ItemEntity i LEFT JOIN FETCH i.category WHERE i.member.id = :memberId ORDER BY i.id DESC")
     List<ItemEntity> findByMemberIdOrderByIdDesc(@Param("memberId") Long memberId);
 
-    // 제목으로 아이템 검색
+    // 목록 화면에서 사용하는 카테고리와 소유자를 함께 조회합니다.
+    // 서비스 처리가 끝난 뒤에도 Thymeleaf가 관련 정보를 읽을 수 있습니다.
+    @Override
+    @EntityGraph(attributePaths = {"category", "member"})
+    List<ItemEntity> findAll();
+
+    // 검색 결과도 같은 카드 화면을 사용하므로 관련 정보를 함께 조회합니다.
+    @EntityGraph(attributePaths = {"category", "member"})
     List<ItemEntity> findByTitleContaining(String title);
 
 

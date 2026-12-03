@@ -11,10 +11,22 @@ document.addEventListener("DOMContentLoaded", function () {
         .then(categories => {
             sidebar.innerHTML = "";
 
+            const allRow = document.createElement("div");
+            const allButton = document.createElement("button");
+            allButton.type = "button";
+            allButton.className = "sidebar-menu-item";
+            allButton.textContent = "전체 물품";
+            allButton.addEventListener("click", function () {
+                location.href = "/categories/category-page";
+            });
+            allRow.appendChild(allButton);
+            sidebar.appendChild(allRow);
+
             categories.forEach(category => {
                 const menuRow = document.createElement("div");
-                const menuItem = document.createElement("p");
+                const menuItem = document.createElement("button");
 
+                menuItem.type = "button";
                 menuItem.className = "sidebar-menu-item";
                 menuItem.textContent = category.name;
                 menuItem.addEventListener("click", function () {

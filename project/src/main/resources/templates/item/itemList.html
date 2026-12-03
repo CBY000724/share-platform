@@ -6,23 +6,28 @@
     <title>Sharing Platform</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
-    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/item/item.css}">
+    <link rel="stylesheet" th:href="@{/css/item/category-page.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
-<body class="bg-white">
+<body class="bg-white category-page">
 <header th:replace="~{fragments/header :: header}"></header>
-<div class="main-wrapper">
+<main class="main-wrapper">
+    <form class="category-search" method="get" th:action="@{/items}" role="search">
+        <input type="search" name="keyword" aria-label="물품 검색" placeholder="필요한 물건을 검색하세요" th:value="${keyword}">
+        <button type="submit">검색</button>
+    </form>
     <div class="sidebar-menu"></div>
     <div class="content-area stack">
-        <div class="actions item-list-heading">
-            <h3 th:if="${keyword != null}">
+        <div class="actions category-heading">
+            <h1 th:if="${keyword != null}">
                 '<span th:text="${keyword}"></span>' 검색 결과 (<span th:text="${#lists.size(items)}">0</span>건)
-            </h3>
-            <h3 th:if="${keyword == null}">전체 물건</h3>
+            </h1>
+            <h1 th:if="${keyword == null}">전체 물건</h1>
         </div>
         <div id="itemList">
-            <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+            <div class="empty-state item-empty-state" th:if="${#lists.isEmpty(items)}">
                 <p>검색 결과가 없습니다.</p>
                 <p class="text-muted">다른 검색어로 다시 찾아보세요.</p>
             </div>
@@ -32,6 +37,7 @@
                      th:alt="${item.title}"
                      class="item-card-image">
                 <div class="item-card-content">
+                    <p class="item-card-category" th:if="${item.category != null}" th:text="${item.category.name}">카테고리</p>
                     <p class="item-card-title" th:text="${item.title}">상품 이름</p>
                     <!--/* [변경] 목록 카드에서도 1일 대여료 기준임을 함께 표시합니다. */-->
                     <p class="item-card-price"
@@ -42,7 +48,7 @@
             </article>
         </div>
     </div>
-</div>
+</main>
 
 <script th:src="@{/js/item/itemList.js}" defer></script>
 <footer th:replace="~{fragments/footer :: footer}"></footer>

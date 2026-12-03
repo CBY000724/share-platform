@@ -6,7 +6,7 @@
     <title>Sharing Platform</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
-    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/item/item.css}">
     <link rel="stylesheet" th:href="@{/css/item/category-page.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
@@ -14,7 +14,7 @@
 <body class="bg-white category-page">
 <header th:replace="~{fragments/header :: header}"></header>
 <main class="main-wrapper">
-    <!-- 검색은 기존 검색 결과 화면을 이용합니다. -->
+    <!-- 검색 결과도 카테고리 화면과 같은 배치를 사용합니다. -->
     <form class="category-search" method="get" th:action="@{/items}" role="search">
         <input type="search" name="keyword" aria-label="물품 검색" placeholder="필요한 물건을 검색하세요">
         <button type="submit">검색</button>
