@@ -62,7 +62,8 @@ class RentalPaymentTests {
     Long rentalId;
     Long itemId;
 
-    // 테스트마다 소유자, 대여자, 가격 12,000원인 물품, 대기 중인 신청 한 건을 준비합니다.
+    // 테스트마다 소유자, 대여자, 1일 대여료 12,000원인 물품, 3일(양 끝 날짜 포함)짜리 대기 신청 한 건을 준비합니다.
+    // 예: start ~ start+2일 → 3일 × 12,000원 = 총 36,000원
     @BeforeEach void setup() {
         mvc = webAppContextSetup(context).apply(springSecurity()).build();
         String suffix = UUID.randomUUID().toString().substring(0, 8);
@@ -73,47 +74,59 @@ class RentalPaymentTests {
         var item = items.save(new ItemEntity("캠핑 랜턴", "대여 물품", 12000, null, lenderMember));
         itemId = item.getId();
         var start = LocalDate.now().plusDays(2).atStartOfDay();
+        // start ~ start.plusDays(2): 양 끝 날짜 포함 기준 3일 (총 대여 금액 = 12,000 × 3 = 36,000원)
         rentalId = rentals.save(new RentalEntity(borrowerMember, item, start, start.plusDays(2), "대여 신청")).getId();
         when(toss.isConfigured()).thenReturn(true);
         when(toss.getClientKey()).thenReturn("test_gck_fixture");
     }
 
-    // 승인 전에는 결제 버튼이 없고, 승인 후에는 양쪽 화면에 해당 결제 상태가 표시되는지 확인합니다.
+    // 승인 전에는 예상 총액(36,000원)만 보이고 결제 버튼이 없으며, 승인 후에는 확정 총액으로 결제가 진행되는지 확인합니다.
     @Test void ownerApprovalShowsPaymentAndVerifiedPaymentStartsRentalOnce() throws Exception {
         mvc.perform(borrowerDetail()).andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("결제하기"))));
+                .andExpect(content().string(not(containsString("결제하기"))))
+                .andExpect(content().string(containsString("예상 대여 금액")))
+                .andExpect(content().string(containsString("36,000원")));
         approve();
         var order = payments.findById(rentalId).orElseThrow();
-        // 승인 뒤 물품 가격을 바꿔도 기존 결제 주문에는 승인 당시 가격이 남아 있어야 합니다.
+        assertThat(order.getAmount()).isEqualTo(36000);
+        // 승인 뒤 물품 1일 대여료를 20,000원으로 바꿔도 기존 결제 주문에는 승인 당시 총액(36,000원)이 남아 있어야 합니다.
         var item = items.findById(itemId).orElseThrow();
         item.update(item.getTitle(), item.getDescription(), 20000);
         items.save(item);
 
         mvc.perform(get("/rental/lender-list").with(user(lender))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("결제 요청")))
+                .andExpect(content().string(containsString("36,000원 (12,000원x3일)")))
                 .andExpect(content().string(not(containsString("대여 시작</button>"))));
+        mvc.perform(get("/rental/lender-list/detail").with(user(lender)).param("rentalId", rentalId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("3일")))
+                .andExpect(content().string(containsString("36,000원")));
         mvc.perform(get("/rental/borrower-list").with(user(borrower))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("결제 대기")))
+                .andExpect(content().string(containsString("36,000원 (12,000원x3일)")))
                 .andExpect(content().string(containsString("#payment")));
         mvc.perform(borrowerDetail()).andExpect(status().isOk())
                 .andExpect(content().string(containsString("결제 전 확인해 주세요")))
-                .andExpect(content().string(containsString("12,000원")));
+                .andExpect(content().string(containsString("36,000원")));
         mvc.perform(checkout().with(csrf()).with(user(borrower)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.amount").value(12000));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.amount").value(36000));
         // 토스 인증 성공 GET이 확인 폼을 보여주는 동안에는 대여 상태가 승인에 머물러야 합니다.
         mvc.perform(get(paymentUrl("success")).with(user(borrower)).param("orderId", order.getOrderId())
-                        .param("paymentKey", "test-payment").param("amount", "12000"))
+                        .param("paymentKey", "test-payment").param("amount", "36000"))
                 .andExpect(status().isOk()).andExpect(view().name("payment/confirm"));
         assertThat(rentals.findById(rentalId).orElseThrow().getRentalStatus()).isEqualTo("승인");
 
         // 같은 확인 요청을 두 번 보내더라도 PG 승인은 한 번만 호출되고 대여가 시작되는지 검증합니다.
-        when(toss.confirm(order.getOrderId(), "test-payment", 12000)).thenReturn(TossPaymentsClient.Result.PAID);
-        mvc.perform(confirm(order.getOrderId(), "12000")).andExpect(status().is3xxRedirection());
-        mvc.perform(confirm(order.getOrderId(), "12000")).andExpect(status().is3xxRedirection());
-        verify(toss, times(1)).confirm(order.getOrderId(), "test-payment", 12000);
+        when(toss.confirm(order.getOrderId(), "test-payment", 36000)).thenReturn(TossPaymentsClient.Result.PAID);
+        mvc.perform(confirm(order.getOrderId(), "36000")).andExpect(status().is3xxRedirection());
+        mvc.perform(confirm(order.getOrderId(), "36000")).andExpect(status().is3xxRedirection());
+        verify(toss, times(1)).confirm(order.getOrderId(), "test-payment", 36000);
         assertThat(payments.findById(rentalId).orElseThrow().getPaidAt()).isNotNull();
         assertThat(rentals.findById(rentalId).orElseThrow().getRentalStatus()).isEqualTo("대여중");
         mvc.perform(borrowerDetail()).andExpect(content().string(containsString("결제 완료 금액")));
+        mvc.perform(get("/rental/lender-list/detail").with(user(lender)).param("rentalId", rentalId.toString()))
+                .andExpect(content().string(containsString("결제 완료 금액")));
         // 결제로 대여를 시작한 뒤에도 소유자 반납과 대여자 후기 작성 흐름이 이어지는지 확인합니다.
         mvc.perform(post("/rental/lender-pending/approved/return-rental").with(user(lender)).with(csrf())
                         .param("rentalId", rentalId.toString())).andExpect(status().is3xxRedirection());
@@ -145,11 +158,11 @@ class RentalPaymentTests {
     @Test void uncertainPaymentCanBeRecheckedAndARejectedAttemptGetsANewOrder() throws Exception {
         approve();
         String orderId = payments.findById(rentalId).orElseThrow().getOrderId();
-        when(toss.confirm(orderId, "test-payment", 12000))
+        when(toss.confirm(orderId, "test-payment", 36000))
                 .thenReturn(TossPaymentsClient.Result.PENDING, TossPaymentsClient.Result.REJECTED);
 
         // 보류 중에는 새로 결제하지 않고 같은 주문을 확인하며, 대여 취소는 보류되어야 합니다.
-        mvc.perform(confirm(orderId, "12000")).andExpect(flash().attributeExists("paymentError"));
+        mvc.perform(confirm(orderId, "36000")).andExpect(flash().attributeExists("paymentError"));
         mvc.perform(borrowerDetail()).andExpect(content().string(containsString("결제 확인</button>")));
         mvc.perform(post("/rental/borrower-list/cancel").with(user(borrower)).with(csrf())
                         .param("rentalId", rentalId.toString())).andExpect(flash().attributeExists("paymentError"));
@@ -174,9 +187,9 @@ class RentalPaymentTests {
         return get("/rental/borrower-list/detail").with(user(borrower)).param("rentalId", rentalId.toString());
     }
 
-    // 팝업에서 확인한 12,000원이 들어 있는 결제 준비 요청입니다. 계정과 CSRF는 각 테스트에서 설정합니다.
+    // 팝업에서 확인한 36,000원(12,000원 × 3일)이 들어 있는 결제 준비 요청입니다. 계정과 CSRF는 각 테스트에서 설정합니다.
     private MockHttpServletRequestBuilder checkout() {
-        return post(paymentUrl("checkout")).param("amount", "12000");
+        return post(paymentUrl("checkout")).param("amount", "36000");
     }
 
     // 토스 인증 뒤 주문번호, 결제 키, 금액을 POST하는 요청을 만듭니다.

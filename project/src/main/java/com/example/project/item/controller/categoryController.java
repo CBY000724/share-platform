@@ -37,7 +37,7 @@ public class categoryController {
             member = memberService.findByUsername(principal.getName());
         }
         model.addAttribute("headerMember", member);
-        return "item/Category";
+        return "item/category";
     }
 
     // 카테고리 등록
@@ -63,7 +63,7 @@ public class categoryController {
         }
 
         Pageable pageable = PageRequest.of(
-                page, 6, Sort.by("id").descending()
+                page, 8, Sort.by("id").descending()
         );
 
         List<itemListDto> items =
@@ -74,7 +74,7 @@ public class categoryController {
     @GetMapping("all/items")
     @ResponseBody
     public List<itemListDto> getAllItems(
-            @PageableDefault(size = 6, sort= "id",direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(size = 8, sort= "id",direction = Sort.Direction.DESC) Pageable pageable) {
         return itemService.findAllItemList(pageable);
     }
 

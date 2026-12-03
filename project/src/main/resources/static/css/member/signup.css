@@ -1,36 +1,15 @@
-/* 회원가입 입력 확인 문구와 아이디 중복 확인 영역 */
+/* 회원가입 검사 결과는 공통 CSS의 상태 색상을 따릅니다. */
 #password-match-message.error,
 #username-check-message.error,
-#address-message.error {
-    color: #b42318;
-}
+#address-message.error,
+.password-rules .error { color: var(--color-danger); }
 
 #password-match-message.success,
-#username-check-message.success {
-    color: #15803d;
-}
+#username-check-message.success,
+.password-rules .success { color: var(--color-success); }
 
-.username-field-row { display: flex; align-items: center; gap: 8px; }
-.username-field-row input { flex: 1; min-width: 0; margin-top: 0; }
-.username-field-row button { flex-shrink: 0; white-space: nowrap; }
-
-/* 주소 검색 버튼과 우편번호를 기존 중복 확인 영역처럼 나란히 표시합니다. */
-.address-field-row { display: flex; align-items: center; gap: 8px; }
-.address-field-row input { flex: 1; min-width: 0; margin-top: 0; }
-.address-field-row button { flex-shrink: 0; white-space: nowrap; }
-
-/* 비밀번호 조건 안내: 화면 전체 스타일은 유지하고 안내 영역만 추가합니다. */
-.password-rules {
-    margin: 8px 0 16px;
-    padding: 12px 16px;
-    border: 1px solid var(--border-color, #e8eaed);
-    border-radius: 4px;
-    background: var(--bg-color, #f5f6f8);
-    color: #667085;
-    font-size: 13px;
-}
+/* 비밀번호 조건은 입력창 아래에 간격만 두고 표시합니다. */
+.password-rules { margin-top: 10px; color: var(--color-muted); }
 .password-rules p { margin: 0 0 8px; }
 .password-rules ul { margin: 0; padding: 0; list-style: none; }
-.password-rules li + li { margin-top: 6px; }
-.password-rules .success { color: #15803d; }
-.password-rules .error { color: #b42318; }
+.password-rules li + li { margin-top: 4px; }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>찜한 물품 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/member/mypage.css}">
+    <link rel="stylesheet" th:href="@{/css/item/my-items.css}">
+    <link rel="stylesheet" th:href="@{/css/favorite/favorite-button.css}">
+    <link rel="stylesheet" th:href="@{/css/favorite/my-favorites.css}">
+</head>
+<body class="footer-layout mypage-screen">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container mypage my-items-page my-favorites-page">
+    <div class="mypage-layout">
+        <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'favorites')}"></aside>
+        <section class="my-items-content" id="favorites" aria-labelledby="favorites-title">
+            <div class="my-items-heading">
+                <h1 id="favorites-title">찜 목록</h1>
+            </div>
+            <div class="my-items-count">
+                <h2>찜한 물품</h2>
+                <span class="text-muted" th:text="|${#lists.size(items)}개|">0개</span>
+            </div>
+            <nav class="my-items-categories" aria-label="찜한 물품 카테고리">
+                <a class="btn btn-outline" th:href="@{/member/me/favorites}"
+                   th:attr="aria-current=${selectedCategoryId == null ? 'page' : null}">전체</a>
+                <a class="btn btn-outline" th:each="category : ${categories}"
+                   th:href="@{/member/me/favorites(categoryId=${category.id})}"
+                   th:attr="aria-current=${selectedCategoryId == category.id ? 'page' : null}"
+                   th:text="${category.name}">카테고리</a>
+            </nav>
+            <p id="favorites-empty" class="empty-state" th:if="${#lists.isEmpty(items)}"
+               th:text="${selectedCategoryId == null ? '아직 찜한 물품이 없습니다.' : '이 카테고리에 찜한 물품이 없습니다.'}"></p>
+            <div class="my-items-grid">
+                <article class="card my-item-card" th:each="item : ${items}">
+                    <a class="my-item-photo" th:href="@{/items/item/{id}(id=${item.id})}" th:attr="aria-label=${item.title}">
+                        <img th:if="${!#strings.isEmpty(item.imageUrl)}" th:src="${item.imageUrl}" th:alt="${item.title}" loading="lazy">
+                        <span th:if="${#strings.isEmpty(item.imageUrl)}" role="img" aria-label="등록된 사진 없음">📦</span>
+                    </a>
+                    <form class="favorite-remove-form" method="post"
+                          th:action="@{/member/me/favorites/{id}/delete(id=${item.id})}">
+                        <input type="hidden" name="fromList" value="true">
+                        <input type="hidden" name="categoryId" th:if="${selectedCategoryId != null}" th:value="${selectedCategoryId}">
+                        <button type="submit" class="favorite-heart" aria-pressed="true" aria-label="찜 해제" title="찜 해제">♥</button>
+                    </form>
+                    <div class="my-item-info">
+                        <p class="my-item-category text-muted" th:text="${item.category != null ? item.category.name : '미분류'}">카테고리</p>
+                        <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
+                        <p class="my-item-price">
+                            <strong th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}"></strong>
+                            <span class="text-muted" th:if="${item.price != null}">/ 대여</span>
+                        </p>
+                        <div class="my-item-period">
+                            <span class="text-muted">대여 가능 기간</span>
+                            <p th:if="${item.availableFrom != null and item.availableUntil != null}"
+                               th:text="|${#temporals.format(item.availableFrom, 'MM.dd')} ~ ${#temporals.format(item.availableUntil, 'MM.dd')}|"
+                               th:attr="aria-label=|${item.availableFrom}부터 ${item.availableUntil}까지|"></p>
+                            <p th:unless="${item.availableFrom != null and item.availableUntil != null}">대여 기간 정보 없음</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+<dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+<script th:src="@{/js/member/profile-image-modal.js}" defer></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

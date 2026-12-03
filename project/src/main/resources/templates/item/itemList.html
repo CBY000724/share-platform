@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/common/header.css}">
     <link rel="stylesheet" th:href="@{/css/item/Item.css}">
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
 <body class="bg-white">
 <header th:replace="~{fragments/header :: header}"></header>
@@ -25,23 +26,26 @@
                 <p>검색 결과가 없습니다.</p>
                 <p class="text-muted">다른 검색어로 다시 찾아보세요.</p>
             </div>
-            <a class="item-card-box" th:each="item : ${items}"
-               th:href="@{/items/item/{id}(id=${item.id})}"
-            >
+            <article class="item-card-box favorite-card" th:each="item : ${items}">
+              <a th:href="@{/items/item/{id}(id=${item.id})}">
                 <img th:src="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)} ? ${item.imageUrl} : 'https://placehold.co/300x200'"
                      th:alt="${item.title}"
                      class="item-card-image">
                 <div class="item-card-content">
                     <p class="item-card-title" th:text="${item.title}">상품 이름</p>
+                    <!--/* [변경] 목록 카드에서도 1일 대여료 기준임을 함께 표시합니다. */-->
                     <p class="item-card-price"
-                       th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}">0원</p>
+                       th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원 / 1일' : '가격 문의'}">0원 / 1일</p>
                 </div>
-            </a>
+              </a>
+              <button th:replace="~{fragments/favorite :: heart(${item.id}, ${item.member != null ? item.member.id : null})}"></button>
+            </article>
         </div>
     </div>
 </div>
 
 <script th:src="@{/js/item/itemList.js}" defer></script>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/favorite :: script}"></th:block>
 </body>
 </html>

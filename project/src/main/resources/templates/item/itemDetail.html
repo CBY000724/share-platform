@@ -5,91 +5,88 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${item.title} + ' | Sharing Platform'">물품 상세 | Sharing Platform</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
-    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
-    <link rel="stylesheet" th:href="@{/css/home/home.css}">
-    <link rel="stylesheet" th:href="@{/css/review/review.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/item/item-detail.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
 </head>
-<body>
-<header class="site-header">
-    <div class="site-header-inner">
-        <a class="home-brand item-page-brand" th:href="@{/}">
-            Sharing Platform
-            <span class="text-muted item-page-tagline">함께 쓰는 일상</span>
-        </a>
-        <nav class="site-header-nav" aria-label="주요 메뉴">
-            <a th:href="@{/categories/category-page}">물품 둘러보기</a>
-        </nav>
-    </div>
-</header>
-
+<body class="footer-layout item-detail-page">
+<header th:replace="~{fragments/header :: header}"></header>
 <main class="container">
-    <article class="card item-detail">
-        <div class="item-detail-image">
-            <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
-                 th:src="${item.imageUrl}" th:alt="${item.title}">
-            <span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
-                  aria-hidden="true">📦</span>
-        </div>
-
-        <div class="item-detail-info">
-            <span class="badge badge-active" th:if="${owner == true}">내가 등록한 물품</span>
-
-            <h1 th:text="${item.title}">물품명</h1>
-
-            <p class="item-detail-price">
-                <strong th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')}">15,000</strong>원
-                <span class="text-muted">/ 대여</span>
-            </p>
-
-            <p class="item-detail-description" th:text="${item.description}">물품 설명</p>
-
-            <a class="review-summary-link card-rounded" th:href="@{/reviews/items/{id}(id=${item.id})}">
-                <strong>이용 후기</strong>
-                <span th:if="${reviewSummary.reviewCount == 0}"
-                      class="text-muted">아직 작성된 후기가 없어요</span>
-                <span th:if="${reviewSummary.reviewCount > 0}" class="review-summary-score">
-                    <span th:if="${reviewSummary.averageRating != null}">
-                        <span aria-hidden="true">★</span>
-                        <span th:text="|${#numbers.formatDecimal(reviewSummary.averageRating, 1, 1)}점|">4.3점</span>
-                    </span>
-                    <span th:if="${reviewSummary.averageRating == null}">평점 표시 불가</span>
-                    <span th:text="|후기 ${reviewSummary.reviewCount}개|">후기 12개</span>
-                </span>
-                <span class="review-summary-more">
-                    후기 전체 보기 <span aria-hidden="true">→</span>
-                </span>
-            </a>
-
-            <div class="actions">
-                <a class="btn" th:if="${owner == false}"
-                   th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청</a>
-                <a class="btn btn-secondary" th:if="${owner == true}"
-                   th:href="@{/items/item/{id}/edit(id=${item.id})}">수정</a>
-
-                <form th:if="${owner == true}"
-                      th:action="@{/items/item/{id}/delete(id=${item.id})}"
-                      method="post"
-                      onsubmit="return confirm('정말 삭제하시겠습니까?');">
-                    <button class="btn btn-danger" type="submit">삭제</button>
-                </form>
-                <a th:if="${favorite == null}"
-                   th:href="@{/member/login}">로그인 후 찜하기</a>
-
-                <form th:if="${owner == false and favorite == false}"
-                      th:action="@{/member/me/favorites/{itemId}(itemId=${itemId})}"
-                      method="post">
-                    <button type="submit">찜하기</button>
-                </form>
-
-                <form th:if="${favorite == true}"
-                      th:action="@{/member/me/favorites/{itemId}/delete(itemId=${itemId})}"
-                      method="post">
-                    <button type="submit">찜 해제</button>
-                </form>
-
+    <a class="detail-back" th:href="@{/categories/category-page}">← 물품 목록으로</a>
+    <div class="detail-layout">
+        <article class="detail-content">
+            <div class="detail-photo">
+                <img th:if="${!#strings.isEmpty(item.imageUrl)}" th:src="${item.imageUrl}" th:alt="${item.title}">
+                <span th:if="${#strings.isEmpty(item.imageUrl)}" role="img" aria-label="등록된 사진 없음">📦</span>
             </div>
-        </div>
-    </article>
+            <section class="detail-description" aria-labelledby="description-title">
+                <h2 id="description-title">물품 설명</h2>
+                <p class="detail-description-text" th:text="${#strings.isEmpty(item.description) ? '등록된 설명이 없습니다.' : item.description}">물품 설명</p>
+            </section>
+            <section class="detail-reviews" id="item-reviews" aria-labelledby="reviews-title">
+                <div class="detail-section-heading">
+                    <h2 id="reviews-title">이용 후기</h2>
+                    <a th:href="@{/reviews/items/{id}(id=${item.id})}">후기 전체 보기 →</a>
+                </div>
+                <p class="text-muted" th:if="${reviewSummary.reviewCount == 0}">아직 작성된 후기가 없어요.</p>
+                <div class="detail-review-score" th:if="${reviewSummary.reviewCount > 0}">
+                    <strong th:if="${reviewSummary.averageRating != null}">
+                        <span class="rating-stars" aria-hidden="true">★</span>
+                        <span th:text="${#numbers.formatDecimal(reviewSummary.averageRating, 1, 1)}">4.8</span>
+                        <span class="text-muted">/ 5</span>
+                    </strong>
+                    <span th:if="${reviewSummary.averageRating == null}">평점 표시 불가</span>
+                    <span class="text-muted" th:text="|후기 ${reviewSummary.reviewCount}개|">후기 6개</span>
+                </div>
+            </section>
+            <!-- 소유자 관리 동작은 신청 버튼과 구분합니다. -->
+            <section class="card detail-management" th:if="${owner}" aria-label="내 물품 관리">
+                <h2>내 물품 관리</h2>
+                <p class="text-muted">물품 정보와 대여 가능 기간을 관리하세요.</p>
+                <div class="actions">
+                    <a class="btn btn-outline" th:href="@{/items/item/{id}/edit(id=${item.id})}">물품 수정</a>
+                    <form method="post" th:action="@{/items/item/{id}/delete(id=${item.id})}"
+                          onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                        <button class="btn btn-danger" type="submit">물품 삭제</button>
+                    </form>
+                </div>
+            </section>
+        </article>
+        <aside class="card detail-booking" aria-labelledby="item-title">
+            <p class="detail-category" th:text="${item.category != null ? item.category.name : '미분류'}">카테고리</p>
+            <h1 id="item-title" th:text="${item.title}">물품명</h1>
+            <p class="detail-price">
+                <strong th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') : '가격 문의'}">12,000</strong><span th:if="${item.price != null}">원</span>
+                <!--/* [변경] 물품 가격이 1일 대여료임을 명확히 안내합니다. (대여 신청 시 선택한 일수만큼 곱해짐) */-->
+                <span class="text-muted" th:if="${item.price != null}">/ 1일</span>
+            </p>
+            <div class="detail-owner">
+                <div>
+                    <span class="text-muted">물품 소유자</span>
+                    <strong th:text="${item.member != null ? item.member.name : '등록자 정보 없음'}">등록자</strong>
+                </div>
+                <a href="#item-reviews">이용 후기 보기 →</a>
+            </div>
+            <div class="detail-period">
+                <h3>대여 가능 기간</h3>
+                <p th:if="${item.availableFrom != null and item.availableUntil != null}"
+                   th:text="|${item.availableFrom} ~ ${item.availableUntil}|"></p>
+                <p class="text-muted" th:unless="${item.availableFrom != null and item.availableUntil != null}">별도 기간 제한 없음</p>
+            </div>
+            <p class="detail-booking-help text-muted">대여 신청 화면에서 희망 날짜를 선택해 주세요. 소유자 승인 후 결제할 수 있습니다.</p>
+            <div class="detail-booking-actions" th:unless="${owner}">
+                <a class="btn btn-block" th:href="@{/rental/request/{id}(id=${item.id})}">대여 신청하기</a>
+                <a class="btn btn-outline btn-block" th:if="${favorite == null}" th:href="@{/member/login}">로그인 후 찜하기</a>
+                <button th:if="${favorite != null}" class="btn btn-outline btn-block" type="button"
+                        th:attr="data-favorite-id=${item.id},data-owner-id=${item.member != null ? item.member.id : null}"
+                        th:aria-pressed="${favorite}" th:text="${favorite ? '♥ 찜 해제' : '♡ 찜하기'}">♡ 찜하기</button>
+            </div>
+            <p class="badge badge-active" th:if="${owner}">내가 등록한 물품입니다</p>
+        </aside>
+    </div>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/favorite :: script}"></th:block>
 </body>
 </html>

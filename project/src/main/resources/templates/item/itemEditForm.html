@@ -5,30 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>물품 수정 | Sharing Platform</title>
     <link rel="stylesheet" th:href="@{/css/common/common.css}">
-    <link rel="stylesheet" th:href="@{/css/item/Item.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/item/item-form.css}">
 </head>
-<body>
-<header class="site-header">
-    <div class="site-header-inner">
-        <a class="home-brand item-page-brand" th:href="@{/}">Sharing Platform</a>
-        <nav class="site-header-nav" aria-label="주요 메뉴">
-            <a th:href="@{/categories/category-page}">물품 둘러보기</a>
-        </nav>
-    </div>
-</header>
+<body class="footer-layout">
+<header th:replace="~{fragments/header :: header}"></header>
 
-<main class="container container-sm">
-    <form class="card stack item-register-form" method="post"
+<main class="container item-form-page">
+    <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="card stack" method="post" th:object="${itemForm}"
           th:action="@{/items/item/{id}/edit(id=${itemId})}">
         <h2>물품 수정</h2>
+        <fieldset class="item-period">
+            <legend>대여 가능 기간</legend>
+            <div class="item-form-row">
+                <label>시작일 <input type="date" th:field="*{availableFrom}" th:required="${item.availableFrom != null}"></label>
+                <label>종료일 <input type="date" th:field="*{availableUntil}" th:required="${item.availableUntil != null}"></label>
+            </div>
+            <p class="help-text">이미 승인되었거나 대여 중인 기간은 제외할 수 없습니다. 기간 미설정인 기존 물품은 두 칸을 모두 비워 유지할 수 있습니다.</p>
+        </fieldset>
         <label>상품 이름
-            <input type="text" name="title" th:value="${item.title}" required>
+            <input type="text" th:field="*{title}" maxlength="255" required>
         </label>
-        <label>가격
-            <input type="number" name="price" th:value="${item.price}" required>
+        <!--/* [변경] 수정 화면에서도 입력 금액이 1일 기준 대여료임을 명확히 표시합니다. */-->
+        <label>대여료 (원 / 1일)
+            <input type="number" th:field="*{price}" min="100" max="2147483647" required>
         </label>
         <label>상품 설명
-            <textarea name="description" th:text="${item.description}"></textarea>
+            <textarea th:field="*{description}"></textarea>
         </label>
         <div class="actions">
             <button class="btn" type="submit">저장</button>
@@ -36,5 +41,6 @@
         </div>
     </form>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

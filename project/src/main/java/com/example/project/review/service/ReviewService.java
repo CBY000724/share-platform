@@ -11,14 +11,14 @@ import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.entity.ReviewEntity;
 import com.example.project.review.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -50,7 +50,7 @@ public class ReviewService {
         }
 
         validateReviewInput(request.getContent(), request.getRating());
-        ReviewEntity review = new ReviewEntity(member, rental, request.getContent(), request.getRating());
+        ReviewEntity review = new ReviewEntity(rental, request.getContent(), request.getRating());
         return reviewRepository.saveAndFlush(review).getId();
     }
 
@@ -89,30 +89,12 @@ public class ReviewService {
 
     // 물품 상세에 표시할 후기 수와 평균 평점을 계산합니다.
     public ReviewSummary getReviewSummary(Long itemId) {
-        List<ReviewEntity> reviews = reviewRepository.findByItemId(itemId);
-        int totalRating = 0;
-        int ratedCount = 0;
-        for (ReviewEntity review : reviews) {
-            int rating = review.getRating();
-            // 기존 데이터에 잘못된 평점이 있으면 평균 계산에서 제외합니다.
-            if (rating >= 1 && rating <= 5) {
-                totalRating += rating;
-                ratedCount++;
-            }
-        }
-
-        Double averageRating = null;
-        if (ratedCount > 0) {
-            averageRating = (double) totalRating / ratedCount;
-        }
-        return new ReviewSummary(reviews.size(), averageRating);
+        return reviewRepository.summarizeByItemId(itemId);
     }
 
     // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
-    public List<ReviewResponse> getReviewsByItem(Long itemId) {
-        return reviewRepository.findByItemId(itemId).stream()
-                .map(ReviewResponse::new)
-                .collect(Collectors.toList());
+    public Page<ReviewResponse> getReviewsByItem(Long itemId, Pageable pageable) {
+        return reviewRepository.findByRental_Item_Id(itemId, pageable).map(ReviewResponse::new);
     }
 
     // 3. 단건 조회 (Read - Detail)
@@ -122,11 +104,9 @@ public class ReviewService {
         return ReviewResponse.withRentalDetails(review);
     }
 
-    public List<ReviewResponse> getMyReviews(String username) {
+    public Page<ReviewResponse> getMyReviews(String username, Pageable pageable) {
         Long memberId = findCurrentMember(username).getId();
-        return reviewRepository.findMyReviews(memberId).stream()
-                .map(ReviewResponse::withRentalDetails)
-                .collect(Collectors.toList());
+        return reviewRepository.findMyReviews(memberId, pageable).map(ReviewResponse::withRentalDetails);
     }
 
     // 내 후기 상세와 수정 화면에서 작성자를 확인합니다.
@@ -182,9 +162,7 @@ public class ReviewService {
 
     // 6. 전체 조회 추가 (AllList)
     // 모든 리뷰 목록 조회
-    public List<ReviewResponse> getAllReviews() {
-        return reviewRepository.findAll().stream()
-                .map(ReviewResponse::new)
-                .collect(Collectors.toList());
+    public Page<ReviewResponse> getAllReviews(Pageable pageable) {
+        return reviewRepository.findAll(pageable).map(ReviewResponse::new);
     }
 }

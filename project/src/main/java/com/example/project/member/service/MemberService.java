@@ -1,9 +1,7 @@
 package com.example.project.member.service;
 
 import com.example.project.member.entity.MemberEntity;
-import com.example.project.member.dto.MemberReviewDto;
-import com.example.project.review.entity.ReviewEntity;
-import com.example.project.review.repository.ReviewRepository;
+import com.example.project.member.dto.MemberSignupDto;
 import com.example.project.item.entity.ItemEntity;
 import com.example.project.item.repository.ItemRepository;
 import java.util.List;
@@ -25,14 +23,21 @@ public class MemberService {
     private final MemberRepository repository;
     private final PasswordEncoder passwords;
     private final ProfileImageProcessor imageProcessor;
-    private final ReviewRepository reviewRepository;
     private final ItemRepository itemRepository;
 
     // 1. 회원가입과 아이디 중복 확인
 
     // 가입 입력값을 검사하고 비밀번호 해시를 만든 뒤 새 회원을 저장합니다.
-    public void signup(String username, String password, String passwordConfirm, String name, String email,
-                       String postcode, String roadAddress, String detailAddress) {
+    public void signup(MemberSignupDto form) {
+        // DTO에서 입력값을 꺼낸 뒤 기존 검사를 그대로 적용합니다.
+        String username = form.getUsername();
+        String password = form.getPassword();
+        String passwordConfirm = form.getPasswordConfirm();
+        String name = form.getName();
+        String email = form.getEmail();
+        String postcode = form.getPostcode();
+        String roadAddress = form.getRoadAddress();
+        String detailAddress = form.getDetailAddress();
         validateUsername(username);
         validatePassword(password);
         // 확인용 비밀번호는 비교할 때만 사용하고 DB에는 저장하지 않습니다.
@@ -200,7 +205,7 @@ public class MemberService {
         repository.save(member);
     }
 
-    // 6. 마이페이지의 내 활동 조회
+    // 6. 내 등록 물품 조회
 
     // Controller가 확인한 로그인 회원 번호로 등록 물품을 최신 번호순으로 조회합니다.
     @Transactional(readOnly = true)
@@ -215,24 +220,6 @@ public class MemberService {
             if (item.getCategory() != null && categoryId.equals(item.getCategory().getId())) {
                 result.add(item);
             }
-        }
-        return result;
-    }
-
-    // 로그인 회원의 후기를 조회하고 화면에 필요한 값만 MemberReviewDto 목록으로 옮깁니다.
-    @Transactional(readOnly = true)
-    public List<MemberReviewDto> findMyReviews(Long memberId) {
-        List<ReviewEntity> reviews = reviewRepository.findMyReviews(memberId);
-        List<MemberReviewDto> result = new ArrayList<>();
-
-        // 조회한 리뷰를 하나씩 읽어 화면에서 사용할 정보로 옮깁니다.
-        for (ReviewEntity review : reviews) {
-            Long itemId = review.getItem().getId();
-            String itemTitle = review.getItem().getTitle();
-            String content = review.getContent();
-            int rating = review.getRating();
-            MemberReviewDto dto = new MemberReviewDto(review.getId(), itemId, itemTitle, content, rating);
-            result.add(dto);
         }
         return result;
     }

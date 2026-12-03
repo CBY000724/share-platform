@@ -4,12 +4,14 @@ import com.example.project.member.entity.MemberEntity;
 import lombok.RequiredArgsConstructor;
 import com.example.project.item.service.ItemService;
 import com.example.project.item.entity.ItemEntity;
-import org.springframework.http.ResponseEntity;
+import com.example.project.item.dto.ItemForm;
+import com.example.project.item.service.CategoryService;
+import java.time.LocalDate;
+import org.springframework.validation.BindingResult;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
-import org.springframework.web.multipart.MultipartFile;
 import com.example.project.member.service.MemberService;
 import com.example.project.review.service.ReviewService;
 import com.example.project.favorite.service.FavoriteService;
@@ -25,6 +27,13 @@ public class ItemController {
     private final MemberService memberService;
     private final ReviewService reviewService;
     private final FavoriteService favoriteService;
+    private final CategoryService categoryService;
+
+    // 등록·수정 화면에서도 공통 헤더를 그대로 사용합니다.
+    @ModelAttribute("headerMember")
+    public MemberEntity headerMember(Principal principal) {
+        return principal == null ? null : memberService.findByUsername(principal.getName());
+    }
 
     @GetMapping("/item/{id}")
     public String showItemDetail(
@@ -32,7 +41,7 @@ public class ItemController {
             Model model,
             Principal principal) {
 
-        ItemEntity item = itemService.findById(id);
+        ItemEntity item = itemService.findDetailById(id);
 
         // 상품 등록자 확인
         boolean owner = principal != null
@@ -60,34 +69,40 @@ public class ItemController {
         model.addAttribute("reviewSummary",
                 reviewService.getReviewSummary(id));
 
-        return "item/ItemDetail";
+        return "item/itemDetail";
     }
 
+    @GetMapping("/new")
+    public String createForm(Principal principal, Model model) {
+        if (principal == null) return "redirect:/member/login";
+        model.addAttribute("itemForm", new ItemForm());
+        prepareCreateForm(model);
+        return "item/itemRegister";
+    }
+
+    private void prepareCreateForm(Model model) {
+        model.addAttribute("categories", categoryService.findAllCategories());
+        model.addAttribute("today", LocalDate.now());
+    }
+
+    // fetch·JSON 대신 일반 multipart 폼을 받아 저장한 후 상세 화면으로 이동합니다.
     @PostMapping("/add")
-    @ResponseBody
-    public ResponseEntity<?> createItem(
-            @RequestParam("title") String title,
-            @RequestParam("description") String description,
-            @RequestParam("price") Integer price,
-            @RequestParam("categoryId") Long categoryId,
-            @RequestParam(value = "image", required = false) MultipartFile image,
-            Principal principal) {
-
-        if (principal == null) {
-            System.out.println("로그인 정보가 없습니다!");
-            return ResponseEntity.status(401).body("로그인이 필요합니다.");
+    public String createItem(@ModelAttribute("itemForm") ItemForm form, BindingResult binding,
+                             Principal principal, Model model) {
+        if (principal == null) return "redirect:/member/login";
+        prepareCreateForm(model);
+        if (binding.hasErrors()) {
+            model.addAttribute("error", "가격과 날짜의 입력 형식을 확인해 주세요. 사진은 다시 선택해 주세요.");
+            return "item/itemRegister";
         }
-
-        System.out.println("로그인 사용자: " + principal.getName());
-
-        MemberEntity member = memberService.findByUsername(principal.getName());
-
         try {
-            Long itemId = itemService.createItem(
-                    title, description, price, categoryId, member.getId(), image);
-            return ResponseEntity.ok(itemId);
+            MemberEntity member = memberService.findByUsername(principal.getName());
+            Long itemId = itemService.createItem(form.getTitle(), form.getDescription(), form.getPrice(),
+                    form.getCategoryId(), member.getId(), form.getAvailableFrom(), form.getAvailableUntil(), form.getImage());
+            return "redirect:/items/item/" + itemId;
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            model.addAttribute("error", e.getMessage() + " 사진은 다시 선택해 주세요.");
+            return "item/itemRegister";
         }
     }
 
@@ -108,7 +123,7 @@ public class ItemController {
         }
 
         model.addAttribute("items", items);
-        return "item/ItemList";
+        return "item/itemList";
     }
 
     @GetMapping("/item/{id}/edit")
@@ -118,19 +133,32 @@ public class ItemController {
         }
         model.addAttribute("itemId", id);
         model.addAttribute("item", itemService.findById(id));
+        model.addAttribute("itemForm", ItemForm.from(itemService.findById(id)));
+        model.addAttribute("today", LocalDate.now());
         return "item/itemEditForm";
     }
 
     @PostMapping("/item/{id}/edit")
     public String updateItem(@PathVariable("id") Long id,
-                             @RequestParam("title") String title,
-                             @RequestParam("description") String description,
-                             @RequestParam("price") Integer price,
-                             Principal principal) {
+                             @ModelAttribute("itemForm") ItemForm form, BindingResult binding,
+                             Principal principal, Model model) {
         if (principal == null || !itemService.isOwner(id, principal.getName())) {
             return "redirect:/items/item/" + id;
         }
-        itemService.updateItem(id, title, description, price);
+        model.addAttribute("itemId", id);
+        model.addAttribute("item", itemService.findById(id));
+        model.addAttribute("today", LocalDate.now());
+        if (binding.hasErrors()) {
+            model.addAttribute("error", "가격과 날짜의 입력 형식을 확인해 주세요.");
+            return "item/itemEditForm";
+        }
+        try {
+            itemService.updateItem(id, form.getTitle(), form.getDescription(), form.getPrice(),
+                    form.getAvailableFrom(), form.getAvailableUntil());
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            return "item/itemEditForm";
+        }
 
         return "redirect:/items/item/" + id;
     }

@@ -1,0 +1,18 @@
+<nav xmlns:th="http://www.thymeleaf.org" th:fragment="navigation(page, baseUrl)"
+     th:if="${page.totalPages > 1}" class="actions list-pagination" aria-label="페이지 이동"
+     th:with="current=${page.number + 1},
+              first=${current > 3 ? current - 2 : 1},
+              last=${current + 2 < page.totalPages ? current + 2 : page.totalPages},
+              pageUrl=${baseUrl + (baseUrl.contains('?') ? '&amp;' : '?') + 'page='}">
+    <a th:if="${page.hasPrevious()}" class="btn btn-outline"
+       th:href="${pageUrl + (current - 1)}">이전</a>
+    <th:block th:each="number : ${#numbers.sequence(first, last)}">
+        <span th:if="${number == current}" class="btn" aria-current="page"
+              th:aria-label="|${number}페이지|" th:text="${number}">1</span>
+        <a th:unless="${number == current}" class="btn btn-outline"
+           th:href="${pageUrl + number}" th:aria-label="|${number}페이지|"
+           th:text="${number}">2</a>
+    </th:block>
+    <a th:if="${page.hasNext()}" class="btn btn-outline"
+       th:href="${pageUrl + (current + 1)}">다음</a>
+</nav>

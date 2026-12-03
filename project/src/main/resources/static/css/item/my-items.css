@@ -1,0 +1,41 @@
+/* 내 등록 물품 전용 배치. 글꼴·색상·버튼은 공통 CSS를 사용합니다. */
+/* 대여 관리의 목록 영역과 동일하게 제목과 소제목 사이를 32px로 맞춥니다. */
+.my-items-heading { position: relative; padding-right: 160px; margin-bottom: 32px; }
+.my-items-heading > .btn { position: absolute; top: 0; right: 0; }
+.my-items-heading h1 { margin: 0; }
+.my-items-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.my-items-count h2 { margin: 0; }
+.my-items-categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.my-items-page .my-items-categories .btn { min-height: 36px; padding: 6px 12px; font-size: 13px; background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
+.my-items-page .my-items-categories .btn[aria-current="page"] { background: var(--color-primary); color: var(--color-surface); border-color: var(--color-primary); }
+.my-items-content { min-width: 0; }
+/* 상단 제목·구분선과 같은 너비를 사용하고 넓은 화면에서는 4열로 배치합니다. */
+.my-items-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; }
+.my-item-card { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; }
+.my-item-photo { position: relative; display: grid; place-items: center; flex-shrink: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--color-layout-background); text-decoration: none; }
+.my-item-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.my-item-photo > span { font-size: 42px; }
+.my-item-info { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 14px; }
+.my-item-info p { margin: 0; }
+.my-item-info .my-item-category { font-size: 12px; }
+.my-item-info h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.my-item-info h2 a { color: var(--color-text); text-decoration: none; }
+.my-item-info h2 a:hover { color: var(--color-primary); }
+.my-item-price { font-size: 15px; }
+.my-item-price span { font-size: 12px; }
+.my-item-period { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--color-border); font-size: 12px; }
+.my-item-period p { margin-top: 4px; }
+.my-item-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 8px; }
+.my-item-actions .btn { min-height: 36px; padding: 6px; font-size: 13px; }
+.my-items-page .my-item-actions .btn-outline { background: var(--color-surface); color: var(--color-primary); }
+/* 사이드바가 있는 동안에는 본문 너비에 맞춰 열 수를 줄입니다. */
+@media (max-width: 1500px) { .my-items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1250px) { .my-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .my-items-grid { grid-template-columns: minmax(0, 1fr); } }
+/* 모바일에서는 사이드바가 위로 이동하므로 다시 2열을 사용할 수 있습니다. */
+@media (max-width: 760px) { .my-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+    .my-items-heading { padding-right: 0; }
+    .my-items-heading > .btn { position: static; margin-top: 16px; }
+    .my-items-grid { grid-template-columns: minmax(0, 1fr); }
+}

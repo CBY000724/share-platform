@@ -3,62 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>회원 서비스</title>
-    <link rel="stylesheet" th:href="@{/css/common/common.css}" href="/css/common/common.css">
-    <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
-    <link rel="stylesheet" th:href="@{/css/member/signup.css}" href="/css/member/signup.css">
+    <title>회원가입 | Sharing Platform</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/member/auth-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/member/signup.css}">
 </head>
 <body class="footer-layout">
-    <main class="container container-sm card">
-        <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
-        <p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
-        <h1>회원가입</h1>
-        <form id="signup-form" method="post" th:action="@{/member/signup}">
-
-            <label for="username">아이디</label>
-            <div class="username-field-row">
-                <input id="username" name="username" required pattern="[A-Za-z0-9_]{4,40}"
-                       minlength="4" maxlength="40" autocomplete="username" aria-describedby="username-check-message">
-                <button id="username-check-button" type="button"
-                        th:data-check-url="@{/api/members/username-availability}"
-                        data-check-url="/api/members/username-availability">중복 확인</button>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container auth-page" aria-label="회원가입">
+    <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+    <p class="alert alert-success" th:if="${message}" th:text="${message}"></p>
+    <form id="signup-form" method="post" th:action="@{/member/signup}">
+        <!-- 1. 계정 정보: 기존 중복 확인·비밀번호 검사에서 사용하는 id를 유지합니다. -->
+        <section class="auth-section" aria-labelledby="signup-account-title">
+            <h2 class="auth-section-title" id="signup-account-title">계정 정보</h2>
+            <div class="auth-field">
+                <label for="username">아이디</label>
+                <div class="auth-input">
+                    <div class="auth-input-row">
+                        <input id="username" name="username" placeholder="영문·숫자·밑줄 4~40자" required pattern="[A-Za-z0-9_]{4,40}"
+                               minlength="4" maxlength="40" autocomplete="username" aria-describedby="username-check-message">
+                        <button id="username-check-button" class="btn-outline" type="button"
+                                th:data-check-url="@{/api/members/username-availability}"
+                                data-check-url="/api/members/username-availability">중복 확인</button>
+                    </div>
+                    <p id="username-check-message" class="help-text" role="status" aria-live="polite"></p>
+                </div>
             </div>
-            <p id="username-check-message" class="help-text" role="status" aria-live="polite"></p>
-            <label>비밀번호<input id="password" type="password" name="password" aria-describedby="password-rules" required minlength="8" maxlength="20" autocomplete="new-password"></label>
-            <!-- 입력 전에는 기본색, 입력 후에는 각 조건의 충족 여부를 색과 기호로 안내합니다. -->
-            <div id="password-rules" class="password-rules">
-                <p>비밀번호 조건을 확인해 주세요!</p>
-                <ul>
-                    <li id="password-length-rule">○ 8~20자</li>
-                    <li id="password-special-rule">○ 특수문자 !@#$%^&amp;* 중 하나 이상 포함</li>
-                    <li id="password-allowed-rule">○ 영문·숫자·!@#$%^&amp;*만 사용 (한글·공백 불가)</li>
-                </ul>
+            <div class="auth-field">
+                <label for="password">비밀번호</label>
+                <div class="auth-input">
+                    <input id="password" type="password" name="password" placeholder="비밀번호를 입력해 주세요"
+                           aria-describedby="password-rules" required minlength="8" maxlength="20" autocomplete="new-password">
+                    <div id="password-rules" class="password-rules">
+                        <p>비밀번호 조건을 확인해 주세요!</p>
+                        <ul>
+                            <li id="password-length-rule">○ 8~20자</li>
+                            <li id="password-special-rule">○ 특수문자 !@#$%^&amp;* 중 하나 이상 포함</li>
+                            <li id="password-allowed-rule">○ 영문·숫자·!@#$%^&amp;*만 사용 (한글·공백 불가)</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-            <label>비밀번호 확인<input id="password-confirm" type="password" name="passwordConfirm" aria-describedby="password-match-message" required minlength="8" maxlength="20" autocomplete="new-password"></label>
-            <p id="password-match-message" class="help-text" role="status" aria-live="polite"></p>
-            <label>이름<input name="name" required maxlength="50" autocomplete="name"></label>
-            <label>이메일<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-            <!-- 검색 결과는 우편번호·도로명주소에 채우고 상세주소는 직접 입력합니다. -->
-            <label for="postcode">주소 (필수)</label>
-            <div class="address-field-row">
-                <input id="postcode" name="postcode" placeholder="우편번호" readonly required
-                       maxlength="5" autocomplete="postal-code" aria-describedby="address-message">
-                <button id="address-search-button" type="button">주소 검색</button>
+            <div class="auth-field">
+                <label for="password-confirm">비밀번호 확인</label>
+                <div class="auth-input">
+                    <input id="password-confirm" type="password" name="passwordConfirm" placeholder="비밀번호를 다시 입력해 주세요"
+                           aria-describedby="password-match-message" required minlength="8" maxlength="20" autocomplete="new-password">
+                    <p id="password-match-message" class="help-text" role="status" aria-live="polite"></p>
+                </div>
             </div>
-            <label for="road-address">도로명주소</label>
-            <input id="road-address" name="roadAddress" placeholder="주소 검색을 눌러 선택해 주세요"
-                   readonly required maxlength="200" autocomplete="address-line1">
-            <label for="detail-address">상세주소 (선택)</label>
-            <input id="detail-address" name="detailAddress" placeholder="동·호수 등" maxlength="100"
-                   autocomplete="address-line2">
-            <p id="address-message" class="help-text" role="status" aria-live="polite"></p>
-            <button>가입하기</button>
-        </form>
-        <nav><a th:href="@{/member/login}">로그인</a></nav>
-    </main>
-    <footer th:replace="~{fragments/footer :: footer}"></footer>
-    <!-- 카카오 주소 검색 도구를 먼저 불러온 뒤 아래의 회원가입 JS에서 사용합니다. -->
-    <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-    <script th:src="@{/js/member/signup.js}" src="/js/member/signup.js"></script>
+        </section>
+        <!-- 2. 기본 정보: 주소 검색 결과와 상세주소 입력 방식은 유지합니다. -->
+        <section class="auth-section" aria-labelledby="signup-info-title">
+            <h2 class="auth-section-title" id="signup-info-title">기본 정보</h2>
+            <div class="auth-field">
+                <label for="signup-name">이름</label>
+                <div class="auth-input"><input id="signup-name" name="name" placeholder="이름을 입력해 주세요" required maxlength="50" autocomplete="name"></div>
+            </div>
+            <div class="auth-field">
+                <label for="signup-email">이메일</label>
+                <div class="auth-input"><input id="signup-email" type="email" name="email" placeholder="example@email.com" required maxlength="254" autocomplete="email"></div>
+            </div>
+            <div class="auth-field">
+                <label for="postcode">주소 (필수)</label>
+                <div class="auth-input auth-address">
+                    <div class="auth-input-row">
+                        <input id="postcode" name="postcode" placeholder="우편번호" readonly required maxlength="5"
+                               autocomplete="postal-code" aria-describedby="address-message">
+                        <button id="address-search-button" class="btn-outline" type="button">주소 검색</button>
+                    </div>
+                    <label class="auth-address-label" for="road-address">도로명주소</label>
+                    <input id="road-address" name="roadAddress" placeholder="주소 검색을 눌러 선택해 주세요"
+                           readonly required maxlength="200" autocomplete="address-line1">
+                    <label class="auth-address-label" for="detail-address">상세주소 (선택)</label>
+                    <input id="detail-address" name="detailAddress" placeholder="동·호수 등" maxlength="100" autocomplete="address-line2">
+                    <p id="address-message" class="help-text" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+        <div class="auth-submit"><button type="submit">가입하기</button></div>
+    </form>
+    <nav class="auth-bottom" aria-label="로그인 안내"><span class="text-muted">이미 계정이 있으신가요?</span><a th:href="@{/member/login}">로그인</a></nav>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script th:src="@{/js/member/signup.js}" src="/js/member/signup.js"></script>
 </body>
 </html>

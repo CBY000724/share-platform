@@ -271,6 +271,29 @@
     background: var(--color-background);
 }
 
+/* [추가] 신청/수정 화면 상단 물품 요약 안에 1일 대여료를 보조 문구로 표시합니다. */
+.item-summary-price {
+    margin: 8px 0 0;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* [추가] 날짜 선택에 따라 실시간으로 계산된 예상 대여 금액을 눈에 띄게 보여주는 박스입니다. */
+.price-estimate-box {
+    margin: 0 0 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-primary-background);
+}
+
+.price-estimate-box strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 18px;
+}
+
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -492,4 +515,39 @@
 
 .rental-chat [hidden] {
     display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   대여 목록 상태별 필터 탭
+   -------------------------------------------------------------------------- */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 20px;
+}
+
+.filter-tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-tab:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.filter-tab.active {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #fff;
 }

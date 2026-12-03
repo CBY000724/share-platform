@@ -14,15 +14,16 @@ import java.util.Optional;
 
 @Repository
 public interface ItemRepository  extends JpaRepository<ItemEntity, Long> {
+    // 상세 화면에 표시하는 카테고리와 소유자도 함께 읽습니다 (OSIV 비활성화 대응).
+    @Query("SELECT i FROM ItemEntity i LEFT JOIN FETCH i.category LEFT JOIN FETCH i.member WHERE i.id = :id")
+    Optional<ItemEntity> findDetailById(@Param("id") Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM ItemEntity i WHERE i.id = :id")
     Optional<ItemEntity> findByIdForUpdate(@Param("id") Long id);
 
     //특정 카테고리의 아이템들만 조회
     List<ItemEntity> findByCategoryId(Long categoryId, Pageable pageable);
-
-    // 특정 카테고리의 전체 상품 조회
-    List<ItemEntity> findByCategoryId(Long categoryId);
 
     // 마이페이지: 등록한 회원의 물품만 최신순으로 조회합니다.
     // 카테고리 이름도 화면에서 사용하므로 함께 조회합니다. 미분류 물품도 유지합니다.
