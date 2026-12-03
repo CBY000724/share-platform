@@ -59,7 +59,7 @@ class FavoriteApiTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("mypage-sidebar")))
                 .andExpect(content().string(containsString("name=\"fromList\"")))
-                .andExpect(content().string(not(containsString("/js/member/favorites.js"))));
+                .andExpect(content().string(not(containsString("/js/favorite/favorites.js"))));
         mvc.perform(post("/member/me/favorites/" + item.getId() + "/delete")
                         .param("fromList", "true").param("categoryId", item.getCategory().getId().toString())
                         .with(user(viewer.getUsername())).with(csrf()))
@@ -99,7 +99,7 @@ class FavoriteApiTests {
         mvc.perform(get("/items").with(user(viewer.getUsername()))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("favorite-heart")));
         mvc.perform(get("/categories/category-page").with(user(viewer.getUsername()))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("/js/member/favorites.js")));
+                .andExpect(content().string(containsString("/js/favorite/favorites.js")));
         mvc.perform(get("/items/item/"+item.getId()).with(user(viewer.getUsername()))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-favorite-id=\""+item.getId()+"\"")));
     }
