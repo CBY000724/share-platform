@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +47,7 @@ public class RentalSelectService {
     // (물건을 대여하는 사람)
     // 전체/상태별 대여 신청 목록
     @Transactional(readOnly = true)
-    public List<RentalBorrowerResponseDto> getAllRentalList(String username,String status) {
+    public List<RentalBorrowerResponseDto> getAllRentalList(String username, String status, LocalDate startDate, LocalDate endDate) {
         // 로그인 ID로 회원 조회
         MemberEntity member = memberRepository.findByUsername(username)
                 .orElseThrow(()->new IllegalArgumentException("회원을 찾을 수 없습니다."));
@@ -53,13 +55,23 @@ public class RentalSelectService {
         Long memberId=member.getId();
 
         // Entity → DTO 변환, 목록 조회
-        List<RentalEntity> rentalEntityList;
-        if(status==null || status.isBlank()) {
-            rentalEntityList = rentalRepository.findByMember_IdAndRentalStatusIn(
-                    memberId,List.of("대기","승인", "대여중", "반납", "대여불가", "취소"));
+        List<String> statuses;
+        if(status == null || status.isBlank()){
+            statuses = List.of("대기", "승인", "대여중", "반납", "대여불가", "취소");
         } else {
-            rentalEntityList = rentalRepository.findByMember_IdAndRentalStatus(memberId,status);
+            statuses = List.of(status);
         }
+
+        LocalDateTime startDateTime = null;
+        if(startDate != null) {
+            startDateTime = startDate.atStartOfDay();
+        }
+        LocalDateTime endDateTime = null;
+        if(endDate != null) {
+            endDateTime = endDate.plusDays(1).atStartOfDay();
+        }
+
+        List<RentalEntity> rentalEntityList = rentalRepository.findBorrowerRentals(memberId, statuses, startDateTime, endDateTime);
 
         // [추가] 조회된 대여 건들의 결제 정보(확정 금액, 결제 여부)를 DB에서 한 번에 모아서 조회합니다.
         // for문 안에서 매번 findById를 호출하면 대여 건수만큼 SQL이 나가는(N+1 문제) 비효율이 생기므로 일괄 조회합니다.

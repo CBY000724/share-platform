@@ -34,33 +34,42 @@
             </div>
 
             <div class="status-filter">
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list}"
-                   th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'active'">전체</a>
+                <div>
+                    <form th:action="@{/rental/borrower-list}" method="get">
+                        <input type="date" name="startDate" th:value="${startDate}">
+                        <input type="date" name="endDate" th:value="${endDate}">
+                        <button type="submit">조회</button>
+                    </form>
+                </div>
+                <div>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list}"
+                       th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'active'">전체</a>
 
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='대기')}"
-                   th:classappend="${selectedStatus == '대기'} ? 'active'">승인 대기</a>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='대기')}"
+                       th:classappend="${selectedStatus == '대기'} ? 'active'">승인 대기</a>
 
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='승인')}"
-                   th:classappend="${selectedStatus == '승인'} ? 'active'">결제 대기</a>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='승인')}"
+                       th:classappend="${selectedStatus == '승인'} ? 'active'">결제 대기</a>
 
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='대여중')}"
-                   th:classappend="${selectedStatus == '대여중'} ? 'active'">대여중</a>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='대여중')}"
+                       th:classappend="${selectedStatus == '대여중'} ? 'active'">대여중</a>
 
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='반납')}"
-                   th:classappend="${selectedStatus == '반납'} ? 'active'">반납</a>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='반납')}"
+                       th:classappend="${selectedStatus == '반납'} ? 'active'">반납</a>
 
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='대여불가')}"
-                   th:classappend="${selectedStatus == '대여불가'} ? 'active'">대여불가</a>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='대여불가')}"
+                       th:classappend="${selectedStatus == '대여불가'} ? 'active'">대여불가</a>
 
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='취소')}"
-                   th:classappend="${selectedStatus == '취소'} ? 'active'">취소</a>
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='취소')}"
+                       th:classappend="${selectedStatus == '취소'} ? 'active'">취소</a>
+                </div>
             </div>
 
             <div class="empty-state" th:if="${#lists.isEmpty(rentalList)}">

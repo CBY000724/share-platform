@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.time.LocalDate;
 
 @Controller
 // 의존성 주입 방식 통일화 Autowired -> RequiredArgsConstructor (생성자를 통해 주입)
@@ -131,7 +132,7 @@ public class RentalController {
                 String username = principal.getName();
                 // return값이 borrowerList 화면을 반환하기 때문에 전달할 데이터를 다시 불러옴
                 model.addAttribute("username",username);
-                model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,null));
+                model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,null,null, null));
                 model.addAttribute("totalRentalCount", rentalSelectService.getBorrowerTotalCount(username));
                 model.addAttribute("selectedStatus",null);
                 // 대여 상태 관련 로직 오류 팝업
@@ -160,8 +161,11 @@ public class RentalController {
     // SELECT(대여하는 회원)
     // 대여하는 회원의 대여 목록(내역)-전체/상태별
     @GetMapping("/borrower-list")
-    public String rentalList(@RequestParam(required = false) String status,
-            Principal principal,Model model){
+    public String rentalList(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            Principal principal, Model model){
 
         // 로그인한 사용자 정보 가져오기
         String username=principal.getName();
@@ -169,10 +173,13 @@ public class RentalController {
         model.addAttribute("username",username);
 
         // 전체/상태별 대여 신청 목록
-        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username,status));
+        model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username, status, startDate, endDate));
         model.addAttribute("totalRentalCount", rentalSelectService.getBorrowerTotalCount(username));
         // 현재 선택된 상태
         model.addAttribute("selectedStatus",status);
+        model.addAttribute("startDate", startDate);
+        model.addAttribute("endDate", endDate);
+
         return "rental/borrowerList";
     }
 

@@ -69,4 +69,25 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate
     );
+
+    // 날짜 걸러서 보여주기 (+ 달력값 유지)
+    /*
+    AND (:startDate IS NULL OR r.requestedAt >= :startDate)
+    AND (:endDate IS NULL OR r.requestedAt < :endDate)
+    시작일·종료일이 null이면 통과(전체 조회), 값이 있으면 해당 기간(시작일 00:00 이상 ~ 종료일 다음날 00:00 미만)만 필터링
+    */
+    @Query("""
+        SELECT r FROM RentalEntity r
+        WHERE r.member.id=:memberId
+        AND r.rentalStatus IN :statuses
+        AND (:startDate IS NULL OR r.requestedAt >= :startDate)
+        AND (:endDate IS NULL OR r.requestedAt < :endDate)
+        ORDER BY r.requestedAt DESC
+    """)
+    List<RentalEntity> findBorrowerRentals(
+            @Param("memberId") Long memberId,
+            @Param("statuses") List<String> statuses,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate
+    );
 }
