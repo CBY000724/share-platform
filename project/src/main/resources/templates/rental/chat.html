@@ -9,17 +9,19 @@
   th:fragment: 다른 HTML(borrowerDetail, lenderDetail)에서 th:replace로 끼워 넣을 채팅 패널 조각
   전달받는 값 4개: rentalId(대여번호), counterpartName(상대이름), counterpartRole(상대역할), rentalStatus(현재상태)
 -->
-<section th:fragment="chatPanel(rentalId, counterpartName, counterpartRole, rentalStatus)"
+<th:block th:fragment="chatPanel(rentalId, counterpartName, counterpartRole, rentalStatus)"
+          th:with="chatEnabled=${rentalStatus == '승인' or rentalStatus == '대여중' or rentalStatus == '반납' or rentalStatus == '취소'}">
+
+<section th:if="${chatEnabled}"
          id="rental-chat-panel"
          class="panel rental-chat"
-         th:if="${rentalStatus == '승인' or rentalStatus == '대여중' or rentalStatus == '반납' or rentalStatus == '취소'}"
          th:attr="data-rental-id=${rentalId},data-rental-status=${rentalStatus}">
 
     <!-- 1) 채팅방 상단 제목 영역 (기존 rental.css의 card-topline 재사용) -->
-    <div class="card-topline">
-        <div>
-            <h2 class="rental-chat-title">거래 채팅</h2>
-            <p class="muted rental-chat-subtitle" th:text="|${counterpartRole} ${counterpartName}님과 거래 장소 및 시간 등을 이야기해 보세요.|">
+    <div class="card-topline rental-detail-topline">
+        <div class="rental-chat-heading">
+            <h2 class="rental-detail-section-title">거래 채팅</h2>
+            <p class="muted rental-chat-subtitle" th:text="|${counterpartName}님과 거래 장소 및 시간 등을 이야기해 보세요.|">
                 상대방과 대화해 보세요.
             </p>
         </div>
@@ -48,14 +50,42 @@
     <form id="rental-chat-form" class="rental-chat-form" method="post"
           th:action="@{/api/rental/{id}/chat/messages(id=${rentalId})}"
           th:hidden="${rentalStatus != '승인' and rentalStatus != '대여중'}">
-        <label class="rental-chat-label" for="rental-chat-input">메시지 입력</label>
         <div class="rental-chat-input-row">
-            <textarea id="rental-chat-input" name="content" rows="2" maxlength="1000"
-                      placeholder="물품 수령 장소, 시간 등을 입력해 주세요. (Enter: 전송 / Shift+Enter: 줄바꿈)"></textarea>
+            <textarea id="rental-chat-input" name="content" rows="1" maxlength="1000"
+                      aria-label="메시지 입력"
+                      placeholder="메시지를 입력해 주세요. (Enter: 전송 / Shift+Enter: 줄바꿈)"></textarea>
             <button id="rental-chat-submit" type="submit" class="btn">전송</button>
         </div>
     </form>
 </section>
+
+<!-- 대기·대여불가 상태: chat.js 폴링이 돌지 않도록 id 없이 비활성 안내 패널만 표시 -->
+<section th:unless="${chatEnabled}" class="panel rental-chat rental-chat--disabled">
+    <div class="card-topline rental-detail-topline">
+        <div class="rental-chat-heading">
+            <h2 class="rental-detail-section-title">거래 채팅</h2>
+            <p class="muted rental-chat-subtitle"
+               th:text="${rentalStatus == '대기' ? '대여 승인 후 ' + counterpartName + '님과 대화할 수 있습니다.' : '현재 상태에서는 이용할 수 없습니다.'}">
+                현재 상태에서는 이용할 수 없습니다.
+            </p>
+        </div>
+        <span class="status-pill" th:text="${rentalStatus == '대기' ? '채팅 대기' : '이용 불가'}">채팅 대기</span>
+    </div>
+
+    <div class="rental-chat-messages rental-chat-messages--disabled">
+        <div class="rental-chat-disabled-notice">
+            <strong th:text="${rentalStatus == '대기' ? '승인 대기 중에는 채팅이 비활성화됩니다' : '거래 채팅이 비활성화되었습니다'}">
+                채팅이 비활성화되었습니다
+            </strong>
+            <p class="muted"
+               th:text="${rentalStatus == '대기' ? '물품 소유자가 대여 신청을 승인하면 거래 장소와 시간을 이야기할 수 있는 채팅이 열립니다.' : '대여 불가 처리된 신청으로 거래 채팅을 이용할 수 없습니다.'}">
+                안내 문구
+            </p>
+        </div>
+    </div>
+</section>
+
+</th:block>
 
 </body>
 </html>

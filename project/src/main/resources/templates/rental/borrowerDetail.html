@@ -24,7 +24,8 @@
         <p class="alert alert-success" role="status" th:if="${paymentMessage != null}" th:text="${paymentMessage}"></p>
         <p class="alert alert-error" role="alert" th:if="${paymentError != null}" th:text="${paymentError}"></p>
 
-        <section class="panel rental-detail-panel" th:if="${detail != null}"
+        <div class="rental-detail-layout" th:if="${detail != null}">
+        <section class="panel rental-detail-panel"
                  th:with="hasImage=${!#strings.isEmpty(detail.itemImageUrl)}">
             <div class="card-topline rental-detail-topline">
                 <h2 class="rental-detail-section-title">신청 정보</h2>
@@ -150,9 +151,9 @@
             </dialog>
         </section>
 
-        <th:block th:if="${detail != null}"
-                  th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.lenderName}, '물품 소유자', ${detail.rentalStatus})}">
+        <th:block th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.lenderName}, '물품 소유자', ${detail.rentalStatus})}">
         </th:block>
+        </div>
 
         <section class="empty-state" th:if="${detail == null}">
             <strong>대여 신청을 찾을 수 없습니다.</strong>

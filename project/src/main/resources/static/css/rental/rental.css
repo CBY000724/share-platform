@@ -440,6 +440,21 @@
     max-width: 800px;
 }
 
+.rental-detail-shell:has(.rental-detail-layout) {
+    max-width: var(--content-width);
+}
+
+.rental-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+.rental-detail-layout > .panel {
+    margin: 0;
+}
+
 .rental-detail-heading {
     display: flex;
     flex-direction: column;
@@ -463,6 +478,8 @@
 }
 
 .rental-detail-panel {
+    display: flex;
+    flex-direction: column;
     margin-top: 0;
     border-radius: var(--radius);
 }
@@ -559,6 +576,10 @@
     border-top: 1px solid var(--color-border);
 }
 
+.rental-detail-layout .rental-detail-actions {
+    margin-top: auto;
+}
+
 .rental-payment-note {
     margin: 0;
     font-size: 13px;
@@ -572,26 +593,77 @@
 /* --------------------------------------------------------------------------
    거래 채팅 패널
    -------------------------------------------------------------------------- */
-.rental-chat-title {
-    margin: 0 0 4px;
-    font-size: 18px;
+.rental-chat {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius);
+}
+
+.rental-chat-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.rental-chat-heading .rental-detail-section-title {
+    flex-shrink: 0;
+}
+
+.rental-chat .status-pill {
+    flex-shrink: 0;
 }
 
 .rental-chat-subtitle {
     margin: 0;
-    font-size: 14px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
 }
 
 .rental-chat-messages {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 12px;
-    height: 320px;
+    min-height: 280px;
+    max-height: 440px;
     margin: 20px 0 16px;
     padding: 16px;
     overflow-y: auto;
     border: 1px solid var(--color-border);
+    border-radius: var(--control-radius);
     background: var(--color-background);
+}
+
+.rental-chat--disabled .rental-chat-messages {
+    margin-bottom: 0;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: var(--color-layout-background);
+}
+
+.rental-chat-disabled-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 300px;
+    padding: 16px;
+}
+
+.rental-chat-disabled-notice strong {
+    font-size: 15px;
+    color: var(--color-text);
+}
+
+.rental-chat-disabled-notice p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
 }
 
 .rental-chat-empty {
@@ -634,29 +706,34 @@
 .rental-chat-closed {
     margin: 0;
     padding: 12px 14px;
+    border-radius: var(--control-radius);
     background: var(--color-background);
-    font-size: 14px;
-}
-
-.rental-chat-label {
-    margin: 0 0 8px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .rental-chat-input-row {
     display: flex;
-    gap: 12px;
+    gap: 8px;
     align-items: stretch;
 }
 
 .rental-chat-input-row textarea {
     flex: 1;
-    min-height: 52px;
-    resize: vertical;
+    margin-top: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    resize: none;
 }
 
 .rental-chat-input-row .btn {
     flex-shrink: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
 }
 
 .rental-chat [hidden] {
@@ -664,8 +741,18 @@
 }
 
 /* --------------------------------------------------------------------------
-   반응형 (작은 화면)
+   반응형 (중간 · 작은 화면)
    -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+    .rental-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-chat-messages {
+        height: 320px;
+    }
+}
+
 @media (max-width: 600px) {
     .page-shell {
         margin: 24px auto;
