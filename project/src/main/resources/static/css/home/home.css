@@ -4,7 +4,7 @@
     word-break: keep-all;
 }
 .home-main a { text-decoration: none; }
-.home-main { width: calc(100% - 48px); max-width: 1120px; margin: 0 auto; }
+.home-main { width: calc(100% - 48px); max-width: var(--content-width, 1280px); margin: 0 auto; }
 /* 소개와 카테고리를 가운데 모아 빈 공간을 줄입니다. */
 .home-main { flex: 1; }
 .home-hero { padding: 44px 0 28px; text-align: center; }
