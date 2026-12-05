@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Controller
 // 의존성 주입 방식 통일화 Autowired -> RequiredArgsConstructor (생성자를 통해 주입)
@@ -165,6 +166,7 @@ public class RentalController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) String period,
             Principal principal, Model model){
 
         // 로그인한 사용자 정보 가져오기
@@ -175,10 +177,12 @@ public class RentalController {
         // 전체/상태별 대여 신청 목록
         model.addAttribute("rentalList",rentalSelectService.getAllRentalList(username, status, startDate, endDate));
         model.addAttribute("totalRentalCount", rentalSelectService.getBorrowerTotalCount(username));
-        // 현재 선택된 상태
+        // 현재 선택된 상태/날짜
         model.addAttribute("selectedStatus",status);
         model.addAttribute("startDate", startDate);
         model.addAttribute("endDate", endDate);
+        // 선택된 버튼
+        model.addAttribute("selectedPeriod",period);
 
         return "rental/borrowerList";
     }
@@ -246,17 +250,25 @@ public class RentalController {
     // SELECT(물건을 소유한 회원)
     // 물건을 소유한 회원의 대여 신청 목록(내역)-전체/상태별
     @GetMapping("/lender-list")
-    public String lenderList(@RequestParam(required = false) String status,
+    public String lenderList(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) String period,
             Principal principal,Model model){
 
         // 로그인한 사용자 정보 가져오기
         String username=principal.getName();
 
         // 전체/상태별 대여 신청 목록
-        model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username,status));
+        model.addAttribute("lenderRentalList",rentalSelectService.getAllLenderRentalList(username,status,startDate,endDate));
         model.addAttribute("totalRentalCount", rentalSelectService.getLenderTotalCount(username));
-        // 현재 선택된 상태
+        // 현재 선택된 상태/날짜
         model.addAttribute("selectedStatus",status);
+        model.addAttribute("startDate", startDate);
+        model.addAttribute("endDate", endDate);
+        // 선택된 버튼
+        model.addAttribute("selectedPeriod",period);
 
         return "rental/lenderList";
     }

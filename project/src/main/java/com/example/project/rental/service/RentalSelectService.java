@@ -55,13 +55,21 @@ public class RentalSelectService {
         Long memberId=member.getId();
 
         // Entity → DTO 변환, 목록 조회
+        // DB IN :statuses 에 넘겨줄 문자열 리스트 변수 선언
         List<String> statuses;
+        /*
+         if: status가 null 이거나 빈 값으로 넘어오면 전체 보기
+         else: 선택한 status만 보여줌
+         */
         if(status == null || status.isBlank()){
             statuses = List.of("대기", "승인", "대여중", "반납", "대여불가", "취소");
         } else {
             statuses = List.of(status);
         }
 
+        // HTML에선 date로 입력받고 있기 때문에 서버에 넘기기 전에 datetime으로 바꿔주어야 함
+        // DB에 넘길 startDateTime/endDateTime 변수 선언,null로 만들어 둠
+        // atStartOfDay(): 그 날의 시작 시각 (00시00분00초)을 붙여주는 메서드 >> 2026-11-01 (LocalDate) → 2026-11-01 00:00:00 (LocalDateTime)
         LocalDateTime startDateTime = null;
         if(startDate != null) {
             startDateTime = startDate.atStartOfDay();
@@ -112,26 +120,37 @@ public class RentalSelectService {
     // (물건을 빌려주는 사람)
     // 전체/상태별 대여 신청 목록
     @Transactional(readOnly = true)
-    public List<RentalLenderResponseDto> getAllLenderRentalList(String username,String status) {
+    public List<RentalLenderResponseDto> getAllLenderRentalList(String username,String status, LocalDate startDate, LocalDate endDate) {
         // 로그인 ID로 회원 조회
         MemberEntity member = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
         // 회원 고유 ID
         Long memberId = member.getId();
         // 해당 회원이 등록한 물품의 전체/상태별 대여 기록 조회
-        List<RentalEntity> rentalEntityList;
+        List<String> statuses;
         if(status==null || status.isBlank()){
-            rentalEntityList = rentalRepository.findByItem_Member_IdAndRentalStatusIn(
-                    memberId,List.of("대기", "승인", "대여중", "반납", "대여불가", "취소")
-            );
+            statuses = List.of("대기", "승인", "대여중", "반납", "대여불가", "취소");
         } else {
-            rentalEntityList = rentalRepository.findByItem_Member_IdAndRentalStatus(memberId,status);
+            statuses = List.of(status);
         }
+
+        // HTML에선 date로 입력받고 있기 때문에 서버에 넘기기 전에 datetime으로 바꿔주어야 함
+        LocalDateTime startDateTime = null;
+        if(startDate != null) {
+            startDateTime = startDate.atStartOfDay();
+        }
+        LocalDateTime endDateTime = null;
+        if(endDate != null) {
+            endDateTime = endDate.plusDays(1).atStartOfDay();
+        }
+
+        List<RentalEntity> rentalEntityList;
+        rentalEntityList = rentalRepository.findLenderRentals(memberId, statuses, startDateTime, endDateTime);
 
         // [추가] 소유자 목록에서도 각 대여 건의 결제 정보를 한 번의 쿼리로 일괄 조회합니다.
         Map<Long, RentalPayment> paymentMap = findPaymentsByRentals(rentalEntityList);
 
-        // Entity → DTO 변환
+        // Entity → DTO 변환, 목록 조회
         List<RentalLenderResponseDto> rentalLenderResponseDtoList = new ArrayList<>();
 
         for (RentalEntity rental : rentalEntityList) {

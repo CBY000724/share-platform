@@ -32,33 +32,62 @@
                 <span class="count-badge" th:text="|${totalRentalCount}건|">0건</span>
             </div>
 
+            <div>
+                <form id="dateSearchForm" th:action="@{/rental/lender-list}" method="get">
+                    <input type="hidden" name="period" id="periodInput"
+                           th:value="${selectedPeriod}">
+                    <span>날짜별 검색</span>
+                    <button type="button" class="period-btn" data-period="all"
+                            th:classappend="${selectedPeriod == null or selectedPeriod == ''
+                            or selectedPeriod == 'all'} ? 'active'">전체</button>
+                    <button type="button" class="period-btn" data-period="1m"
+                            th:classappend="${selectedPeriod == '1m'} ? 'active'">1개월</button>
+                    <button type="button" class="period-btn" data-period="3m"
+                            th:classappend="${selectedPeriod == '3m'} ? 'active'">3개월</button>
+                    <button type="button" class="period-btn" data-period="6m"
+                            th:classappend="${selectedPeriod == '6m'} ? 'active'">6개월</button>
+
+                    <input type="hidden" name="status"
+                           th:if="${selectedStatus != null and !selectedStatus.isEmpty()}"
+                           th:value="${selectedStatus}">
+                    <input type="date" id="startDate" name="startDate" th:value="${startDate}">
+                    <input type="date" id="endDate" name="endDate" th:value="${endDate}">
+                    <button type="submit">조회</button>
+                    <!-- 상태,날짜 초기화 -->
+                    <a th:href="@{/rental/lender-list}">초기화</a>
+                    <!-- 상태 유지,날짜 초기화 -->
+                    <!-- <a th:href="@{/rental/borrower-list(status=${selectedStatus})}">초기화</a> -->
+                </form>
+            </div>
+
             <div class="status-filter">
+                <!-- 날짜,선택 유지 -->
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list}"
+                   th:href="@{/rental/lender-list(startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'active'">전체</a>
 
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list(status='대기')}"
+                   th:href="@{/rental/lender-list(status='대기', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == '대기'} ? 'active'">승인 대기</a>
 
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list(status='승인')}"
+                   th:href="@{/rental/lender-list(status='승인', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == '승인'} ? 'active'">결제 요청</a>
 
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list(status='대여중')}"
+                   th:href="@{/rental/lender-list(status='대여중', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == '대여중'} ? 'active'">대여중</a>
 
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list(status='반납')}"
+                   th:href="@{/rental/lender-list(status='반납', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == '반납'} ? 'active'">반납</a>
 
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list(status='대여불가')}"
+                   th:href="@{/rental/lender-list(status='대여불가', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == '대여불가'} ? 'active'">대여불가</a>
 
                 <a class="filter-tab"
-                   th:href="@{/rental/lender-list(status='취소')}"
+                   th:href="@{/rental/lender-list(status='취소', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
                    th:classappend="${selectedStatus == '취소'} ? 'active'">취소</a>
             </div>
 
@@ -136,5 +165,7 @@
 <!-- 2. 프로필 사진 모달만 JS를 사용합니다. 목록·상태 변경은 링크와 POST 폼으로 처리합니다. -->
 <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
 <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
+<!--  전체/1개월/3개월/6개월 기간별 조회 JS  -->
+<script th:src="@{/js/rental/date-filter.js}" defer></script>
 </body>
 </html>
