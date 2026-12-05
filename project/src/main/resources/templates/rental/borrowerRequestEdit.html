@@ -42,19 +42,16 @@
                 <div class="form-grid">
                     <div class="rental-field">
                         <label for="rentalStartDateInput">대여 시작일</label>
-                        <!-- 선택창에 년/월/일 만 표시·입력하고 제출 시 00:00 결합 -->
-                        <input type="date" id="rentalStartDateInput" required
+                        <input type="date" id="rentalStartDateInput" name="rentalStartDate" required
                                th:attr="data-available-from=${availabilityItem.availableFrom}"
                                th:max="${availabilityItem.availableUntil}"
                                th:value="${#temporals.format(request.rentalStartDate, 'yyyy-MM-dd')}">
-                        <input type="hidden" name="rentalStartDate" id="rentalStartDate">
                     </div>
                     <div class="rental-field">
                         <label for="rentalEndDateInput">대여 종료일</label>
-                        <input type="date" id="rentalEndDateInput" required
+                        <input type="date" id="rentalEndDateInput" name="rentalEndDate" required
                                th:max="${availabilityItem.availableUntil}"
                                th:value="${#temporals.format(request.rentalEndDate, 'yyyy-MM-dd')}">
-                        <input type="hidden" name="rentalEndDate" id="rentalEndDate">
                     </div>
                 </div>
 

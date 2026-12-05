@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -64,8 +63,9 @@ public class RentalValidator {
     public void validatorRentalPeriod(Long itemId, RentalRequestDto request){
         log.info("대여 기간 검증 시작: itemId={}", itemId);
 
-        LocalDateTime startDate = request.getRentalStartDate();
-        LocalDateTime endDate = request.getRentalEndDate();
+        // 입력할 때 LocalDate
+        LocalDate startDate = request.getRentalStartDate();
+        LocalDate endDate = request.getRentalEndDate();
 
         // 1. 대여기간이 누락될 수 없음
         if (startDate == null || endDate == null){
@@ -73,13 +73,13 @@ public class RentalValidator {
         }
 
         // 2. 시작일과 종료일 순서가 섞이지 않고 같지 않도록 함
-        if (endDate.toLocalDate().isBefore(startDate.toLocalDate())
-                || endDate.toLocalDate().isEqual(startDate.toLocalDate())) {
+        if (endDate.isBefore(startDate)
+                || endDate.isEqual(startDate)) {
             throw new IllegalArgumentException("대여 종료일은 시작일과 같거나 빠를 수 없습니다.");
         }
 
         // 3. 신청 당일과 이전 날짜를 막음
-        if (!startDate.toLocalDate().isAfter(LocalDate.now())){
+        if (!startDate.isAfter(LocalDate.now())){
             // 시작일이 오늘 이후가 아니면 선택할 수 없다
             /*
              * startDate.toLocalDate() → 시작 날짜의 날짜 부분만 꺼냄
@@ -93,14 +93,15 @@ public class RentalValidator {
         // 소유자가 정한 대여 가능 범위도 검사합니다. 기존 기간 미설정 물품은 제한하지 않습니다.
         itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("물품을 찾을 수 없습니다."))
-                .validateAvailability(startDate.toLocalDate(), endDate.toLocalDate());
+                .validateAvailability(startDate, endDate);
 
         // 4. 이미 승인,대여중인 기간과 겹치지않게 함
         List<RentalEntity> overlappingRentals= rentalRepository.findOverlappingRentals(
                 itemId,
                 List.of("승인", "대여중"),
-                startDate,
-                endDate
+                // DB 중복기간 조회할 때만 LocalDateTime으로 변환
+                startDate.atStartOfDay(),
+                endDate.atTime(23,59)
         );
         if (!overlappingRentals.isEmpty()){
             throw new IllegalArgumentException("선택한 기간은 이미 대여가 예약되어 있습니다.");

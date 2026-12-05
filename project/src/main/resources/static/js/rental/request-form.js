@@ -4,21 +4,17 @@
  * - 시작일 변경 시 종료일 최소값(+1일) 자동 보정
  * - 기존 예약 기간과의 중복 안내(#dateError)
  * - 예상 대여 금액 실시간 계산(1일 대여료 × 양 끝 날짜 포함 일수)
- * - 폼 제출 시 hidden input에 서버 형식(T00:00 / T23:59) 전달
  */
 document.addEventListener('DOMContentLoaded', () => {
-    const form = document.querySelector('.rental-form');
     const startInput = document.getElementById('rentalStartDateInput');
     const endInput = document.getElementById('rentalEndDateInput');
-    const startHiddenInput = document.getElementById('rentalStartDate');
-    const endHiddenInput = document.getElementById('rentalEndDate');
     const reservedPeriods = Array.from(document.querySelectorAll('#reservedPeriods span'));
     const dateError = document.getElementById('dateError');
     const priceEstimate = document.getElementById('priceEstimate');
     const estimatedPriceText = document.getElementById('estimatedPriceText');
     const estimatedPriceDetail = document.getElementById('estimatedPriceDetail');
 
-    if (!form || !startInput || !endInput) {
+    if (!startInput || !endInput) {
         return;
     }
 
@@ -64,18 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
         endInput.min = earliestEndDate;
         if (endInput.value && endInput.value < endInput.min) {
             endInput.value = endInput.min;
-        }
-    });
-
-    // 제출 시 서버 LocalDateTime 형식에 맞춰 00:00 / 23:59 결합
-    form.addEventListener('submit', () => {
-        const startDate = startInput.value;
-        const endDate = endInput.value;
-        if (startHiddenInput) {
-            startHiddenInput.value = startDate ? `${startDate}T00:00` : '';
-        }
-        if (endHiddenInput) {
-            endHiddenInput.value = endDate ? `${endDate}T23:59` : '';
         }
     });
 

@@ -87,9 +87,9 @@ class ItemRegistrationTests {
         ItemEntity item = items.saveAndFlush(new ItemEntity("기간 물품", "", 1000, category, owner));
         item.updateAvailability(from, until);
         RentalRequestDto request = new RentalRequestDto();
-        request.setRentalStartDate(from.atStartOfDay()); request.setRentalEndDate(until.atTime(23,59));
+        request.setRentalStartDate(from); request.setRentalEndDate(until);
         assertThatCode(() -> validator.validatorRentalPeriod(item.getId(), request)).doesNotThrowAnyException();
-        request.setRentalStartDate(from.minusDays(1).atStartOfDay());
+        request.setRentalStartDate(from.minusDays(1));
         assertThatThrownBy(() -> validator.validatorRentalPeriod(item.getId(), request))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("대여 가능 기간");
         item.updateAvailability(null, null);
