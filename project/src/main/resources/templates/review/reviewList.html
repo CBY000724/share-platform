@@ -27,17 +27,15 @@
                        th:text="${headerMember != null and headerMember.id == firstReview.memberId}
                            ? '← 내 후기 목록으로 돌아가기' : '← 물품 후기 목록으로 돌아가기'">← 후기 목록으로 돌아가기</a>
                 </th:block>
-                <div class="actions review-heading-row">
+                <div class="actions review-heading-row" th:classappend="${myReviewList == true} ? 'review-heading-row-my' : null">
                     <h1 th:if="${detail == true}">후기 상세</h1>
                     <h1 th:if="${myReviewList == true}">내가 작성한 후기</h1>
                     <h1 th:if="${detail != true and myReviewList != true}"
                         th:text="${itemId != null ? itemTitle + '의 이용 후기' : '전체 물품 이용 후기'}">전체 후기 목록</h1>
+                    <span class="text-muted" th:if="${myReviewList == true}"
+                          th:text="|총 ${reviewPage.totalElements}건|">총 0건</span>
                     <span class="text-muted" th:if="${detail != true and myReviewList != true}"
                           th:text="|후기 ${reviewPage.totalElements}건|">후기 0건</span>
-                </div>
-                <div class="review-my-count" th:if="${myReviewList == true}">
-                    <h2>총 작성 후기</h2>
-                    <span class="text-muted" th:text="|${reviewPage.totalElements}건|">0건</span>
                 </div>
             </header>
 
