@@ -13,7 +13,7 @@
 <header th:replace="~{fragments/header :: header}"></header>
 <main class="container stack review-form-page" th:classappend="${reviewId != null} ? 'review-edit-page' : ''">
     <h1 th:if="${reviewId != null}" class="review-form-title">후기 수정하기</h1>
-    <div class="card card-rounded stack">
+    <div class="card stack">
         <h1 th:if="${reviewId == null}" class="review-form-title text-center">후기 작성하기</h1>
         <div th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></div>
 
