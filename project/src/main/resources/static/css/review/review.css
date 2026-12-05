@@ -4,7 +4,8 @@
     gap: 20px;
 }
 
-.review-detail-page .review-section {
+.review-detail-page .review-section,
+.review-form-page .review-section {
     width: 100%;
     max-width: 800px;
     margin-inline: auto;
@@ -39,8 +40,7 @@
 
 .review-heading h1,
 .review-heading p,
-.review-content,
-.review-form-title {
+.review-content {
     margin: 0;
 }
 
@@ -260,44 +260,65 @@
     margin: 0;
 }
 
-.review-form-page {
-    max-width: 720px;
-}
-
-.review-edit-page {
-    max-width: 800px;
-}
-
-.review-form-page .review-field label {
+.review-form-page .alert {
     margin: 0;
+}
+
+.review-form-card {
+    gap: 20px;
+    padding: 24px;
+}
+
+.review-form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-background);
+}
+
+.review-form-item > span {
+    font-size: 12px;
+}
+
+.review-form-item > strong {
+    color: var(--color-text);
+    font-size: 16px;
+}
+
+.review-form {
+    gap: 20px;
+}
+
+.review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.review-field label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.review-field select,
+.review-field textarea {
+    margin-top: 0;
+}
+
+.review-field textarea {
+    min-height: 180px;
+    line-height: 1.65;
 }
 
 .review-form-actions {
     justify-content: flex-end;
     gap: var(--space-unit);
-    margin-top: var(--space-unit);
-}
-
-@media (min-width: 640px) {
-    .review-edit-page .review-field {
-        display: grid;
-        grid-template-columns: 7rem minmax(0, 1fr);
-        align-items: start;
-        gap: var(--space);
-    }
-
-    .review-edit-page .review-field > label {
-        padding-top: var(--space-unit);
-    }
-
-    .review-edit-page .review-field > select,
-    .review-edit-page .review-field > textarea {
-        margin-top: 0;
-    }
-
-    .review-edit-page .review-field > select {
-        max-width: 23rem;
-    }
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 639px) {
