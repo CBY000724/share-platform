@@ -56,7 +56,7 @@
                 <h2><a th:href="@{/items/item/{id}(id=${item.id})}" th:text="${item.title}">물품명</a></h2>
                 <p class="my-item-price">
                     <strong th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원' : '가격 문의'}"></strong>
-                    <span class="text-muted" th:if="${item.price != null}">/ 대여</span>
+                    <span class="text-muted" th:if="${item.price != null}">/ 일</span>
                 </p>
                 <div class="my-item-period">
                     <span class="text-muted">대여 가능 기간</span>
