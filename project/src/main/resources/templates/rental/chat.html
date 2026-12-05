@@ -18,9 +18,8 @@
     <!-- 1) 채팅방 상단 제목 영역 (기존 rental.css의 card-topline 재사용) -->
     <div class="card-topline">
         <div>
-            <p class="card-kicker">RENTAL CHAT</p>
-            <h2>거래 채팅</h2>
-            <p class="muted" th:text="|${counterpartRole} ${counterpartName}님과 거래 장소 및 시간 등을 이야기해 보세요.|">
+            <h2 class="rental-chat-title">거래 채팅</h2>
+            <p class="muted rental-chat-subtitle" th:text="|${counterpartRole} ${counterpartName}님과 거래 장소 및 시간 등을 이야기해 보세요.|">
                 상대방과 대화해 보세요.
             </p>
         </div>

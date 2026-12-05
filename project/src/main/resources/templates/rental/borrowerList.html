@@ -20,80 +20,80 @@
 
     <div class="mypage-rental-content">
         <div class="page-heading heading-row">
-            <div>
-                <h1><span th:text="${headerMember.name}">회원</span>님의 대여 신청</h1>
-            </div>
+            <h1>내가 빌린 물품</h1>
+            <span class="count-badge" th:text="|총 ${totalRentalCount}건|">0건</span>
         </div>
 
         <section class="list-section">
-            <div class="section-heading">
-                <div>
-                    <h2>총 보낸 대여 신청</h2>
-                </div>
-                <span class="count-badge" th:text="|${totalRentalCount}건|">0건</span>
-            </div>
 
-            <div>
-                <form id="dateSearchForm" th:action="@{/rental/borrower-list}" method="get">
+            <div class="rental-filter-box">
+                <div class="status-filter">
+                    <!-- 날짜,선택 유지 -->
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'active'">전체</a>
+
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='대기', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == '대기'} ? 'active'">승인 대기</a>
+
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='승인', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == '승인'} ? 'active'">결제 대기</a>
+
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='대여중', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == '대여중'} ? 'active'">대여중</a>
+
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='반납', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == '반납'} ? 'active'">반납</a>
+
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='대여불가', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == '대여불가'} ? 'active'">대여불가</a>
+
+                    <a class="filter-tab"
+                       th:href="@{/rental/borrower-list(status='취소', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
+                       th:classappend="${selectedStatus == '취소'} ? 'active'">취소</a>
+
+                    <span class="status-count"
+                          th:text="|${selectedStatus == null or selectedStatus == '' ? '전체' : (selectedStatus == '대기' ? '승인 대기' : (selectedStatus == '승인' ? '결제 대기' : selectedStatus))} ${#lists.size(rentalList)}건|">0건</span>
+                </div>
+
+                <form id="dateSearchForm" class="date-filter-form" th:action="@{/rental/borrower-list}" method="get">
                     <input type="hidden" name="period" id="periodInput"
                            th:value="${selectedPeriod}">
-                    <span>날짜별 검색</span>
-                    <button type="button" class="period-btn" data-period="all"
-                            th:classappend="${selectedPeriod == null or selectedPeriod == ''
-                            or selectedPeriod == 'all'} ? 'active'">전체</button>
-                    <button type="button" class="period-btn" data-period="1m"
-                            th:classappend="${selectedPeriod == '1m'} ? 'active'">1개월</button>
-                    <button type="button" class="period-btn" data-period="3m"
-                            th:classappend="${selectedPeriod == '3m'} ? 'active'">3개월</button>
-                    <button type="button" class="period-btn" data-period="6m"
-                            th:classappend="${selectedPeriod == '6m'} ? 'active'">6개월</button>
-
                     <input type="hidden" name="status"
                            th:if="${selectedStatus != null and !selectedStatus.isEmpty()}"
                            th:value="${selectedStatus}">
-                    <input type="date" id="startDate" name="startDate" th:value="${startDate}">
-                    <input type="date" id="endDate" name="endDate" th:value="${endDate}">
-                    <button type="submit">조회</button>
-                    <!-- 상태,날짜 초기화 -->
-                    <a th:href="@{/rental/borrower-list}">초기화</a>
-                    <!-- 상태 유지,날짜 초기화 -->
-                    <!-- <a th:href="@{/rental/borrower-list(status=${selectedStatus})}">초기화</a> -->
+
+                    <div class="period-btn-group">
+                        <button type="button" class="rental-small period-btn" data-period="all"
+                                th:classappend="${selectedPeriod == null or selectedPeriod == ''
+                                or selectedPeriod == 'all'} ? 'active'">전체</button>
+                        <button type="button" class="rental-small period-btn" data-period="1m"
+                                th:classappend="${selectedPeriod == '1m'} ? 'active'">1개월</button>
+                        <button type="button" class="rental-small period-btn" data-period="3m"
+                                th:classappend="${selectedPeriod == '3m'} ? 'active'">3개월</button>
+                        <button type="button" class="rental-small period-btn" data-period="6m"
+                                th:classappend="${selectedPeriod == '6m'} ? 'active'">6개월</button>
+                    </div>
+
+                    <div class="date-range-group">
+                        <input type="date" id="startDate" class="date-filter-input" name="startDate" th:value="${startDate}">
+                        <span class="text-muted">~</span>
+                        <input type="date" id="endDate" class="date-filter-input" name="endDate" th:value="${endDate}">
+                        <button type="submit" class="btn rental-small date-submit-btn">조회</button>
+                        <!-- 상태,날짜 초기화 -->
+                        <a class="date-reset-btn" th:href="@{/rental/borrower-list}">초기화</a>
+                        <!-- 상태 유지,날짜 초기화 -->
+                        <!-- <a class="date-reset-btn" th:href="@{/rental/borrower-list(status=${selectedStatus})}">초기화</a> -->
+                    </div>
                 </form>
             </div>
 
-            <div class="status-filter">
-                <!-- 날짜,선택 유지 -->
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'active'">전체</a>
-
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='대기', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == '대기'} ? 'active'">승인 대기</a>
-
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='승인', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == '승인'} ? 'active'">결제 대기</a>
-
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='대여중', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == '대여중'} ? 'active'">대여중</a>
-
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='반납', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == '반납'} ? 'active'">반납</a>
-
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='대여불가', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == '대여불가'} ? 'active'">대여불가</a>
-
-                <a class="filter-tab"
-                   th:href="@{/rental/borrower-list(status='취소', startDate=${startDate}, endDate=${endDate}, period=${selectedPeriod})}"
-                   th:classappend="${selectedStatus == '취소'} ? 'active'">취소</a>
-            </div>
-
             <div class="empty-state" th:if="${#lists.isEmpty(rentalList)}">
-                <span class="empty-icon">◇</span>
                 <strong>해당 상태의 대여 신청이 없어요</strong>
                 <p>물품 상세 화면에서 대여 신청을 보내거나 다른 상태 탭을 확인해 보세요.</p>
             </div>
@@ -120,12 +120,8 @@
                         <strong th:text="${#temporals.format(rental.requestedAt, 'yyyy-MM-dd')}">날짜</strong>
                     </div>
                     <div class="detail">
-                        <span>희망 시작</span>
-                        <strong th:text="${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong>
-                    </div>
-                    <div class="detail">
-                        <span>희망 종료</span>
-                        <strong th:text="${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong>
+                        <span>대여 기간</span>
+                        <strong th:text="${rental.rentalDays != null and rental.rentalDays > 0} ? |${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')} ~ ${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')} (${rental.rentalDays}일)| : |${#temporals.format(rental.rentalStartDate, 'yyyy-MM-dd')} ~ ${#temporals.format(rental.rentalEndDate, 'yyyy-MM-dd')}|">날짜</strong>
                     </div>
                     <!--/* [추가] 승인 전에는 예상 총액(1일 대여료 × 일수), 승인 후에는 확정/결제 금액을 일수와 함께 보여줍니다. */-->
                     <div class="detail" th:if="${rental.totalAmount != null}">
@@ -140,24 +136,25 @@
                 <div class="card-actions">
                     <a class="btn btn-secondary rental-small detail-link" th:href="@{/rental/borrower-list/detail(rentalId=${rental.rentalId})}">상세보기</a>
                     <!--/* 대기 상태: 신청 수정 / 신청 삭제 */-->
-                    <a class="btn btn-secondary rental-small"
-                       th:if="${rental.rentalStatus == '대기'}"
-                       th:href="@{/rental/request-edit/{rentalId}(rentalId=${rental.rentalId})}">신청 수정</a>
-                    <form th:if="${rental.rentalStatus == '대기'}"
-                          th:action="@{/rental/borrower-list/delete}" method="post"
-                          onsubmit="return confirm('이 대여 신청을 취소할까요? 기록이 삭제 됩니다.');">
-                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
-                        <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
-                    </form>
+                    <div class="card-action-group" th:if="${rental.rentalStatus == '대기'}">
+                        <a class="btn btn-secondary rental-small"
+                           th:href="@{/rental/request-edit/{rentalId}(rentalId=${rental.rentalId})}">신청 수정</a>
+                        <form th:action="@{/rental/borrower-list/delete}" method="post"
+                              onsubmit="return confirm('이 대여 신청을 취소할까요? 기록이 삭제 됩니다.');">
+                            <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                            <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
+                        </form>
+                    </div>
                     <!--/* 승인(결제 대기) 상태: 결제하기 / 신청 취소 */-->
-                    <a class="btn rental-small" th:if="${rental.rentalStatus == '승인'}"
-                       th:href="@{/rental/borrower-list/detail#payment(rentalId=${rental.rentalId})}">결제하기</a>
-                    <form th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대기시작'}"
-                          th:action="@{/rental/borrower-list/cancel}" method="post"
-                          onsubmit="return confirm('이 대여 신청을 취소할까요?');">
-                        <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
-                        <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
-                    </form>
+                    <div class="card-action-group" th:if="${rental.rentalStatus == '승인' or rental.rentalStatus == '대기시작'}">
+                        <a class="btn rental-small" th:if="${rental.rentalStatus == '승인'}"
+                           th:href="@{/rental/borrower-list/detail#payment(rentalId=${rental.rentalId})}">결제하기</a>
+                        <form th:action="@{/rental/borrower-list/cancel}" method="post"
+                              onsubmit="return confirm('이 대여 신청을 취소할까요?');">
+                            <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
+                            <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
+                        </form>
+                    </div>
                 </div>
             </article>
         </section>
