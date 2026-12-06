@@ -48,7 +48,7 @@
                     <span class="text-muted" th:if="${reviewSummary.averageRating == null}">평점 표시 불가</span>
                     <span class="text-muted" th:text="|후기 ${reviewSummary.reviewCount}개|">후기 6개</span>
                 </div>
-                <span class="text-muted" th:if="${reviewSummary.reviewCount == 0}">아직 후기가 없어요</span>
+                <span class="text-muted" th:if="${reviewSummary.reviewCount == 0}">아직 작성된 후기가 없어요</span>
                 <a th:href="@{/reviews/items/{id}(id=${item.id})}">이용 후기 보기 →</a>
             </div>
             <div class="detail-period">
