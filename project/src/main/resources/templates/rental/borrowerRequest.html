@@ -9,250 +9,85 @@
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
 </head>
-<body>
+<body class="footer-layout">
 <header th:replace="~{fragments/header :: header}"></header>
-<div class="page-shell narrow-shell">
-
+<div class="page-shell rental-detail-shell">
     <main>
-        <div class="page-heading">
-            <p class="eyebrow">RENTAL REQUEST</p>
+        <div class="page-heading rental-detail-heading">
+            <a class="rental-back-link" th:href="@{/items/item/{id}(id=${itemId})}">← 물품 상세로 돌아가기</a>
             <h1>대여 신청</h1>
-            <p class="muted">희망하는 기간과 소유자에게 전달할 내용을 적어 주세요.</p>
         </div>
 
-        <section class="panel form-panel">
-            <div class="item-summary">
-                <span class="summary-label">신청할 물품</span>
-                <strong th:text="${itemTitle}">물품 이름</strong>
-                <!--/* [추가] 물품에 등록된 1일 대여료를 신청 화면 상단에 함께 보여줍니다. */-->
-                <p class="item-summary-price"
-                   th:if="${availabilityItem.price != null}"
-                   th:text="|1일 대여료: ${#numbers.formatInteger(availabilityItem.price, 0, 'COMMA')}원|">1일 대여료: 0원</p>
-                <!--  <span class="muted small" th:text="|물품 번호 ${itemId}|">물품 번호</span>  -->
+        <section class="panel rental-detail-panel">
+            <div class="card rental-item-preview rental-request-preview"
+                 th:with="hasImage=${availabilityItem != null and !#strings.isEmpty(availabilityItem.imageUrl)}">
+                <img th:if="${hasImage}" class="rental-item-thumbnail"
+                     th:src="${availabilityItem.imageUrl}" th:alt="${itemTitle}" width="112" height="76">
+                <span th:unless="${hasImage}" class="rental-item-thumbnail rental-item-no-photo text-muted">사진 없음</span>
+                <div class="rental-item-preview-info">
+                    <span class="text-muted">신청할 물품</span>
+                    <strong th:text="${itemTitle}">물품 이름</strong>
+                    <div class="rental-request-meta">
+                        <span th:if="${availabilityItem != null and availabilityItem.price != null}"
+                              th:text="|1일 ${#numbers.formatInteger(availabilityItem.price, 0, 'COMMA')}원|">1일 0원</span>
+                        <span th:if="${availabilityItem != null and availabilityItem.availableFrom != null}"
+                              th:text="|대여 가능 ${availabilityItem.availableFrom} ~ ${availabilityItem.availableUntil}|">대여 가능 기간</span>
+                    </div>
+                </div>
             </div>
 
-            <p th:if="${availabilityItem.availableFrom != null}" th:text="|대여 가능 기간: ${availabilityItem.availableFrom} ~ ${availabilityItem.availableUntil}|"></p>
-            <form class="rental-form" th:action="@{/rental/request/{itemId}(itemId=${itemId})}" method="post">
+            <form class="stack rental-form" th:action="@{/rental/request/{itemId}(itemId=${itemId})}" method="post">
                 <div class="form-grid">
-                    <label class="field">
-                        <span>대여 시작일</span>
-                        <!--  선택창에 년/월/일 만 표시/입력  -->
-                        <input type="date" id="rentalStartDateInput" required
+                    <div class="rental-field">
+                        <label for="rentalStartDateInput">대여 시작일</label>
+                        <input type="date" id="rentalStartDateInput" name="rentalStartDate" required
                                th:attr="data-available-from=${availabilityItem.availableFrom}"
                                th:max="${availabilityItem.availableUntil}">
-                        <!--  서버는 날짜/시간을 함께 받아 서버에 맞는 형식으로 데이터 전달   -->
-                        <!--  제출 시 시작일에는 00:00 종료일에는 23:59를 붙여 전송   -->
-                        <input type="hidden" name="rentalStartDate" id="rentalStartDate">
-                    </label>
-                    <label class="field">
-                        <span>대여 종료일</span>
-                        <input type="date" id="rentalEndDateInput" required th:max="${availabilityItem.availableUntil}">
-                        <input type="hidden" name="rentalEndDate" id="rentalEndDate">
-                    </label>
+                    </div>
+                    <div class="rental-field">
+                        <label for="rentalEndDateInput">대여 종료일</label>
+                        <input type="date" id="rentalEndDateInput" name="rentalEndDate" required th:max="${availabilityItem.availableUntil}">
+                    </div>
                 </div>
-                <!--  이미 대여중인 기간을 알려주고 메세지를 화면으로 전달해줌  -->
+
+                <!-- 이미 대여 중인 기간과 겹칠 때 안내 메시지 표시 -->
                 <p id="dateError" hidden></p>
-                <!--/* [추가] 사용자가 날짜를 고르면 "1일 대여료 × 대여 일수(양 끝 날짜 포함)"를 실시간으로 계산해 보여주는 영역입니다.
-                         data-daily-price 속성에 서버의 물품 1일 대여료 숫자를 담아 아래 JS에서 읽어 사용합니다. */-->
+
+                <!-- 날짜 선택에 따라 "1일 대여료 × 대여 일수(양 끝 날짜 포함)" 실시간 계산 -->
                 <div id="priceEstimate" class="price-estimate-box"
                      th:attr="data-daily-price=${availabilityItem.price}">
                     <span class="summary-label">예상 대여 금액</span>
                     <strong id="estimatedPriceText">대여 시작일과 종료일을 선택하면 예상 금액이 계산됩니다.</strong>
                     <span id="estimatedPriceDetail" class="field-hint" hidden></span>
                 </div>
-                <!--  기존 예약기간을 담아둠/보이지 않음  -->
+
+                <!-- 기존 예약 기간 데이터 (화면 미표시) -->
                 <div id="reservedPeriods" hidden>
                     <span th:each="rental : ${reversedPeriods}"
-                    th:attr="
-                    data-start=${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')},
-                    data-end=${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">
+                          th:attr="
+                          data-start=${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')},
+                          data-end=${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">
                     </span>
                 </div>
-                <label class="field">
-                    <span>신청 내용</span>
-                    <textarea name="requestContent" rows="5" maxlength="500"
-                              placeholder="대여 목적이나 전달할 내용을 입력해 주세요."></textarea>
+
+                <div class="rental-field">
+                    <label for="requestContent">신청 내용</label>
+                    <textarea id="requestContent" name="requestContent" rows="5" maxlength="500"
+                              placeholder="대여 목적이나 소유자에게 전달할 내용을 입력해 주세요."></textarea>
                     <span class="field-hint">최대 500자</span>
-                </label>
-                <div class="form-actions">
-                    <a class="btn btn-secondary" th:href="@{/rental/borrower-list}">취소</a>
-                    <button class="btn" type="submit">신청 보내기</button>
+                </div>
+
+                <div class="form-actions rental-detail-actions">
+                    <a class="btn btn-secondary rental-small" th:href="@{/items/item/{id}(id=${itemId})}">취소</a>
+                    <button class="btn rental-small" type="submit">신청 보내기</button>
                 </div>
             </form>
         </section>
     </main>
 </div>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
-<script>
-    // 입력칸을 찾음
-    const startInput = document.getElementById('rentalStartDateInput');
-    const endInput = document.getElementById('rentalEndDateInput');
-    // 시작일은 내일부터 선택 가능
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    // 날짜를 글자로 바꿔줌 (년,월,일을 배열화)
-    // 2026 + 11 + 13 -> "2026-11-13" 이라는 글자로 만들어 줌
-    const tomorrowString = [
-        tomorrow.getFullYear(),
-        // .padStart(2,'0'):
-        // 글자에만 사용할 수 있음, getMonth()를 글자로 바꿔서 한 자리 숫자(글자) 앞에 0을 붙여 두 자리 숫자(글자)로 만듬
-        // .getMonth()는 월을 0부터 세기 때문에 +1을 해서 1월로 맞춰주어야 함
-        String(tomorrow.getMonth()+1).padStart(2,'0'),
-        String(tomorrow.getDate()).padStart(2,'0')
-        ].join('-');
-    // (시작일,종료일) 오늘,내일 이전 날짜 선택 못함
-    // .min 은 고를 수 있는 가장 빠른 날짜로 내일을 설정했기 때문에 내일보다 전 날짜를 고를 수 없다.
-    const availableFrom = startInput.dataset.availableFrom;
-    startInput.min = availableFrom && availableFrom > tomorrowString ? availableFrom : tomorrowString;
-    endInput.min = startInput.min;
-    // 시작일보다 종료일이 빠를 수 없음
-    // 시작일이 바뀔 때 종료일도 같이 변경해줌
-    startInput.addEventListener('change',() => {
-        // start.value에 담긴 값은 '2026-11-14' 라는 문자열이기 때문에 날짜 객체로 바꿔줘야 함
-        // 시작일과 종료일은 같을 수 없음, 종료일은 시작일보다 하루 뒤
-        const earliestEndDate = new Date(startInput.value);
-        earliestEndDate.setDate(earliestEndDate.getDate() + 1);
-        // 종료일의 최소 값
-        endInput.min = [
-            earliestEndDate.getFullYear(),
-            String(earliestEndDate.getMonth()+1).padStart(2,'0'),
-            String(earliestEndDate.getDate()).padStart(2,'0')
-            ].join('-');
-        // 종료일이 이미 있고, 입력한 종료일이 종료일의 최소 값보다 작으면 최소 값으로 바꿈
-        if (endInput.value && endInput.value < endInput.min) {
-            endInput.value = endInput.min;
-        }
-    });
-    // 폼을 보낼 때 날짜를 바꾸기
-    /*
-     * document: 현재 HTML 문서
-     * querySelector('.rental-form'): class="rental-form"이라는 요소를 찾음(. 클래스 이름으로 찾는다.)
-     * .addEventListener('submit', ...): 이 폼이 제출될 때 실행할 코드를 등록
-     * function () { ... }: 안의 내용을 제출 시 실행
-     */
-    document.querySelector('.rental-form').addEventListener('submit', function () {
-        // (화면에 보이는 입력란)
-        // id가 rentalStartDateInput 이라는 입력칸을 찾아 사용자가 입력하거나 선택한 값(.value)을 startDate에 담음
-        const startDate = startInput.value;
-        const endDate = endInput.value;
-        // (숨어있는 입력란/서버에 넘기는 값)
-        // id가 rentalStartDate 라는 입력칸을 찾아 startDate에 값이 있으면 값1 없으면 값2를 서버에 보냄
-        // 화면에선 년/월/일 만 선택할 수 있지만 서버(name=rentalStartDate)에는 시간을 임의로 설정해서 함께 보냄
-        document.getElementById('rentalStartDate').value = startDate ? `${startDate}T00:00` : '';
-        document.getElementById('rentalEndDate').value = endDate ? `${endDate}T23:59` : '';
-    });
-
-    // Array.from(...): JS가 하나씩 살펴볼 수 있는 목록으로 바꿔줌
-    // reservedPeriods: 기존 예약 기간들의 목록
-    const reservedPeriods = Array.from(document.querySelectorAll('#reservedPeriods span'));
-    const dateError = document.getElementById('dateError');
-
-    function checkReservedPeriod() {
-        // 시작일과 종료일 입력칸에서 고른 날짜를 가져옴
-        const startDate = startInput.value;
-        const endDate = endInput.value;
-
-        // 날짜를 덜 골랐을 때의 상황
-        // 둘 중 하나라도 고르지 않았다면 안내문구(dateError)를 숨김
-        if (!startDate || !endDate) {
-            dateError.hidden = true;
-            return;
-        }
-
-        // 예약 기간 목록을 하나씩 살펴보고 겹치는 기간이 있는지 확인
-        // .some(...): 목록 중 조건을 만족하는 것이 하나라도 있는지 찾음
-        // .filter(...): 목록에서 조건에 맞는 것만 고름
-        const hasOverlap = reservedPeriods.filter(period => {
-            // HTML의 담아 둔 날짜를 읽음
-            const reservedStart = period.dataset.start; // HTML의 data-start 값
-            const reservedEnd = period.dataset.end; // HTML의 data-end 값
-            // 시작일과 종료일 중 기존 예약기간과 하나라도 겹치는게 있는지 확인(둘 중 하나라도 겹치면 안됨)
-            return startDate <= reservedEnd && endDate >= reservedStart;
-        });
-
-        // 겹치는 예약기간이 하나라도 있으면 아래 내용을 실행
-        if (hasOverlap.length > 0) {
-            const periodText = hasOverlap
-                .map(period => `${period.dataset.start} ~ ${period.dataset.end}`).join(',');
-            dateError.textContent = `이미 예약된 기간( ${periodText} )과 겹칩니다. 다른 날짜를 선택해 주세요.`;
-            dateError.hidden = false;
-            // 안내문을 보여줌
-        }else {
-            dateError.hidden = true;
-            // 안내문을 숨김
-        }
-    }
-
-    // =========================================================================
-    // [추가] 선택한 대여 기간에 맞춰 예상 금액을 실시간으로 계산하는 로직
-    // 서버(RentalEntity.calculateTotalAmount)와 완전히 같은 기준을 사용합니다.
-    // 계산 기준: 양 끝 날짜 포함 → (종료일 - 시작일) + 1일
-    // 예: 12월 2일 ~ 12월 3일 → 2일 × 1일 대여료
-    // =========================================================================
-    const priceEstimate = document.getElementById('priceEstimate');
-    const estimatedPriceText = document.getElementById('estimatedPriceText');
-    const estimatedPriceDetail = document.getElementById('estimatedPriceDetail');
-    const MAX_INT_AMOUNT = 2147483647; // 서버의 int 결제 금액 최대값과 동일
-
-    // 'YYYY-MM-DD' 문자열을 타임존 오차가 없는 UTC 기준 밀리초 숫자로 바꿉니다.
-    // new Date('YYYY-MM-DD') 대신 Date.UTC를 쓰면 브라우저 시간대/서머타임 때문에 일수가 1일 어긋나는 문제를 막을 수 있습니다.
-    function parseDateToUtcMs(dateString) {
-        const [year, month, day] = dateString.split('-').map(Number);
-        return Date.UTC(year, month - 1, day);
-    }
-
-    function updateEstimatedPrice() {
-        const rawDailyPrice = priceEstimate.dataset.dailyPrice;
-        const dailyPrice = rawDailyPrice ? Number(rawDailyPrice) : NaN;
-        const startDate = startInput.value;
-        const endDate = endInput.value;
-
-        // 1. 물품에 가격 정보가 없는 경우
-        if (!Number.isFinite(dailyPrice)) {
-            estimatedPriceText.textContent = '물품 가격 정보가 없어 예상 금액을 계산할 수 없습니다.';
-            estimatedPriceDetail.hidden = true;
-            return;
-        }
-        // 2. 시작일 또는 종료일 중 하나라도 아직 고르지 않은 경우
-        if (!startDate || !endDate) {
-            estimatedPriceText.textContent = '대여 시작일과 종료일을 선택하면 예상 금액이 계산됩니다.';
-            estimatedPriceDetail.hidden = true;
-            return;
-        }
-
-        // 3. 일수 계산: (종료일 UTC - 시작일 UTC) / 하루(86,400,000ms) + 1일 (시작일·종료일 모두 포함)
-        const diffDays = Math.floor((parseDateToUtcMs(endDate) - parseDateToUtcMs(startDate)) / (1000 * 60 * 60 * 24));
-        const rentalDays = diffDays + 1;
-
-        // 4. 종료일이 시작일과 같거나 이전이면 서버 검증과 마찬가지로 안내합니다.
-        if (diffDays <= 0) {
-            estimatedPriceText.textContent = '대여 종료일은 시작일보다 하루 이상 뒤로 선택해 주세요.';
-            estimatedPriceDetail.hidden = true;
-            return;
-        }
-
-        // 5. 총 금액 계산 (1일 대여료 × 대여 일수)
-        const totalAmount = dailyPrice * rentalDays;
-        if (totalAmount > MAX_INT_AMOUNT) {
-            estimatedPriceText.textContent = '결제 가능한 금액 범위를 초과했습니다. 대여 기간을 다시 확인해 주세요.';
-            estimatedPriceDetail.hidden = true;
-            return;
-        }
-
-        // 6. 계산된 일수와 총 금액을 천 단위 콤마와 함께 화면에 표시합니다.
-        estimatedPriceText.textContent = `총 ${rentalDays}일 · ${totalAmount.toLocaleString('ko-KR')}원`;
-        estimatedPriceDetail.textContent = `1일 ${dailyPrice.toLocaleString('ko-KR')}원 × ${rentalDays}일 (시작일·종료일 포함)`;
-        estimatedPriceDetail.hidden = false;
-    }
-
-    // 입력한 날짜들이 바뀌면 중복검사와 예상 금액 계산을 함께 다시 실행
-    // (위의 startInput 리스너에서 endInput 값을 자동 보정한 뒤에 실행되도록 아래에 등록합니다.)
-    startInput.addEventListener('change', checkReservedPeriod);
-    endInput.addEventListener('change', checkReservedPeriod);
-    startInput.addEventListener('change', updateEstimatedPrice);
-    endInput.addEventListener('change', updateEstimatedPrice);
-</script>
-<!--  서버 저장 전 오류 검증을 해주는 예외처리 팝업  -->
+<script th:src="@{/js/rental/request-form.js}" defer></script>
+<!-- 서버 저장 전 오류 검증 예외처리 팝업 -->
 <script th:if="${errorMessage != null}" th:inline="javascript">
     alert([[${errorMessage}]]);
 </script>

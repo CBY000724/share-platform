@@ -9,15 +9,14 @@
     <link rel="stylesheet" th:href="@{/css/common/footer.css}">
     <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
 </head>
-<body>
+<body class="footer-layout">
 <header th:replace="~{fragments/header :: header}"></header>
-<div class="page-shell narrow-shell">
+<div class="page-shell rental-detail-shell">
 
     <main>
-        <div class="page-heading">
-            <p class="eyebrow">RENTAL REQUEST</p>
+        <div class="page-heading rental-detail-heading">
+            <a class="rental-back-link" th:href="@{/rental/borrower-list}">← 내가 빌린 물품 목록으로</a>
             <h1>대여 신청 상세</h1>
-            <p class="muted">신청 내용과 현재 처리 상태를 확인합니다.</p>
         </div>
 
         <!--/* 이전 상세 화면에는 결제 결과 영역이 없었습니다. 결제 또는 취소 뒤 상세로 돌아올 때
@@ -25,24 +24,42 @@
         <p class="alert alert-success" role="status" th:if="${paymentMessage != null}" th:text="${paymentMessage}"></p>
         <p class="alert alert-error" role="alert" th:if="${paymentError != null}" th:text="${paymentError}"></p>
 
-        <section class="panel form-panel" th:if="${detail != null}">
-            <div class="card-topline">
-                <div>
-                    <p class="card-kicker">신청한 물품</p>
-                    <a th:href="@{/items/item/{id}(id=${detail.itemId})}"><h2 th:text="${detail.itemTitle}">물품명</h2></a>
-                </div>
+        <div class="rental-detail-layout" th:if="${detail != null}">
+        <section class="panel rental-detail-panel"
+                 th:with="hasImage=${!#strings.isEmpty(detail.itemImageUrl)}">
+            <div class="card-topline rental-detail-topline">
+                <h2 class="rental-detail-section-title">신청 정보</h2>
                 <!--/* 이전 코드: <span class="status-pill" th:text="${detail.rentalStatus}">상태</span>
                          대여자가 다음에 할 일을 알 수 있도록 승인 상태의 화면 문구를 결제 대기로 표시합니다. */-->
-                <span class="status-pill" th:text="${detail.rentalStatus == '승인' ? '결제 대기' : detail.rentalStatus}">상태</span>
+                <span class="status-pill"
+                      th:classappend="${detail.rentalStatus == '대기'} ? 'status-waiting'"
+                      th:text="${detail.rentalStatus == '대기' ? '승인 대기' : (detail.rentalStatus == '승인' ? '결제 대기' : detail.rentalStatus)}">상태</span>
             </div>
-            <div class="detail-grid detail-grid--stacked">
-                <div class="detail"><span>물품 소유자</span><strong th:text="${detail.lenderName}">회원</strong></div>
-                <div class="detail"><span>신청일</span><strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd')}">날짜</strong></div>
-                <div class="detail"><span>대여 시작 희망</span><strong th:text="${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')}">날짜</strong></div>
-                <div class="detail"><span>대여 종료 희망</span><strong th:text="${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')}">날짜</strong></div>
-                <!--/* [추가] 양 끝 날짜를 포함한 총 대여 일수를 표시합니다. (예: 12-02 ~ 12-03 → 2일) */-->
-                <div class="detail" th:if="${detail.rentalDays > 0}"><span>대여 일수</span><strong th:text="|${detail.rentalDays}일|">0일</strong></div>
-                <div class="detail" th:if="${detail.returnedAt != null}"><span>반납일</span><strong th:text="${#temporals.format(detail.returnedAt, 'yyyy-MM-dd')}">날짜</strong></div>
+
+            <a class="card rental-item-preview" th:href="@{/items/item/{id}(id=${detail.itemId})}">
+                <img th:if="${hasImage}" class="rental-item-thumbnail"
+                     th:src="${detail.itemImageUrl}" alt="" width="112" height="76">
+                <span th:unless="${hasImage}" class="rental-item-thumbnail rental-item-no-photo text-muted">사진 없음</span>
+                <div class="rental-item-preview-info">
+                    <span class="text-muted">대여 물품</span>
+                    <strong th:text="${detail.itemTitle}">물품명</strong>
+                </div>
+                <span class="rental-item-preview-arrow text-muted" aria-hidden="true">›</span>
+            </a>
+
+            <div class="detail-grid detail-grid--two">
+                <div class="detail">
+                    <span>소유자</span>
+                    <strong th:text="${detail.lenderName}">회원</strong>
+                </div>
+                <div class="detail">
+                    <span>신청일</span>
+                    <strong th:text="${#temporals.format(detail.requestedAt, 'yyyy-MM-dd')}">날짜</strong>
+                </div>
+                <div class="detail">
+                    <span>대여 기간</span>
+                    <strong th:text="${detail.rentalDays > 0} ? |${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')} ~ ${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')} (${detail.rentalDays}일)| : |${#temporals.format(detail.rentalStartDate, 'yyyy-MM-dd')} ~ ${#temporals.format(detail.rentalEndDate, 'yyyy-MM-dd')}|">날짜</strong>
+                </div>
                 <!--/* 결제 대기 중에는 승인 시점의 확정 총 금액을 표시하고, 결제 완료 후에는 같은 금액을 완료 금액으로 표시합니다.
                          기존 승인 건에 결제 주문이 아직 없으면 첫 요청에 사용할 일수 계산 총 금액을 서버가 전달합니다. */-->
                 <div class="detail" th:if="${payment != null and payment.amount != null and (payment.paid or detail.rentalStatus == '승인')}">
@@ -55,37 +72,62 @@
                     <span th:text="${detail.paymentFixed ? '확정 대여 금액' : '예상 대여 금액'}">예상 대여 금액</span>
                     <strong th:text="${detail.paymentFixed or detail.dailyPrice == null} ? |${#numbers.formatInteger(detail.totalAmount, 0, 'COMMA')}원| : |${#numbers.formatInteger(detail.totalAmount, 0, 'COMMA')}원 (1일 ${#numbers.formatInteger(detail.dailyPrice, 0, 'COMMA')}원 × ${detail.rentalDays}일)|">0원</strong>
                 </div>
+                <div class="detail detail--full" th:if="${detail.returnedAt != null}">
+                    <span>반납 완료일</span>
+                    <strong th:text="${#temporals.format(detail.returnedAt, 'yyyy-MM-dd')}">날짜</strong>
+                </div>
             </div>
+
             <div class="message-box">
                 <span>신청 내용</span>
                 <p th:text="${detail.requestContent}">신청 내용</p>
             </div>
-            <div class="card-actions">
-                <!--/* 이전에는 상세에 결제 버튼이 없었습니다. 승인 후에는 결제하기를 표시하고,
-                         인증 정보를 저장한 뒤 결과를 확인하지 못한 건에는 기존 주문의 결제 확인을 다시 보여줍니다.
-                         결제 금액이 최소 기준 미만이면 새 결제 대신 안내 문구를 표시합니다. */-->
-                <th:block th:if="${detail.rentalStatus == '승인' and payment != null}">
-                    <!--/* 재확인 폼에는 토스 인증 값을 다시 넣지 않습니다. 서버가 해당 신청에 저장한 결제 키를 사용합니다. */-->
-                    <form th:if="${payment.checking}" method="post"
-                          th:action="@{/rental/payments/{id}/confirm(id=${detail.rentalId})}">
-                        <button type="submit" class="btn">결제 확인</button>
-                    </form>
-                    <button type="button" class="btn" id="payment-open"
-                            th:if="${!payment.checking and payment.payable}">결제하기</button>
-                    <p class="text-muted" th:if="${!payment.payable}">카드 결제는 100원부터 가능합니다.</p>
-                </th:block>
-                <!-- 반납된 대여 건의 ID를 후기 작성 화면으로 전달합니다. -->
-                <a class="btn rental-small" th:if="${detail.rentalStatus == '반납' and existingReviewId == null}"
-                   th:href="@{/reviews/page(rentalId=${detail.rentalId})}">후기 작성</a>
-                <a class="btn rental-small" th:if="${existingReviewId != null}"
-                   th:href="@{/reviews/{id}(id=${existingReviewId})}">내 후기 보기</a>
+
+            <div class="card-actions rental-detail-actions">
                 <a class="btn btn-secondary rental-small" th:href="@{/rental/borrower-list}">목록으로</a>
+                <div class="card-action-group">
+                    <!--/* 대기 상태: 신청 수정 / 신청 취소 */-->
+                    <a class="btn btn-secondary rental-small"
+                       th:if="${detail.rentalStatus == '대기'}"
+                       th:href="@{/rental/request-edit/{rentalId}(rentalId=${detail.rentalId})}">신청 수정</a>
+                    <form th:if="${detail.rentalStatus == '대기'}"
+                          th:action="@{/rental/borrower-list/delete}" method="post"
+                          onsubmit="return confirm('이 대여 신청을 취소할까요? 기록이 삭제 됩니다.');">
+                        <input type="hidden" name="rentalId" th:value="${detail.rentalId}">
+                        <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
+                    </form>
+                    <!--/* 이전에는 상세에 결제 버튼이 없었습니다. 승인 후에는 결제하기를 표시하고,
+                             인증 정보를 저장한 뒤 결과를 확인하지 못한 건에는 기존 주문의 결제 확인을 다시 보여줍니다.
+                             결제 금액이 최소 기준 미만이면 새 결제 대신 안내 문구를 표시합니다. */-->
+                    <th:block th:if="${detail.rentalStatus == '승인' and payment != null}">
+                        <!--/* 재확인 폼에는 토스 인증 값을 다시 넣지 않습니다. 서버가 해당 신청에 저장한 결제 키를 사용합니다. */-->
+                        <form th:if="${payment.checking}" method="post"
+                              th:action="@{/rental/payments/{id}/confirm(id=${detail.rentalId})}">
+                            <button type="submit" class="btn rental-small">결제 확인</button>
+                        </form>
+                        <button type="button" class="btn rental-small" id="payment-open"
+                                th:if="${!payment.checking and payment.payable}">결제하기</button>
+                        <p class="text-muted rental-payment-note" th:if="${!payment.payable}">카드 결제는 100원부터 가능합니다.</p>
+                    </th:block>
+                    <!--/* 승인(결제 대기) 상태: 신청 취소 */-->
+                    <form th:if="${detail.rentalStatus == '승인' or detail.rentalStatus == '대기시작'}"
+                          th:action="@{/rental/borrower-list/cancel}" method="post"
+                          onsubmit="return confirm('이 대여 신청을 취소할까요?');">
+                        <input type="hidden" name="rentalId" th:value="${detail.rentalId}">
+                        <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
+                    </form>
+                    <!-- 반납된 대여 건의 ID를 후기 작성 화면으로 전달합니다. -->
+                    <a class="btn rental-small" th:if="${detail.rentalStatus == '반납' and existingReviewId == null}"
+                       th:href="@{/reviews/page(rentalId=${detail.rentalId})}">후기 작성</a>
+                    <a class="btn rental-small" th:if="${existingReviewId != null}"
+                       th:href="@{/reviews/{id}(id=${existingReviewId})}">내 후기 보기</a>
+                </div>
             </div>
 
             <!--/* 결제창을 열기 전에 물품, 대여 기간, 금액을 확인하는 팝업을 추가했습니다.
                      확인 버튼은 checkout으로 POST하고, 서버는 화면 금액을 저장된 금액과 비교한 뒤 주문 정보를 돌려줍니다.
                      Thymeleaf가 POST 폼에 CSRF 토큰을 넣고, 결제 스크립트가 이 폼으로 결제를 준비합니다. */-->
-            <dialog id="payment-notice" class="card card-rounded container-sm" aria-labelledby="payment-notice-title"
+            <dialog id="payment-notice" class="card container-sm" aria-labelledby="payment-notice-title"
                     th:if="${detail.rentalStatus == '승인' and payment != null and !payment.checking and payment.payable}">
                 <!--/* data 속성으로 토스 인증 결과가 돌아올 성공·실패 주소와 주문에 표시할 제목을 넘깁니다. */-->
                 <form class="stack" method="post" th:action="@{/rental/payments/{id}/checkout(id=${detail.rentalId})}"
@@ -101,22 +143,22 @@
                     <!--/* 이 금액은 사용자가 확인한 값입니다. 실제 요청 금액은 서버가 저장한 금액으로 결정합니다. */-->
                     <input type="hidden" name="amount" th:value="${payment.amount}">
                     <p class="alert alert-error" role="alert" id="payment-notice-error" hidden></p>
-                    <div class="actions">
-                        <button type="button" class="btn btn-outline" id="payment-close">돌아가기</button>
-                        <button type="submit" class="btn">확인하고 결제창으로</button>
+                    <div class="actions rental-dialog-actions">
+                        <button type="button" class="btn btn-secondary rental-small" id="payment-close">돌아가기</button>
+                        <button type="submit" class="btn rental-small">확인하고 결제창으로</button>
                     </div>
                 </form>
             </dialog>
         </section>
 
-        <th:block th:if="${detail != null}"
-                  th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.lenderName}, '물품 소유자', ${detail.rentalStatus})}">
+        <th:block th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.lenderName}, '물품 소유자', ${detail.rentalStatus})}">
         </th:block>
+        </div>
 
         <section class="empty-state" th:if="${detail == null}">
             <strong>대여 신청을 찾을 수 없습니다.</strong>
             <p>목록에서 다시 선택해 주세요.</p>
-            <a class="btn btn-secondary" th:href="@{/rental/borrower-list}">목록으로</a>
+            <a class="btn btn-secondary rental-small" th:href="@{/rental/borrower-list}">목록으로</a>
         </section>
     </main>
 </div>

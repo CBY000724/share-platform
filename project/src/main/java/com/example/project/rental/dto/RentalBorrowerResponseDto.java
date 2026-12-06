@@ -17,6 +17,7 @@ public class RentalBorrowerResponseDto {
     private String lenderUsername; // member
     private String lenderName; // member
     private String itemTitle; // item
+    private String itemImageUrl; // item
     private LocalDateTime requestedAt;
     private LocalDateTime rentalStartDate;
     private LocalDateTime rentalEndDate;
@@ -55,6 +56,7 @@ public class RentalBorrowerResponseDto {
         this.lenderName=rental.getItem().getMember().getName();
         this.lenderUsername=rental.getItem().getMember().getUsername();
         this.itemTitle=rental.getItem().getTitle();
+        this.itemImageUrl=rental.getItem().getImageUrl();
         this.requestedAt=rental.getRequestedAt();
         this.rentalStartDate=rental.getRentalStartDate();
         this.rentalEndDate=rental.getRentalEndDate();

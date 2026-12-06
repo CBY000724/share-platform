@@ -66,7 +66,7 @@
     --color-danger-background: #fff1f2;
     --color-primary-background: #eaf0ff;
     --color-star: #d99a00;
-    --content-width: 1120px;
+    --content-width: 1280px;
     --space-unit: 8px;
     --space: calc(var(--space-unit) * 2);
     /* 카드·안내 박스는 거의 각진 직사각형으로 통일합니다. */

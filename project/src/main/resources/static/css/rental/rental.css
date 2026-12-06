@@ -2,34 +2,23 @@
  * common.css와 rental.css의 관계
  * - 대여 HTML은 common.css를 먼저, 이 파일을 나중에 불러옵니다.
  * - common.css는 전체 사이트의 기본 레이아웃, 색상 변수, 글꼴, 입력창과 버튼 모양을 정합니다.
- * - 이 파일은 대여 화면에만 필요한 카드·정보 칸·폼 배치를 추가합니다.
- * - common.css에 정의된 --color-*, --space-* 등의 공통 변수를 사용해 사이트 색상과 간격을 맞춥니다.
- * - 같은 요소에 규칙이 겹치면 선택자 우선순위가 높은 규칙이 적용됩니다. 우선순위가 같으면 나중에 불러온 rental.css 규칙이 적용됩니다.
- * - 공통 규칙을 바꾸지 않고 대여 화면만 조정하려면 이 파일에 대여 전용 클래스를 추가합니다.
+ * - 이 파일은 대여 화면에만 필요한 카드·정보 칸·필터·상세·채팅 배치를 추가합니다.
  */
 
 /* --------------------------------------------------------------------------
-   공통 대여 페이지용 클래스
+   공통 레이아웃 & 헤딩
    -------------------------------------------------------------------------- */
-
-/* 페이지 본문을 화면 중앙에 놓고, 좁은 화면용 변형은 폭을 줄입니다. */
-.rental-page {
+.page-shell {
     width: calc(100% - 32px);
     max-width: var(--content-width);
     margin: 40px auto;
 }
 
-.rental-page--narrow {
-    max-width: 760px;
-}
-
-/* 페이지 제목과 제목 위의 작은 분류 문구를 정리합니다. */
-.rental-heading {
+.page-heading {
     margin-bottom: 24px;
 }
 
-.rental-eyebrow,
-.rental-kicker {
+.card-kicker {
     margin-bottom: 8px;
     color: var(--color-muted);
     font-size: 13px;
@@ -37,82 +26,58 @@
     letter-spacing: .08em;
 }
 
-/* 보조 설명 문구와 개별 섹션의 간격을 지정합니다. */
-.rental-muted {
+.muted,
+.count-badge {
     color: var(--color-muted);
 }
 
-.rental-section {
+.list-section {
     margin: 32px 0;
 }
 
-/* 섹션 제목, 카드 상단, 버튼 영역의 가로 정렬을 설정합니다. */
-.rental-section-heading,
-.rental-card-top,
-.rental-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-/* 대여 정보 카드와 카드 안의 상세 정보 칸을 꾸밉니다. */
-.rental-card {
-    margin: 16px 0;
-    padding: 24px;
+/* --------------------------------------------------------------------------
+   카드 · 패널 · 정보 그리드 · 신청 내용
+   -------------------------------------------------------------------------- */
+.rental-card,
+.panel {
     border: 1px solid var(--color-border);
     background: var(--color-surface);
 }
 
-.rental-card-top {
+.panel {
+    margin: 16px 0;
+    padding: 24px;
+}
+
+.rental-card {
+    margin: 14px 0;
+    padding: 20px 24px;
+}
+
+.card-topline {
+    display: flex;
     align-items: flex-start;
-}
-
-.rental-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    justify-content: space-between;
     gap: 16px;
-    margin: 20px 0;
 }
 
-.rental-detail {
-    padding: 12px;
-    background: var(--color-background);
-}
-
-.rental-detail span,
-.rental-summary-label,
-.rental-message-label {
-    display: block;
-    color: var(--color-muted);
-    font-size: 14px;
-}
-
-.rental-detail strong {
-    display: block;
-    margin-top: 4px;
-}
-
-/* 신청 내용을 다른 정보와 구분해 보여줍니다. */
-.rental-message {
-    margin: 20px 0;
-    padding: 16px;
-    border-left: 3px solid var(--color-primary);
-    background: var(--color-primary-background);
-}
-
-.rental-message p {
-    margin: 8px 0 0;
-    white-space: pre-wrap;
-}
-
-/* 카드 하단 버튼을 왼쪽부터 배치하고, 버튼 크기와 개수를 표시합니다. */
-.rental-actions {
+.card-actions {
+    display: flex;
+    align-items: center;
     justify-content: flex-start;
     flex-wrap: wrap;
+    gap: var(--space-unit);
 }
 
-.rental-actions form {
+.card-action-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-unit);
+    margin-left: auto;
+}
+
+.card-actions form {
     margin: 0;
 }
 
@@ -122,105 +87,6 @@
     font-size: 14px;
 }
 
-.rental-count {
-    color: var(--color-muted);
-}
-
-/* 신청 대상 물품과 신청 폼의 입력 항목을 배치합니다. */
-.rental-summary {
-    margin-bottom: 24px;
-    padding: 20px;
-    border: 1px solid var(--color-border);
-    background: var(--color-background);
-}
-
-.rental-form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.rental-form label {
-    margin: 16px 0;
-}
-
-.rental-form-actions {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
-}
-
-/* --------------------------------------------------------------------------
-   현재 rental 템플릿에서 사용하는 클래스
-   -------------------------------------------------------------------------- */
-
-/* 페이지 본문 폭과 제목·목록 섹션의 간격을 설정합니다. */
-.page-shell {
-    width: calc(100% - 32px);
-    max-width: var(--content-width);
-    margin: 40px auto;
-}
-
-.narrow-shell {
-    max-width: 760px;
-}
-
-.page-heading {
-    margin-bottom: 24px;
-}
-
-.eyebrow,
-.card-kicker {
-    margin-bottom: 8px;
-    color: var(--color-muted);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: .08em;
-}
-
-.muted {
-    color: var(--color-muted);
-}
-
-.list-section {
-    margin: 32px 0;
-}
-
-/* 목록 섹션 제목, 카드 상단, 카드 버튼을 가로로 정렬합니다. */
-.section-heading,
-.card-topline,
-.card-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.card-topline {
-    align-items: flex-start;
-}
-
-.card-actions {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-}
-
-.card-actions form {
-    margin: 0;
-}
-
-/* 목록 카드와 상세 폼 패널의 바깥 모양을 설정합니다. */
-.rental-card,
-.panel {
-    margin: 16px 0;
-    padding: 24px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-}
-
-/* 신청자·날짜 같은 상세 정보를 반응형 칸으로 나눕니다. */
 .detail-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -246,7 +112,6 @@
     margin-top: 4px;
 }
 
-/* 신청 내용을 강조하는 박스와 그 안의 문장을 설정합니다. */
 .message-box {
     margin: 20px 0;
     padding: 16px;
@@ -259,29 +124,114 @@
     white-space: pre-wrap;
 }
 
-/* 목록 건수, 물품 요약, 폼 입력 배치를 설정합니다. */
-.count-badge {
+.status-pill {
+    display: inline-flex;
+    padding: 4px 8px;
+    border-radius: var(--control-radius);
+    background: var(--color-layout-background);
     color: var(--color-muted);
-}
-
-.item-summary {
-    margin-bottom: 24px;
-    padding: 20px;
-    border: 1px solid var(--color-border);
-    background: var(--color-background);
-}
-
-/* [추가] 신청/수정 화면 상단 물품 요약 안에 1일 대여료를 보조 문구로 표시합니다. */
-.item-summary-price {
-    margin: 8px 0 0;
-    color: var(--color-muted);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
 }
 
-/* [추가] 날짜 선택에 따라 실시간으로 계산된 예상 대여 금액을 눈에 띄게 보여주는 박스입니다. */
+/* 대여 목록 카드 내부 스타일 */
+.rental-card .card-topline {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.rental-card .card-topline h3 {
+    margin: 0;
+}
+
+.rental-card .card-topline h3 a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.rental-card .card-topline h3 a:hover {
+    color: var(--color-primary);
+}
+
+.rental-card .detail-grid--joined {
+    gap: 12px 24px;
+    margin: 14px 0;
+    background: transparent;
+}
+
+.rental-card .detail-grid--joined .detail {
+    padding: 0;
+    background: transparent;
+}
+
+.rental-card .message-box {
+    margin: 0 0 14px;
+    padding: 0;
+    border-left: 0;
+    background: transparent;
+}
+
+.rental-card .message-box p {
+    margin-top: 4px;
+}
+
+.rental-card .card-actions {
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   대여 신청 · 수정 폼 (borrowerRequest / borrowerRequestEdit)
+   -------------------------------------------------------------------------- */
+.rental-item-preview.rental-request-preview {
+    grid-template-columns: 120px minmax(0, 1fr);
+    margin: 0 0 20px;
+}
+
+.rental-request-preview .rental-item-preview-info {
+    padding: 12px 16px 12px 0;
+}
+
+.rental-request-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.rental-form {
+    gap: 20px;
+}
+
+.rental-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.rental-field label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.rental-field input,
+.rental-field textarea {
+    margin-top: 0;
+    font-weight: 400;
+}
+
+.rental-field textarea {
+    min-height: 140px;
+    line-height: 1.65;
+}
+
 .price-estimate-box {
-    margin: 0 0 16px;
+    margin: 0;
     padding: 16px 20px;
     border: 1px solid var(--color-border);
     border-left: 3px solid var(--color-primary);
@@ -300,28 +250,27 @@
     gap: 16px;
 }
 
-.rental-form label {
-    margin: 16px 0;
-}
-
 .form-actions {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
+    gap: var(--space-unit);
+    margin-top: 0;
 }
 
 .field-hint {
     display: block;
-    margin-top: 8px;
+    margin-top: 6px;
     color: var(--color-muted);
-    font-size: 14px;
+    font-size: 13px;
 }
 
-/* 예약 기간과 겹칠 때 날짜 입력란 아래에 안내를 표시합니다. */
+.rental-field .field-hint {
+    margin-top: 0;
+}
+
 #dateError {
-    margin: 0 0 16px;
+    margin: 0;
     padding: 12px 14px;
     border: 1px solid #fda4af;
     border-radius: var(--control-radius);
@@ -330,122 +279,391 @@
     font-size: 14px;
 }
 
-/* hidden 속성이 있을 때 다른 스타일에 덮여 표시되지 않도록 합니다. */
 #dateError[hidden],
 #reservedPeriods[hidden] {
     display: none !important;
 }
 
-/* 대여 상태를 작은 라벨로 보여줍니다. */
-.status-pill {
-    display: inline-flex;
-    padding: 4px 8px;
-    border-radius: var(--control-radius);
-    background: var(--color-layout-background);
-    color: var(--color-muted);
-    font-size: 12px;
-    font-weight: 600;
+/* --------------------------------------------------------------------------
+   대여 목록 필터 박스 (상태 탭 + 날짜별 검색)
+   -------------------------------------------------------------------------- */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 20px;
 }
 
-.status-waiting {
-    background: var(--color-layout-background);
-}
-
-/* 기존 템플릿 버튼 이름을 공통 버튼의 색상·크기에 맞춥니다. */
-.button,
-.button-primary,
-.button-secondary,
-.button-danger {
+.filter-tab {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 8px 16px;
-    border: 1px solid var(--color-primary);
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
     border-radius: var(--control-radius);
-    background: var(--color-primary);
-    color: #fff;
-    font: inherit;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.button-secondary {
+.filter-tab:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.filter-tab.active {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-surface);
+}
+
+.rental-filter-box {
+    margin: 16px 0 20px;
+}
+
+.rental-filter-box .status-filter {
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.status-count {
+    margin-left: auto;
+    align-self: center;
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.date-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0 0;
+}
+
+/* 기간 버튼 4개를 하나의 세그먼트 바로 묶습니다. */
+.period-btn-group {
+    display: inline-flex;
+    flex-wrap: nowrap;
+}
+
+.mypage-rental-content .period-btn-group .period-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    margin-left: -1px;
+    border: 1px solid var(--color-border);
+    border-radius: 0;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.mypage-rental-content .period-btn-group .period-btn:first-child {
+    margin-left: 0;
+    border-radius: var(--control-radius) 0 0 var(--control-radius);
+}
+
+.mypage-rental-content .period-btn-group .period-btn:last-child {
+    border-radius: 0 var(--control-radius) var(--control-radius) 0;
+}
+
+.mypage-rental-content .period-btn-group .period-btn:hover {
+    position: relative;
+    z-index: 1;
+    border-color: var(--color-primary);
     background: var(--color-surface);
     color: var(--color-primary);
 }
 
-.button-danger {
-    border-color: var(--color-danger);
-    background: var(--color-danger);
+.mypage-rental-content .period-btn-group .period-btn.active {
+    position: relative;
+    z-index: 2;
+    border-color: var(--color-primary);
+    background: var(--color-primary-background);
+    color: var(--color-primary);
+    font-weight: 600;
 }
 
-.button:hover,
-.button-primary:hover {
-    background: var(--color-primary-hover);
-    color: #fff;
+.date-range-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-unit);
 }
 
-/* 목록 화면의 정보 칸을 간격 없이 붙여서 표시합니다. */
-.detail-grid--joined {
-    gap: 0;
+/* common.css의 input width:100%, margin-top:8px만 덮어쓰기 */
+.mypage-rental-content .date-filter-form input[type="date"].date-filter-input {
+    width: auto;
+    min-height: 36px;
+    margin-top: 0;
+    padding: 6px 10px;
+    font-size: 13px;
 }
 
-.detail-grid--joined .detail:last-child {
-    border-right: 0;
+.date-filter-form .date-submit-btn {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 13px;
 }
 
-/* 상세 화면의 정보 칸을 한 줄에 하나씩 세로로 표시합니다. */
-.detail-grid--stacked {
-    grid-template-columns: 1fr;
-    gap: 0;
+.date-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--control-radius);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
 }
 
-/* 작은 화면에서는 입력 칸과 카드가 좁은 폭에 맞게 쌓입니다. */
-@media (max-width: 600px) {
-    .rental-page,
-    .page-shell {
-        margin: 24px auto;
-    }
-
-    .rental-card,
-    .panel {
-        padding: 16px;
-    }
-
-    .rental-card-top,
-    .rental-section-heading,
-    .card-topline,
-    .section-heading {
-        align-items: flex-start;
-    }
-
-    .rental-form-grid,
-    .form-grid {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .rental-form-actions > *,
-    .form-actions > * {
-        flex: 1;
-    }
+.date-reset-btn:hover {
+    border-color: var(--color-text);
+    color: var(--color-text);
 }
 
 /* --------------------------------------------------------------------------
-   거래 채팅 패널 (common.css 색상 변수만 재사용)
+   대여 신청 상세 화면 (borrowerDetail / lenderDetail)
    -------------------------------------------------------------------------- */
-.rental-chat-messages {
+.rental-detail-shell {
+    max-width: 800px;
+}
+
+.rental-detail-shell:has(.rental-detail-layout) {
+    max-width: var(--content-width);
+}
+
+.rental-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+.rental-detail-layout > .panel {
+    margin: 0;
+}
+
+.rental-detail-heading {
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.rental-detail-heading h1 {
+    margin: 0;
+}
+
+.rental-back-link {
+    align-self: flex-start;
+    color: var(--color-muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.rental-back-link:hover {
+    color: var(--color-primary);
+}
+
+.rental-detail-panel {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+    border-radius: var(--radius);
+}
+
+.rental-detail-topline {
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.rental-detail-section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.rental-item-preview {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--color-background);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.rental-item-preview:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+.rental-item-preview-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 14px 0;
+}
+
+.rental-item-preview-info > span {
+    font-size: 12px;
+}
+
+.rental-item-preview-info > strong {
+    font-size: 16px;
+}
+
+.rental-item-preview-arrow {
+    align-self: center;
+    padding-right: 18px;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.rental-item-thumbnail {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 92px;
+    object-fit: cover;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-layout-background);
+}
+
+.rental-item-no-photo {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+}
+
+.detail-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin: 20px 0;
+    background: transparent;
+}
+
+.detail-grid--two .detail {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.detail-grid--two .detail--full {
+    grid-column: 1 / -1;
+}
+
+.rental-detail-actions {
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.rental-detail-layout .rental-detail-actions {
+    margin-top: auto;
+}
+
+.rental-payment-note {
+    margin: 0;
+    font-size: 13px;
+}
+
+.rental-dialog-actions {
+    justify-content: flex-end;
+    gap: var(--space-unit);
+}
+
+/* --------------------------------------------------------------------------
+   거래 채팅 패널
+   -------------------------------------------------------------------------- */
+.rental-chat {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius);
+}
+
+.rental-chat-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.rental-chat-heading .rental-detail-section-title {
+    flex-shrink: 0;
+}
+
+.rental-chat .status-pill {
+    flex-shrink: 0;
+}
+
+.rental-chat-subtitle {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.rental-chat-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: 12px;
-    height: 320px;
+    min-height: 280px;
+    max-height: 440px;
     margin: 20px 0 16px;
     padding: 16px;
     overflow-y: auto;
     border: 1px solid var(--color-border);
+    border-radius: var(--control-radius);
     background: var(--color-background);
+}
+
+.rental-chat--disabled .rental-chat-messages {
+    margin-bottom: 0;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: var(--color-layout-background);
+}
+
+.rental-chat-disabled-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 300px;
+    padding: 16px;
+}
+
+.rental-chat-disabled-notice strong {
+    font-size: 15px;
+    color: var(--color-text);
+}
+
+.rental-chat-disabled-notice p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
 }
 
 .rental-chat-empty {
@@ -488,29 +706,34 @@
 .rental-chat-closed {
     margin: 0;
     padding: 12px 14px;
+    border-radius: var(--control-radius);
     background: var(--color-background);
-    font-size: 14px;
-}
-
-.rental-chat-label {
-    margin: 0 0 8px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .rental-chat-input-row {
     display: flex;
-    gap: 12px;
+    gap: 8px;
     align-items: stretch;
 }
 
 .rental-chat-input-row textarea {
     flex: 1;
-    min-height: 52px;
-    resize: vertical;
+    margin-top: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    resize: none;
 }
 
 .rental-chat-input-row .btn {
     flex-shrink: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
 }
 
 .rental-chat [hidden] {
@@ -518,36 +741,54 @@
 }
 
 /* --------------------------------------------------------------------------
-   대여 목록 상태별 필터 탭
+   반응형 (중간 · 작은 화면)
    -------------------------------------------------------------------------- */
-.status-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 16px 0 20px;
+@media (max-width: 960px) {
+    .rental-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-chat-messages {
+        height: 320px;
+    }
 }
 
-.filter-tab {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 14px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    color: var(--color-muted);
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
+@media (max-width: 600px) {
+    .page-shell {
+        margin: 24px auto;
+    }
 
-.filter-tab:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-}
+    .rental-card,
+    .panel {
+        padding: 16px;
+    }
 
-.filter-tab.active {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: #fff;
+    .card-topline {
+        align-items: flex-start;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions > * {
+        flex: 1;
+    }
+
+    .rental-item-preview {
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        gap: 12px;
+    }
+
+    .rental-item-preview.rental-request-preview {
+        grid-template-columns: 96px minmax(0, 1fr);
+    }
+
+    .rental-item-thumbnail {
+        min-height: 76px;
+    }
+
+    .detail-grid--two {
+        grid-template-columns: 1fr;
+    }
 }

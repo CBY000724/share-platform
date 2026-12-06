@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 
 // (신청 서비스) 대여 신청 저장/수정/취소 관련 서비스
 @Service
@@ -53,19 +55,23 @@ public class RentalRequestService {
         // itemId=request.getItemId();
         rentalValidator.validatorRentalPeriod(itemId,request);
 
+        // DB 저장 및 금액 계산을 위해 LocalDate → LocalDateTime 변환
+        LocalDateTime startDateTime = request.getRentalStartDate().atStartOfDay();
+        LocalDateTime endDateTime = request.getRentalEndDate().atTime(23, 59);
+
         // [추가] 신청 저장 전에 "1일 대여료 × 대여 일수"가 결제 가능한 금액(int) 범위 안인지 미리 검사합니다.
         // 만약 비정상적으로 긴 기간과 높은 금액이 곱해져 범위를 넘으면, 승인 시점이 아니라 신청 시점에 바로 안내합니다.
         RentalEntity.calculateTotalAmount(
                 item.getPrice(),
-                request.getRentalStartDate(),
-                request.getRentalEndDate()
+                startDateTime,
+                endDateTime
         );
 
         RentalEntity rentalEntity=new RentalEntity(
                 member,
                 item,
-                request.getRentalStartDate(),
-                request.getRentalEndDate(),
+                startDateTime,
+                endDateTime,
                 request.getRequestContent()
         );
 
@@ -104,16 +110,20 @@ public class RentalRequestService {
         Long itemId = rental.getItem().getId();
         rentalValidator.validatorRentalPeriod(itemId,request);
 
+        // DB 수정 및 금액 계산을 위해 LocalDate → LocalDateTime 변환
+        LocalDateTime startDateTime = request.getRentalStartDate().atStartOfDay();
+        LocalDateTime endDateTime = request.getRentalEndDate().atTime(23, 59);
+
         // [추가] 수정된 대여 기간으로도 "1일 대여료 × 대여 일수"가 결제 가능한 금액 범위 안인지 미리 검사합니다.
         RentalEntity.calculateTotalAmount(
                 rental.getItem().getPrice(),
-                request.getRentalStartDate(),
-                request.getRentalEndDate()
+                startDateTime,
+                endDateTime
         );
 
         rental.updateRequest(
-                request.getRentalStartDate(),
-                request.getRentalEndDate(),
+                startDateTime,
+                endDateTime,
                 request.getRequestContent()
         );
     }

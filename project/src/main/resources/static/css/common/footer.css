@@ -22,7 +22,7 @@
 
 .site-footer-inner {
     width: calc(100% - 32px);
-    max-width: 1120px;
+    max-width: var(--content-width, 1280px);
     margin: 0 auto;
 }
 
