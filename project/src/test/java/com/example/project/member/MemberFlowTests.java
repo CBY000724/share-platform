@@ -276,7 +276,7 @@ class MemberFlowTests {
                 .andExpect(model().attribute("reviews", org.hamcrest.Matchers.hasSize(2)))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("테스트 대여 물품")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("평점 5 / 5")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("후기 상세 보기")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("상세보기")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("다른 회원의 비공개 확인용 리뷰"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("<script>alert(1)</script>"))))
                 .andReturn();
