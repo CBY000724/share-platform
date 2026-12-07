@@ -155,7 +155,7 @@
                             <button class="btn btn-secondary rental-small" type="submit">대여불가</button>
                         </form>
                     </div>
-                    <!--/* 대여중 상태: 반납 */-->
+                    <!--/* 대여중 상태: 반납 / 관리자 문의 */-->
                     <div class="card-action-group" th:if="${rental.rentalStatus == '대여중'}">
                         <form
                               th:action="@{/rental/lender-pending/approved/return-rental}"
@@ -164,6 +164,9 @@
                             <input type="hidden" name="rentalId" th:value="${rental.rentalId}">
                             <button class="btn btn-danger rental-small" type="submit">반납</button>
                         </form>
+                        <button type="button"
+                                class="btn btn-secondary rental-small"
+                                onclick="document.getElementById('admin-inquiry-modal').showModal()">관리자 문의</button>
                     </div>
                 </div>
             </article>
@@ -175,6 +178,17 @@
 
 <!-- 2. 프로필 사진 모달만 JS를 사용합니다. 목록·상태 변경은 링크와 POST 폼으로 처리합니다. -->
 <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
+<dialog id="admin-inquiry-modal" class="card container-sm" aria-labelledby="admin-inquiry-title">
+    <div class="stack">
+        <h2 id="admin-inquiry-title">관리자 문의</h2>
+        <p>미반납이나 물품 파손 등 대여 중 문제가 발생한 경우 아래 관리자 이메일로 문의해 주세요.</p>
+        <p><strong>qwer1234@naver.com</strong></p>
+        <div class="actions rental-dialog-actions">
+            <button type="button" class="btn btn-secondary rental-small"
+                    onclick="document.getElementById('admin-inquiry-modal').close()">닫기</button>
+        </div>
+    </div>
+</dialog>
 <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
 <!--  전체/1개월/3개월/6개월 기간별 조회 JS  -->
 <script th:src="@{/js/rental/date-filter.js}" defer></script>

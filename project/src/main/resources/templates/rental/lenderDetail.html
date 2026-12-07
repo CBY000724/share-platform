@@ -85,7 +85,7 @@
                         <input type="hidden" name="rentalId" th:value="${detail.rentalId}">
                         <button class="btn btn-secondary rental-small" type="submit">대여불가</button>
                     </form>
-                    <!--/* 대여중 상태: 반납 */-->
+                    <!--/* 대여중 상태: 반납 / 관리자 문의 */-->
                     <form th:if="${detail.rentalStatus == '대여중'}"
                           th:action="@{/rental/lender-pending/approved/return-rental}"
                           method="post"
@@ -93,8 +93,25 @@
                         <input type="hidden" name="rentalId" th:value="${detail.rentalId}">
                         <button class="btn btn-danger rental-small" type="submit">반납</button>
                     </form>
+                    <button th:if="${detail.rentalStatus == '대여중'}"
+                            type="button"
+                            class="btn btn-secondary rental-small"
+                            onclick="document.getElementById('admin-inquiry-modal').showModal()">관리자 문의</button>
                 </div>
             </div>
+
+            <dialog id="admin-inquiry-modal" class="card container-sm" aria-labelledby="admin-inquiry-title"
+                    th:if="${detail.rentalStatus == '대여중'}">
+                <div class="stack">
+                    <h2 id="admin-inquiry-title">관리자 문의</h2>
+                    <p>미반납이나 물품 파손 등 대여 중 문제가 발생한 경우 아래 관리자 이메일로 문의해 주세요.</p>
+                    <p><strong>qwer1234@naver.com</strong></p>
+                    <div class="actions rental-dialog-actions">
+                        <button type="button" class="btn btn-secondary rental-small"
+                                onclick="document.getElementById('admin-inquiry-modal').close()">닫기</button>
+                    </div>
+                </div>
+            </dialog>
         </section>
 
         <th:block th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.borrowerName}, '대여자', ${detail.rentalStatus})}">
