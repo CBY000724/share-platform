@@ -37,20 +37,19 @@ public class RentalChatMessageEntity {
     @Column(nullable = false, length = MAX_CONTENT_LENGTH)
     private String content;
 
-    // 메시지 전송 시각 컬럼 (DB 컬럼명 created_at, null 금지, 저장 후 수정 불가)
+    // 메시지 전송 시각 (DB 컬럼명 message_created_at, 저장 후 수정 불가)
     @Column(name = "message_created_at", nullable = false, updatable = false)
     private LocalDateTime messageCreatedAt;
-    // DB에 INSERT(저장)되기 바로 직전에 JPA가 자동으로 실행
+
+    // DB INSERT 직전에 전송 시각이 비어 있으면 현재 시각 자동 입력
     @PrePersist
     protected void onMessageCreate() {
-        // 전송 시각이 비어 있으면 현재 시각을 자동으로 채움
         if (this.messageCreatedAt == null) {
             this.messageCreatedAt = LocalDateTime.now();
         }
     }
 
-    // 새 메시지를 만들 때 필요한 3가지 값(대여, 보낸 사람, 내용)을 받아 객체 생성
-    // DTO > Entity
+    // 새 메시지 생성용 생성자 (대여, 보낸 회원, 내용)
     public RentalChatMessageEntity(RentalEntity rental, MemberEntity sender, String content) {
         this.rental = rental;
         this.sender = sender;

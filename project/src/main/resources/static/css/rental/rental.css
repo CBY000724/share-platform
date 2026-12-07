@@ -749,6 +749,7 @@
     }
 
     .rental-chat-messages {
+        flex: none;
         height: 320px;
     }
 }
