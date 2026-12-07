@@ -34,17 +34,18 @@ public class RentalChatService {
     private final RentalChatMessageRepository chatMessageRepository;
 
     // ============================================
-    // getMessage/sendMessage 에서 사용하는 공통 메서드
+    // 조회/전송 공통 메서드
 
-    // 대여 건 조회 + 이 대여의 소유자 또는 대여자 본인인지 권한 확인 (제3자는 403 차단)
+    // 대여 건 조회 + 로그인 회원이 이 대여의 소유자 또는 대여자인지 확인 (제3자는 403 차단)
     private RentalEntity getRentalAndCheckParticipant(Long rentalId, String username) {
-        RentalEntity rentalEntity = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"대여 신청을 찾을 수 없습니다."));
+        // 대여, 대여자, 물품, 소유자를 SQL 1번으로 같이 조회 (폴링 시 콘솔 SQL 출력 최소화)
+        RentalEntity rentalEntity = rentalRepository.findByIdWithParticipants(rentalId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "대여 신청을 찾을 수 없습니다."));
 
         String borrowerUsername = rentalEntity.getMember().getUsername();
         String lenderUsername = rentalEntity.getItem().getMember().getUsername();
 
-        // 이 대여신청의 대여자도, 소유자도 아니면 접근 불가(403)
+        // 대여자도, 소유자도 아니면 접근 불가
         if (!borrowerUsername.equals(username) && !lenderUsername.equals(username)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "해당 대여의 소유자 또는 대여자만 채팅할 수 있습니다.");
         }
@@ -52,17 +53,17 @@ public class RentalChatService {
         return rentalEntity;
     }
 
-    // 채팅방 자체가 열리는 상태인지 확인 (승인 이후 상태만 조회 가능, 대기/대여불가는 불가)
+    // 채팅방 자체가 열리는 상태인지 확인 (승인 이후 상태만 가능, 대기/대여불가는 불가)
     private boolean isChatOpened(String status) {
         return "승인".equals(status) || "대여중".equals(status) || "반납".equals(status) || "취소".equals(status);
     }
 
-    // 새 메시지를 보낼 수 있는 상태인지 확인 (승인, 대여중만 가능 / 반납, 취소는 전송 불가)
+    // 새 메시지를 보낼 수 있는 상태인지 확인 (승인, 대여중만 가능 / 반납, 취소는 읽기 전용)
     private boolean isChatWritable(String status) {
         return "승인".equals(status) || "대여중".equals(status);
     }
 
-    // 메시지 Entity 1개 -> 응답 DTO 1개로 변환하는 도우미 메서드
+    // 메시지 Entity 1개 -> 화면용 응답 DTO 1개로 변환
     private RentalChatMessageResponseDto toMessageDto(
             RentalChatMessageEntity entity,
             String loginUsername,
@@ -85,45 +86,37 @@ public class RentalChatService {
 
     // ============================================
 
-    // 1. 채팅 메시지 조회 (GET /api/rental/{rentalId}/chat/messages)
+    // 1. 채팅 메시지 전체 조회 (GET /api/rental/{rentalId}/chat/messages)
     @Transactional(readOnly = true)
-    public RentalChatRoomResponseDto getMessage(Long rentalId, String username, Long afterId) {
+    public RentalChatRoomResponseDto getMessages(Long rentalId, String username) {
 
-        // 1) 대여 건을 찾고, 로그인한 사람이 이 대여의 소유자 또는 대여자인지 검사
+        // 1) 대여 건 조회 + 소유자/대여자 권한 검사
         RentalEntity rentalEntity = getRentalAndCheckParticipant(rentalId, username);
 
-        // 2) 아직 승인된 적 없는 상태("대기", "대여불가")면 채팅방 접근 차단
+        // 2) 아직 승인된 적 없는 상태("대기", "대여불가")면 차단
         String status = rentalEntity.getRentalStatus();
         if (!isChatOpened(status)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "승인된 대여 건만 채팅을 이용할 수 있습니다.");
         }
 
-        // 3) 메시지 목록 조회
-        //    - afterId가 null이면(처음 열 때): 지금까지의 전체 메시지 조회
-        //    - afterId가 있으면(1초 폴링 때): 그 번호 이후에 새로 온 메시지만 조회
-        List<RentalChatMessageEntity> entityList;
-        if (afterId == null) {
-            entityList = chatMessageRepository.findByRentalIdWithSender(rentalId);
-        } else {
-            entityList = chatMessageRepository.findByRentalIdAfterIdWithSender(rentalId, afterId);
-        }
+        // 3) 이 대여 건의 채팅 메시지 전체를 오래된 순으로 조회
+        List<RentalChatMessageEntity> entityList = chatMessageRepository.findByRentalIdWithSender(rentalId);
 
-        // 4) DB에서 꺼낸 Entity 목록을 화면(JSON)용 DTO 목록으로 하나씩 변환 (Entity -> DTO)
+        // 4) Entity 목록 -> 화면(JSON)용 DTO 목록으로 변환
         String lenderUsername = rentalEntity.getItem().getMember().getUsername();
         List<RentalChatMessageResponseDto> messageDtos = new ArrayList<>();
         for (RentalChatMessageEntity entity : entityList) {
             messageDtos.add(toMessageDto(entity, username, lenderUsername));
         }
 
-        // 5) 대화 상대방 이름·역할 결정
-        //    - 지금 로그인한 사람이 소유자라면 상대방은 대여자 / 대여자라면 상대방은 소유자
+        // 5) 대화 상대방 이름·역할 계산 (내가 소유자면 상대는 대여자, 내가 대여자면 상대는 소유자)
         boolean isLender = lenderUsername.equals(username);
         String counterpartName = isLender
                 ? rentalEntity.getMember().getName()
                 : rentalEntity.getItem().getMember().getName();
         String counterpartRole = isLender ? "대여자" : "물품 소유자";
 
-        // 6) 지금 전송 가능한 상태("승인" 또는 "대여중")인지 계산해서 채팅방 상자 DTO로 묶어 반환
+        // 6) 현재 전송 가능 여부("승인", "대여중")와 메시지 목록을 묶어서 반환
         boolean canSend = isChatWritable(status);
         return new RentalChatRoomResponseDto(
                 rentalEntity.getId(),
@@ -137,12 +130,12 @@ public class RentalChatService {
 
     // 2. 채팅 메시지 전송/저장 (POST /api/rental/{rentalId}/chat/messages)
     @Transactional
-    public RentalChatMessageResponseDto sendMessage(Long rentalId,String username, String content) {
+    public RentalChatMessageResponseDto sendMessage(Long rentalId, String username, String content) {
 
-        // 1) 대여 건을 찾고, 로그인한 사람이 소유자 또는 대여자인지 검사
+        // 1) 대여 건 조회 + 소유자/대여자 권한 검사
         RentalEntity rentalEntity = getRentalAndCheckParticipant(rentalId, username);
 
-        // 2) 대여 상태 검사: "승인", "대여중"일 때만 전송 허용! (반납·취소·대기 등은 409 오류)
+        // 2) 대여 상태 검사: "승인", "대여중"만 전송 허용 (반납·취소·대기는 409)
         String status = rentalEntity.getRentalStatus();
         if (!isChatWritable(status)) {
             if ("반납".equals(status)) {
@@ -154,7 +147,7 @@ public class RentalChatService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "승인된 대여 건에서만 채팅을 보낼 수 있습니다.");
         }
 
-        // 3) 메시지 본문 검사: null이면 빈 문자열로 바꾸고, 앞뒤 공백 제거(trim)
+        // 3) 메시지 내용 검사 (null 방지 + 앞뒤 공백 제거 + 빈 값/1000자 초과 차단)
         if (content == null) {
             content = "";
         } else {
@@ -167,15 +160,15 @@ public class RentalChatService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "메시지는 1000자 이내로 입력해 주세요.");
         }
 
-        // 4) 보낸 사람 회원 조회
+        // 4) 보낸 회원 조회
         MemberEntity sender = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "회원 정보를 찾을 수 없습니다."));
 
-        // 5) Entity 생성(DTO -> Entity) 후 DB에 저장
+        // 5) Entity 생성 후 DB 저장
         RentalChatMessageEntity message = new RentalChatMessageEntity(rentalEntity, sender, content);
         RentalChatMessageEntity saved = chatMessageRepository.save(message);
 
-        // 6) 방금 저장된 말풍선 1개를 응답 DTO로 변환해 반환
+        // 6) 저장된 메시지 1개를 응답 DTO로 변환해서 반환
         String lenderUsername = rentalEntity.getItem().getMember().getUsername();
         return toMessageDto(saved, username, lenderUsername);
     }
