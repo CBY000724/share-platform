@@ -50,6 +50,12 @@
 .site-header .site-header-menu a { font-size: 14px; text-decoration: none; white-space: nowrap; }
 .site-header .site-header-menu a:not(.site-header-signup) { color: var(--color-text); }
 .site-header .site-header-menu a:not(.site-header-signup):hover { color: var(--color-primary); }
+.site-header .site-header-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--color-border);
+    flex-shrink: 0;
+}
 .site-header .site-header-nickname {
     max-width: 112px;
     overflow: hidden;
@@ -71,4 +77,4 @@
     font-weight: 400;
     cursor: pointer;
 }
-.site-header .site-header-logout:hover { color: var(--color-primary); }
+.site-header .site-header-logout:hover { color: var(--color-danger); }

@@ -5,11 +5,9 @@ body.mypage-screen {
     color: #333333;
     font-size: 14px;
 }
-/* 전체 폭은 유지하고 왼쪽 사이드바와 오른쪽 본문을 나눕니다. */
+/* 공통 container(--content-width) 폭을 그대로 사용해 헤더와 좌우 라인을 맞춥니다. */
 .mypage {
     color: var(--color-text);
-    width: 70%;
-    max-width: none;
 }
 /* 카드 테두리와 모서리는 공통 기준을 사용합니다. */
 .mypage .card {

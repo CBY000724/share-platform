@@ -33,10 +33,6 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
     @Query("SELECT r FROM RentalEntity r JOIN FETCH r.member JOIN FETCH r.item ORDER BY r.id DESC")
     List<RentalEntity> findAllForAdmin();
 
-    // 대여하는 회원의 대기 신청 목록 조회 (승인 전/후)
-    List<RentalEntity> findByMember_IdAndRentalStatus(Long memberId, String rentalStatus);
-    List<RentalEntity> findByMember_IdAndRentalStatusIn(Long memberId, List<String> rentalStatus);
-
     // 특정 회원이 등록한 특정 물품들의 대기 신청 목록 조회 (승인 전/후)
     List<RentalEntity> findByItem_Member_IdAndRentalStatus(Long memberId,String rentalStatus);
     List<RentalEntity> findByItem_Member_IdAndRentalStatusIn(Long memberId, List<String> rentalStatus);
@@ -51,10 +47,11 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
 
     // 서버에 저장되기 전 같은 물품의 기존 대여 기록 중에서 새로 신청한 기간과 겹치는 기록을 찾음
     // 기존 시작일이 새 종료일보다 이전이거나 같고, 기존 종료일이 새 시작일보다 이후이거나 같음
-//    List<RentalEntity>
-//    findByItem_IdAndRentalStatusAndRentalStartDateLessThanEqualAndRentalEndDateGreaterThanEqual(
-//            Long item_id, String rentalStatus,
-//            LocalDateTime rentalStartDate, LocalDateTime rentalEndDate);
+    /*
+     * JPA문
+     * List<RentalEntity>findByItem_IdAndRentalStatusAndRentalStartDateLessThanEqualAndRentalEndDateGreaterThanEqual(
+     *      Long item_id, String rentalStatus,LocalDateTime rentalStartDate, LocalDateTime rentalEndDate);
+    */
     // 메서드명이 길 때 @Query 사용해서 직접 SQL문을 작성
     @Query("""
         SELECT r FROM RentalEntity r
@@ -65,6 +62,44 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
     """)
     List<RentalEntity> findOverlappingRentals(
             @Param("itemId") Long itemId,
+            @Param("statuses") List<String> statuses,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate
+    );
+
+    // 대여하는 회원의 대기 신청 목록 조회 (상태/날짜 필터 가능)
+    // 상태/날짜 걸러서 보여주기,날짜가 null일 때는 전체 목록 조회 (+ 달력값 유지)
+    // 기존 메서드 2개 삭제 (findByMember_IdAndRentalStatus, findByMember_IdAndRentalStatusIn)
+    /*
+    AND (:startDate IS NULL OR r.requestedAt >= :startDate)
+    AND (:endDate IS NULL OR r.requestedAt < :endDate)
+    시작일·종료일이 null이면 통과(전체 조회), 값이 있으면 해당 기간(시작일 00:00 이상 ~ 종료일 다음날 00:00 미만)만 필터링
+    */
+    @Query("""
+        SELECT r FROM RentalEntity r
+        WHERE r.member.id=:memberId
+        AND r.rentalStatus IN :statuses
+        AND (:startDate IS NULL OR r.requestedAt >= :startDate)
+        AND (:endDate IS NULL OR r.requestedAt < :endDate)
+        ORDER BY r.requestedAt DESC
+    """)
+    List<RentalEntity> findBorrowerRentals(
+            @Param("memberId") Long memberId,
+            @Param("statuses") List<String> statuses,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate
+    );
+
+    @Query("""
+        SELECT r FROM RentalEntity r
+        WHERE r.item.member.id=:memberId
+        AND r.rentalStatus IN :statuses
+        AND (:startDate IS NULL OR r.requestedAt >= :startDate)
+        AND (:endDate IS NULL OR r.requestedAt < :endDate)
+        ORDER BY r.requestedAt DESC
+    """)
+    List<RentalEntity> findLenderRentals(
+            @Param("memberId") Long memberId,
             @Param("statuses") List<String> statuses,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate

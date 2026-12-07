@@ -19,20 +19,27 @@
         <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'favorites')}"></aside>
         <section class="my-items-content" id="favorites" aria-labelledby="favorites-title">
             <div class="my-items-heading">
-                <h1 id="favorites-title">찜 목록</h1>
+                <h1 id="favorites-title">찜한 물품</h1>
             </div>
-            <div class="my-items-count">
-                <h2>찜한 물품</h2>
-                <span class="text-muted" th:text="|${#lists.size(items)}개|">0개</span>
+            <div class="my-items-toolbar">
+                <nav class="my-items-categories" aria-label="찜한 물품 카테고리">
+                    <a class="btn btn-outline" th:href="@{/member/me/favorites}"
+                       th:attr="aria-current=${selectedCategoryId == null ? 'page' : null}">전체</a>
+                    <a class="btn btn-outline" th:each="category : ${categories}"
+                       th:href="@{/member/me/favorites(categoryId=${category.id})}"
+                       th:attr="aria-current=${selectedCategoryId == category.id ? 'page' : null}"
+                       th:text="${category.name}">카테고리</a>
+                </nav>
+                <div class="my-items-toolbar-actions">
+                    <span class="my-items-category-count text-muted">
+                        <th:block th:if="${selectedCategoryId == null}">전체</th:block>
+                        <th:block th:each="category : ${categories}"
+                                  th:if="${selectedCategoryId == category.id}"
+                                  th:text="${category.name}"></th:block>
+                        <span th:text="|${#lists.size(items)}개|">0개</span>
+                    </span>
+                </div>
             </div>
-            <nav class="my-items-categories" aria-label="찜한 물품 카테고리">
-                <a class="btn btn-outline" th:href="@{/member/me/favorites}"
-                   th:attr="aria-current=${selectedCategoryId == null ? 'page' : null}">전체</a>
-                <a class="btn btn-outline" th:each="category : ${categories}"
-                   th:href="@{/member/me/favorites(categoryId=${category.id})}"
-                   th:attr="aria-current=${selectedCategoryId == category.id ? 'page' : null}"
-                   th:text="${category.name}">카테고리</a>
-            </nav>
             <p id="favorites-empty" class="empty-state" th:if="${#lists.isEmpty(items)}"
                th:text="${selectedCategoryId == null ? '아직 찜한 물품이 없습니다.' : '이 카테고리에 찜한 물품이 없습니다.'}"></p>
             <div class="my-items-grid">

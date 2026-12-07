@@ -11,49 +11,51 @@
 </head>
 <body class="footer-layout">
 <header th:replace="~{fragments/header :: header}"></header>
-<main class="container stack review-form-page" th:classappend="${reviewId != null} ? 'review-edit-page' : ''">
-    <h1 th:if="${reviewId != null}" class="review-form-title">후기 수정하기</h1>
-    <div class="card card-rounded stack">
-        <h1 th:if="${reviewId == null}" class="review-form-title text-center">후기 작성하기</h1>
-        <div th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></div>
+<main class="container review-page review-form-page">
+    <div class="stack review-section">
+        <header class="stack review-heading">
+            <a class="review-back-link"
+               th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
+               th:text="${reviewId != null ? '← 후기 상세로 돌아가기' : '← 대여 상세로 돌아가기'}">← 후기 상세로 돌아가기</a>
+            <h1 th:text="${reviewId != null ? '후기 수정' : '후기 작성'}">후기 작성</h1>
+        </header>
 
-        <form class="stack" method="post"
-              th:action="${reviewId != null} ? @{/reviews/{id}/edit(id=${reviewId})} : @{/reviews}">
-            <input th:if="${reviewId == null}" type="hidden" name="rentalId" th:value="${rentalId}">
+        <p th:if="${error != null}" th:text="${error}" class="alert alert-error" role="alert"></p>
 
-            <div class="review-field" th:if="${itemTitle != null}">
-                <th:block th:if="${reviewId == null}">
-                    <label for="review-item-title">물품명</label>
-                    <input id="review-item-title" type="text" th:value="${itemTitle}" readonly>
-                </th:block>
-                <th:block th:if="${reviewId != null}">
-                    <strong>물품명</strong>
-                    <span th:text="${itemTitle}">물품명</span>
-                </th:block>
+        <section class="card stack review-form-card">
+            <div class="review-form-item" th:if="${itemTitle != null}">
+                <span class="text-muted">대여 물품</span>
+                <strong th:text="${itemTitle}">물품명</strong>
             </div>
 
-            <div class="review-field">
-                <label for="rating">평점</label>
-                <select id="rating" name="rating" required>
-                    <option value="" disabled th:selected="${rating == null or rating < 1 or rating > 5}">평점을 선택하세요 (1 ~ 5점)</option>
-                    <option th:each="score : ${#numbers.sequence(5, 1, -1)}" th:value="${score}"
-                            th:selected="${score == rating}"
-                            th:text="${'★'.repeat(score) + '☆'.repeat(5 - score) + ' (' + score + '점)'}">5점</option>
-                </select>
-            </div>
+            <form class="stack review-form" method="post"
+                  th:action="${reviewId != null} ? @{/reviews/{id}/edit(id=${reviewId})} : @{/reviews}">
+                <input th:if="${reviewId == null}" type="hidden" name="rentalId" th:value="${rentalId}">
 
-            <div class="review-field">
-                <label for="content">후기 내용</label>
-                <textarea id="content" name="content" th:text="${content}"
-                          placeholder="물품 상태와 실제 사용 경험을 남겨주세요." required></textarea>
-            </div>
+                <div class="review-field">
+                    <label for="rating">평점</label>
+                    <select id="rating" name="rating" required>
+                        <option value="" disabled th:selected="${rating == null or rating < 1 or rating > 5}">평점을 선택하세요 (1 ~ 5점)</option>
+                        <option th:each="score : ${#numbers.sequence(5, 1, -1)}" th:value="${score}"
+                                th:selected="${score == rating}"
+                                th:text="${'★'.repeat(score) + '☆'.repeat(5 - score) + ' (' + score + '점)'}">5점</option>
+                    </select>
+                </div>
 
-            <div class="actions review-form-actions">
-                <a th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
-                   class="btn btn-outline">취소</a>
-                <button type="submit" class="btn" th:text="${reviewId != null ? '후기 수정' : '후기 등록'}">후기 등록</button>
-            </div>
-        </form>
+                <div class="review-field">
+                    <label for="content">후기 내용</label>
+                    <textarea id="content" name="content" th:text="${content}"
+                              placeholder="물품 상태와 실제 사용 경험을 남겨주세요." required></textarea>
+                </div>
+
+                <div class="actions review-form-actions">
+                    <a th:href="${reviewId != null} ? @{/reviews/{id}(id=${reviewId})} : @{/rental/borrower-list/detail(rentalId=${rentalId})}"
+                       class="btn btn-secondary review-action-btn">취소</a>
+                    <button type="submit" class="btn review-action-btn"
+                            th:text="${reviewId != null ? '후기 수정' : '후기 등록'}">후기 등록</button>
+                </div>
+            </form>
+        </section>
     </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>

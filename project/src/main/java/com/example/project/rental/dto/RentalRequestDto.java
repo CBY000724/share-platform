@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Getter // 입력된 데이터 조회
 @Setter // HTML에서 전달된 데이터를 DTO에 담음
@@ -16,8 +16,9 @@ public class RentalRequestDto {
     private Long rentalId;
     private String itemTitle;
 
-    private LocalDateTime rentalStartDate;
-    private LocalDateTime rentalEndDate;
+    // 사용자가 입력할 때 date까지만 입력함
+    private LocalDate rentalStartDate;
+    private LocalDate rentalEndDate;
     private String requestContent;
     // 대여 시작,종료,내용
     // DB에 저장할 데이터라면 Entity로 변환하는 과정이 필요
@@ -28,8 +29,8 @@ public class RentalRequestDto {
         this.itemTitle=rental.getItem().getTitle();
         this.rentalId=rental.getId();
 
-        this.rentalStartDate=rental.getRentalStartDate();
-        this.rentalEndDate=rental.getRentalEndDate();
+        this.rentalStartDate=rental.getRentalStartDate().toLocalDate();
+        this.rentalEndDate=rental.getRentalEndDate().toLocalDate();
         this.requestContent=rental.getRequestContent();
     }
 

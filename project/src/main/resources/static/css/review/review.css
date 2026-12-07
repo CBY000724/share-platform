@@ -1,149 +1,350 @@
 /* 후기 화면의 배치만 조정합니다. 카드, 입력창, 색상과 글꼴은 공통 클래스를 사용합니다. */
 .review-section {
     min-width: 0;
-    gap: calc(var(--space) * 1.5);
+    gap: 20px;
+}
+
+.review-detail-page .review-section,
+.review-form-page .review-section {
+    width: 100%;
+    max-width: 800px;
+    margin-inline: auto;
 }
 
 .review-heading {
     gap: var(--space-unit);
 }
 
-.review-heading > a {
+.review-back-link {
     align-self: flex-start;
+    color: var(--color-muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.review-back-link:hover {
+    color: var(--color-primary);
 }
 
 .review-heading-row {
     justify-content: space-between;
+    align-items: baseline;
 }
 
-/* 내 후기 목록만 다른 마이페이지 목록과 같은 제목·전체 건수 배치를 사용합니다. */
-.mypage .review-heading-my { gap: 32px; }
-.review-my-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-.review-my-count h2 { margin: 0; }
+/* 내 후기 목록 제목 옆에 전체 건수를 대여 목록과 같은 줄로 표시합니다. */
+.mypage .review-heading-row-my {
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 10px;
+}
 
 .review-heading h1,
 .review-heading p,
-.review-content,
-.review-form-title,
-.review-card-divider {
+.review-content {
     margin: 0;
 }
 
 .review-list-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space) calc(var(--space) * 2);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 24px;
 }
 
-.review-list-card .review-score,
-.review-card-divider {
-    grid-column: 1 / -1;
+.review-my-card,
+.mypage .stack > .card.review-my-card {
+    grid-template-columns: 148px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.review-list-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-layout-background);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.review-list-thumb img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.review-my-card .review-card-main {
+    justify-content: center;
+    padding: 16px 20px;
+}
+
+.review-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.review-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
 }
 
 .review-score {
-    flex-wrap: wrap;
-    column-gap: var(--space);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.review-rating-num {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.review-period {
+    font-size: 13px;
 }
 
 .review-card-body {
-    gap: var(--space-unit);
+    gap: 6px;
+    min-width: 0;
+}
+
+.review-card-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+}
+
+.review-card-bottom .review-content {
+    flex: 1 1 auto;
     min-width: 0;
 }
 
 .review-author {
-    column-gap: var(--space);
+    align-items: baseline;
+    column-gap: var(--space-unit);
     row-gap: var(--space-unit);
+    font-size: 15px;
 }
 
-.review-author-own {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+.review-item-title-link {
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.review-item-title-link:hover {
+    color: var(--color-primary);
 }
 
 .review-content {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.65;
     white-space: pre-wrap;
 }
 
+.review-page .review-detail-link,
+.review-page .review-action-btn {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
 .review-detail-card {
-    width: 100%;
-    max-width: 800px;
-    margin-inline: auto;
-    gap: calc(var(--space) * 1.5);
+    gap: 20px;
+    padding: 24px;
 }
 
 .review-item-preview {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space);
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 16px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--color-background);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.review-item-preview:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+.review-item-preview-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 14px 0;
+}
+
+.review-item-preview-info > span {
+    font-size: 12px;
+}
+
+.review-item-preview-info > strong {
+    font-size: 16px;
+}
+
+.review-item-preview-arrow {
+    align-self: center;
+    padding-right: 18px;
+    font-size: 20px;
+    line-height: 1;
 }
 
 .review-item-thumbnail {
-    width: clamp(72px, 20vw, 144px);
-    aspect-ratio: 8 / 5;
-    height: auto;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 92px;
     object-fit: cover;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-layout-background);
 }
 
 .review-item-no-photo {
     display: grid;
     place-items: center;
+    font-size: 12px;
 }
 
-.review-form-page {
-    max-width: 720px;
+.review-detail-card .review-card-main {
+    gap: 12px;
 }
 
-.review-edit-page {
-    max-width: 880px;
+.review-list-card:not(.review-my-card) .review-content {
+    margin-top: 4px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-primary-background);
 }
 
-.review-form-page .review-field label {
+.review-detail-card .review-content {
+    margin-top: 6px;
+    padding: 16px;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-primary-background);
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.review-detail-actions {
+    justify-content: flex-end;
+    gap: var(--space-unit);
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.review-detail-actions form {
     margin: 0;
 }
 
+.review-form-page .alert {
+    margin: 0;
+}
+
+.review-form-card {
+    gap: 20px;
+    padding: 24px;
+}
+
+.review-form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-background);
+}
+
+.review-form-item > span {
+    font-size: 12px;
+}
+
+.review-form-item > strong {
+    color: var(--color-text);
+    font-size: 16px;
+}
+
+.review-form {
+    gap: 20px;
+}
+
+.review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.review-field label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.review-field select,
+.review-field textarea {
+    margin-top: 0;
+}
+
+.review-field textarea {
+    min-height: 180px;
+    line-height: 1.65;
+}
+
 .review-form-actions {
-    justify-content: center;
-    margin-top: var(--space-unit);
-}
-
-.review-edit-page .review-form-actions {
     justify-content: flex-end;
-}
-
-@media (min-width: 640px) {
-    .review-edit-page .review-field {
-        display: grid;
-        grid-template-columns: 7rem minmax(0, 1fr);
-        align-items: start;
-        gap: var(--space);
-    }
-
-    .review-edit-page .review-field > label {
-        padding-top: var(--space-unit);
-    }
-
-    .review-edit-page .review-field > select,
-    .review-edit-page .review-field > textarea {
-        margin-top: 0;
-    }
-
-    .review-edit-page .review-field > select {
-        max-width: 23rem;
-    }
+    gap: var(--space-unit);
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 639px) {
-    .review-list-card {
+    .review-list-card,
+    .review-my-card,
+    .mypage .stack > .card.review-my-card {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .review-detail-link {
-        justify-self: start;
+    .review-list-thumb {
+        height: 180px;
+        border-right: 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .review-card-bottom {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .review-item-preview {
-        gap: var(--space-unit);
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        gap: 12px;
+    }
+
+    .review-item-thumbnail {
+        min-height: 72px;
     }
 }
