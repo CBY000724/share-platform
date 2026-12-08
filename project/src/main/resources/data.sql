@@ -1163,6 +1163,12 @@ VALUES
     (31, 18, 234, '사용 환경을 미리 확인하고 가져갔어요. 기대했던 것보다 무게감이 있었지만 쓰는 데는 괜찮았어요.', 3),
     (31, 26, 235, '필요한 작업이 있어서 며칠 빌렸어요. 사진에서 확인한 상태 그대로였고 필요한 기간 동안 잘 썼어요.', 5);
 
+-- 데모 회원의 주소를 부평동 소재 아파트로 통일합니다. 상세주소는 입력하지 않습니다.
+UPDATE member
+SET postcode = '21357',
+    road_address = '인천광역시 부평구 길주남로10번길 21',
+    detail_address = '';
+
 -- 예시 ID 다음 번호부터 실제 등록에 사용합니다.
 ALTER TABLE member ALTER COLUMN id RESTART WITH 32;
 ALTER TABLE category ALTER COLUMN category_id RESTART WITH 7;

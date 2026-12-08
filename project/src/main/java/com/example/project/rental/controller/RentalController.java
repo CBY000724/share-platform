@@ -233,6 +233,7 @@ public class RentalController {
     @PostMapping("/borrower-list/cancel")
     public String cancel(
             @RequestParam Long rentalId,
+            @RequestParam(defaultValue = "false") boolean stayOnDetail,
             Principal principal, RedirectAttributes flash) {
         // 이전에는 rentalRequestService.cancelRequest(rentalId, principal.getName()); 호출 결과가 실패하면 예외가 화면까지 전파됐습니다.
         // 이제 실패 사유를 한 번만 전달하는 플래시 메시지에 담고, 해당 신청 상세로 돌아갑니다.
@@ -242,6 +243,11 @@ public class RentalController {
             flash.addFlashAttribute("paymentError", error.getMessage());
             flash.addAttribute("rentalId", rentalId);
             return "redirect:/rental/borrower-list/detail";
+        }
+
+        // 승인상태의 상세화면에서 대여취소 버튼을 누르면 상세화면에 머무름
+        if(stayOnDetail) {
+            return "redirect:/rental/borrower-list/detail?rentalId=" + rentalId;
         }
 
         return "redirect:/rental/borrower-list";
@@ -297,10 +303,16 @@ public class RentalController {
     @PostMapping("/lender-pending/approve")
     public String approve(
             @RequestParam Long rentalId,
+            @RequestParam(defaultValue = "false") boolean stayOnDetail,
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
         rentalStatusService.approveRental(rentalId,principal.getName());
+
+        // 상세화면에서 승인/대여불가/반납 버튼을 누르면 상세화면에 머무름
+        if(stayOnDetail) {
+            return "redirect:/rental/lender-list/detail?rentalId=" + rentalId;
+        }
 
         return "redirect:/rental/lender-list";
     }
@@ -310,10 +322,16 @@ public class RentalController {
     @PostMapping("/lender-pending/reject")
     public String reject(
             @RequestParam Long rentalId,
+            @RequestParam(defaultValue = "false") boolean stayOnDetail,
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
         rentalStatusService.rejectRental(rentalId,principal.getName());
+
+        // 상세화면에서 승인/대여불가/반납 버튼을 누르면 상세화면에 머무름
+        if(stayOnDetail) {
+            return "redirect:/rental/lender-list/detail?rentalId=" + rentalId;
+        }
 
         return "redirect:/rental/lender-list";
     }
@@ -327,13 +345,20 @@ public class RentalController {
      * 이 경로는 이전 대여 시작 폼을 처리했습니다. 결제 완료가 대여 시작 조건이 되면서
      * 폼과 경로를 함께 제거했습니다. 아래 반납 경로는 대여중 상태에서 계속 사용합니다.
      */
+    // 반납
     @PostMapping("/lender-pending/approved/return-rental")
     public String returnRental(
             @RequestParam Long rentalId,
+            @RequestParam(defaultValue = "false") boolean stayOnDetail,
             Principal principal){
 
         // 승인할 대여 신청 건 번호 전달/현재 로그인한 회원 ID 전달
         rentalStatusService.returnRental(rentalId,principal.getName());
+
+        // 상세화면에서 승인/대여불가/반납 버튼을 누르면 상세화면에 머무름
+        if(stayOnDetail) {
+            return "redirect:/rental/lender-list/detail?rentalId=" + rentalId;
+        }
 
         return "redirect:/rental/lender-list";
     }
