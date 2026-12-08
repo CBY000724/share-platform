@@ -70,6 +70,8 @@
             <div class="auth-field">
                 <label for="postcode">주소 (필수)</label>
                 <div class="auth-input auth-address">
+                    <!-- 주소 선택 결과의 법정동 코드를 DTO로 전달합니다. -->
+                    <input id="address-bcode" type="hidden" name="addressBcode">
                     <div class="auth-input-row">
                         <input id="postcode" name="postcode" placeholder="우편번호" readonly required maxlength="5"
                                autocomplete="postal-code" aria-describedby="address-message">
@@ -80,7 +82,7 @@
                            readonly required maxlength="200" autocomplete="address-line1">
                     <label class="auth-address-label" for="detail-address">상세주소 (선택)</label>
                     <input id="detail-address" name="detailAddress" placeholder="동·호수 등" maxlength="100" autocomplete="address-line2">
-                    <p id="address-message" class="help-text" role="status" aria-live="polite"></p>
+                    <p id="address-message" class="help-text" role="status" aria-live="polite">현재는 인천광역시 부평구 부평동에서만 이용할 수 있습니다.</p>
                 </div>
             </div>
         </section>

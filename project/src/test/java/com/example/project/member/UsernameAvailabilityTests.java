@@ -72,16 +72,35 @@ class UsernameAvailabilityTests {
         form.setPasswordConfirm("Password123!");
         form.setName("First");
         form.setEmail("first@example.com");
-        form.setPostcode("12345");
-        form.setRoadAddress("테스트로 1");
+        form.setAddressBcode("2823710100");
+        form.setPostcode("21357");
+        form.setRoadAddress("인천광역시 부평구 길주남로10번길 21");
         service.signup(form);
         mvc.perform(post("/member/signup").with(csrf()).param("username", "newuser")
                 .param("password", "Password456!").param("passwordConfirm", "Password456!")
                 .param("name", "Second").param("email", "second@example.com")
-                .param("postcode", "12345").param("roadAddress", "테스트로 1"))
+                .param("addressBcode", "2823710100")
+                .param("postcode", "21357").param("roadAddress", "인천광역시 부평구 길주남로10번길 21"))
                 .andExpect(redirectedUrl("/member/signup"))
                 .andExpect(flash().attribute("error", "이미 사용 중인 아이디입니다."));
         assertThat(repository.findByUsername("newuser").orElseThrow().getEmail()).isEqualTo("first@example.com");
+    }
+
+    @Test void signupRejectsMissingOrOtherDistrictCodeWithoutSaving() throws Exception {
+        long count = repository.count();
+        for (String code : new String[]{"", "2823710200"}) {
+            mvc.perform(post("/member/signup").with(csrf())
+                    .param("username", "outsideuser")
+                    .param("password", "Password123!").param("passwordConfirm", "Password123!")
+                    .param("name", "지역검사").param("email", "region@example.com")
+                    .param("postcode", "21357")
+                    .param("roadAddress", "인천광역시 부평구 길주남로10번길 21")
+                    .param("addressBcode", code))
+                    .andExpect(redirectedUrl("/member/signup"))
+                    .andExpect(flash().attribute("error",
+                            "현재는 인천광역시 부평구 부평동 주소로만 가입할 수 있습니다."));
+        }
+        assertThat(repository.count()).isEqualTo(count);
     }
 
     @Test void availabilityEndpointOnlyAcceptsGet() throws Exception {
