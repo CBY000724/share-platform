@@ -159,6 +159,9 @@ usernameCheckButton.addEventListener("click", function () {
 });
 
 // 6. 가입 주소 검색: 외부 검색창의 결과를 입력칸에 채웁니다. DB 저장은 가입 POST에서 처리합니다.
+// 부평동 코드인지 검사
+const allowedAddressBcode = "2823710100";
+const addressBcodeInput = document.getElementById("address-bcode");
 const postcodeInput = document.getElementById("postcode");
 const roadAddressInput = document.getElementById("road-address");
 const detailAddressInput = document.getElementById("detail-address");
@@ -175,6 +178,16 @@ addressSearchButton.addEventListener("click", function () {
     new kakao.Postcode({
         // 사용자가 검색 결과를 선택하면 서비스가 data에 주소 정보를 전달합니다.
         oncomplete: function (data) {
+            // 도로명주소에는 동 이름이 없을 수 있으므로 법정동 코드로 검사합니다.
+            if (data.bcode !== allowedAddressBcode) {
+                addressBcodeInput.value = "";
+                postcodeInput.value = "";
+                roadAddressInput.value = "";
+                detailAddressInput.value = "";
+                addressMessage.textContent = "인천광역시 부평구 부평동 주소로만 가입할 수 있습니다.";
+                addressMessage.className = "help-text error";
+                return;
+            }
             // 지번을 선택한 경우에도 연결된 도로명주소를 사용합니다.
             const roadAddress = data.roadAddress || data.autoRoadAddress;
             if (!roadAddress || !/^[0-9]{5}$/.test(data.zonecode)) {
@@ -182,6 +195,7 @@ addressSearchButton.addEventListener("click", function () {
                 addressMessage.className = "help-text error";
                 return;
             }
+            addressBcodeInput.value = data.bcode;
             postcodeInput.value = data.zonecode;
             roadAddressInput.value = roadAddress;
             // 주소를 다시 선택하면 이전 건물의 동·호수가 남지 않게 지웁니다.
@@ -195,10 +209,11 @@ addressSearchButton.addEventListener("click", function () {
 
 signupForm.addEventListener("submit", function (event) {
     // readonly 입력칸은 브라우저 기본 필수 검사에서 제외될 수 있어 별도로 확인합니다.
-    // 서버에서도 같은 필수값을 검사하므로 이 검사를 우회해도 주소 없이 가입할 수 없습니다.
-    if (!postcodeInput.value.trim() || !roadAddressInput.value.trim()) {
+    // 서버에서도 법정동 코드와 필수값을 다시 검사합니다.
+    if (addressBcodeInput.value !== allowedAddressBcode
+            || !postcodeInput.value.trim() || !roadAddressInput.value.trim()) {
         event.preventDefault();
-        addressMessage.textContent = "주소 검색으로 가입 주소를 입력해 주세요.";
+        addressMessage.textContent = "주소 검색으로 부평동 주소를 선택해 주세요.";
         addressMessage.className = "help-text error";
         addressSearchButton.focus();
     }
