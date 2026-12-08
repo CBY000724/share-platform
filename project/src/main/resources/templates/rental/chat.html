@@ -6,8 +6,8 @@
 <body>
 
 <!--
-  th:fragment: 다른 HTML(borrowerDetail, lenderDetail)에서 th:replace로 끼워 넣을 채팅 패널 조각
-  전달받는 값 4개: rentalId(대여번호), counterpartName(상대이름), counterpartRole(상대역할), rentalStatus(현재상태)
+  th:fragment: borrowerDetail, lenderDetail에서 th:replace로 끼워 넣는 채팅 패널 조각
+  전달받는 값: rentalId(대여번호), counterpartName(상대이름), counterpartRole(상대역할), rentalStatus(현재상태)
 -->
 <th:block th:fragment="chatPanel(rentalId, counterpartName, counterpartRole, rentalStatus)"
           th:with="chatEnabled=${rentalStatus == '승인' or rentalStatus == '대여중' or rentalStatus == '반납' or rentalStatus == '취소'}">
@@ -17,7 +17,7 @@
          class="panel rental-chat"
          th:attr="data-rental-id=${rentalId},data-rental-status=${rentalStatus}">
 
-    <!-- 1) 채팅방 상단 제목 영역 (기존 rental.css의 card-topline 재사용) -->
+    <!-- 1) 채팅방 상단 제목 영역 -->
     <div class="card-topline rental-detail-topline">
         <div class="rental-chat-heading">
             <h2 class="rental-detail-section-title">거래 채팅</h2>
@@ -25,28 +25,27 @@
                 상대방과 대화해 보세요.
             </p>
         </div>
-        <!-- JS가 현재 상태에 따라 "채팅 가능" / "채팅 종료"로 갱신 -->
+        <!-- JS가 대여 상태에 따라 "채팅 가능" / "채팅 종료"로 갱신 -->
         <span id="rental-chat-badge" class="status-pill"
               th:text="${rentalStatus == '승인' or rentalStatus == '대여중' ? '채팅 가능' : '채팅 종료'}">채팅 가능</span>
     </div>
 
-    <!-- 2) 말풍선들이 쌓이는 스크롤 영역 (JS가 GET 응답을 받아 여기에 말풍선을 추가함) -->
+    <!-- 2) 말풍선이 쌓이는 스크롤 영역 (JS가 GET 응답 받아서 채움) -->
     <div id="rental-chat-messages" class="rental-chat-messages" aria-live="polite">
         <p class="muted rental-chat-empty">대화를 불러오는 중입니다...</p>
     </div>
 
-    <!-- 3) 오류 문구 표시 영역 (기존 common.css의 alert alert-error 재사용, 평소엔 숨김) -->
+    <!-- 3) 오류 문구 표시 영역 (평소엔 숨김) -->
     <p id="rental-chat-error" class="alert alert-error" role="alert" hidden></p>
 
-    <!-- 4) 반납/취소 시 표시되는 종료 안내 문구 (전송 가능 상태에서는 hidden으로 숨김) -->
+    <!-- 4) 반납/취소 시 표시되는 종료 안내 문구 (전송 가능 상태에서는 숨김) -->
     <p id="rental-chat-closed" class="muted rental-chat-closed"
        th:hidden="${rentalStatus == '승인' or rentalStatus == '대여중'}"
        th:text="${rentalStatus == '반납' ? '반납이 완료되어 채팅이 종료되었습니다. 이전 대화 내역만 확인할 수 있습니다.' : '취소된 대여 건은 채팅이 종료되었습니다. 이전 대화 내역만 확인할 수 있습니다.'}">
         채팅이 종료되었습니다.
     </p>
 
-    <!-- 5) 메시지 입력 폼 -->
-    <!-- th:action을 적어 두면 Thymeleaf가 Spring Security의 _csrf 숨겨진 입력칸을 자동으로 넣어 줌! -->
+    <!-- 5) 메시지 입력 폼 (th:action이 Spring Security _csrf 숨겨진 입력칸 자동 삽입) -->
     <form id="rental-chat-form" class="rental-chat-form" method="post"
           th:action="@{/api/rental/{id}/chat/messages(id=${rentalId})}"
           th:hidden="${rentalStatus != '승인' and rentalStatus != '대여중'}">
@@ -59,7 +58,7 @@
     </form>
 </section>
 
-<!-- 대기·대여불가 상태: chat.js 폴링이 돌지 않도록 id 없이 비활성 안내 패널만 표시 -->
+<!-- 대기·대여불가 상태: chat.js 자동 갱신이 안 돌도록 id 없이 비활성 안내 패널만 표시 -->
 <section th:unless="${chatEnabled}" class="panel rental-chat rental-chat--disabled">
     <div class="card-topline rental-detail-topline">
         <div class="rental-chat-heading">

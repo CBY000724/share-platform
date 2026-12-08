@@ -33,6 +33,16 @@ public interface RentalRepository extends JpaRepository<RentalEntity,Long> {
     @Query("SELECT r FROM RentalEntity r JOIN FETCH r.member JOIN FETCH r.item ORDER BY r.id DESC")
     List<RentalEntity> findAllForAdmin();
 
+    // 채팅 권한 확인용: 대여 + 대여자 + 물품 + 소유자를 SQL 1번으로 같이 조회
+    @Query("""
+        SELECT r FROM RentalEntity r
+        JOIN FETCH r.member
+        JOIN FETCH r.item i
+        JOIN FETCH i.member
+        WHERE r.id = :rentalId
+    """)
+    Optional<RentalEntity> findByIdWithParticipants(@Param("rentalId") Long rentalId);
+
     // 특정 회원이 등록한 특정 물품들의 대기 신청 목록 조회 (승인 전/후)
     List<RentalEntity> findByItem_Member_IdAndRentalStatus(Long memberId,String rentalStatus);
     List<RentalEntity> findByItem_Member_IdAndRentalStatusIn(Long memberId, List<String> rentalStatus);
