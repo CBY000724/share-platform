@@ -3,7 +3,7 @@
 <body>
 <header th:fragment="header" class="site-header">
     <div class="site-header-inner">
-        <a class="site-header-brand" th:href="@{/}">Sharing Platform</a>
+        <a class="site-header-brand" th:href="@{/}">동네 빌림</a>
         <nav class="site-header-account" aria-label="회원 메뉴">
             <div class="site-header-menu" th:if="${headerMember == null}">
                 <a th:href="@{/categories/category-page}">빌리기</a>
