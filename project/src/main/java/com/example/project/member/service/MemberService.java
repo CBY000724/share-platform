@@ -20,6 +20,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 // Service의 DB 변경 작업을 하나의 성공·실패 단위로 처리합니다.
 @Transactional
 public class MemberService {
+    // 부평1동~부평6동을 포함하는 법정동 부평동의 코드입니다.
+    private static final String BUPYEONG_DONG_CODE = "2823710100";
+
     private final MemberRepository repository;
     private final PasswordEncoder passwords;
     private final ProfileImageProcessor imageProcessor;
@@ -45,7 +48,7 @@ public class MemberService {
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
         validateProfile(name, email);
-        validateAddress(postcode, roadAddress, detailAddress);
+        validateAddress(form.getAddressBcode(), postcode, roadAddress, detailAddress);
         boolean duplicateUsername = repository.existsByUsername(username);
         if (duplicateUsername) {
             throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
@@ -84,8 +87,11 @@ public class MemberService {
     }
 
     // 브라우저 required·readonly는 우회할 수 있으므로 서버에서도 주소를 필수로 검사합니다.
-    // 이 검사는 형식·누락 검사이며, 실제 거주 여부를 인증하는 기능은 아닙니다.
-    private void validateAddress(String postcode, String roadAddress, String detailAddress) {
+    // 전달받은 법정동 코드로 가입 지역을 제한합니다. 주소 진위나 실제 거주를 인증하지는 않습니다.
+    private void validateAddress(String addressBcode, String postcode, String roadAddress, String detailAddress) {
+        if (!BUPYEONG_DONG_CODE.equals(addressBcode)) {
+            throw new IllegalArgumentException("현재는 인천광역시 부평구 부평동 주소로만 가입할 수 있습니다.");
+        }
         if (postcode == null || !postcode.trim().matches("[0-9]{5}")) {
             throw new IllegalArgumentException("주소 검색으로 5자리 우편번호를 입력해 주세요.");
         }
