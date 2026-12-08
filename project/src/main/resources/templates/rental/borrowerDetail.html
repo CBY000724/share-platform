@@ -114,6 +114,8 @@
                           th:action="@{/rental/borrower-list/cancel}" method="post"
                           onsubmit="return confirm('이 대여 신청을 취소할까요?');">
                         <input type="hidden" name="rentalId" th:value="${detail.rentalId}">
+                        <!-- 상세페이지에서 대여상태가 바뀌어도 상세페이지 유지 -->
+                        <input type="hidden" name="stayOnDetail" value="true">
                         <button class="btn btn-danger rental-small" type="submit">신청 취소</button>
                     </form>
                     <!-- 반납된 대여 건의 ID를 후기 작성 화면으로 전달합니다. -->
