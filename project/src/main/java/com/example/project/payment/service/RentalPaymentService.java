@@ -10,6 +10,7 @@ import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 // 세 의존성을 받는 생성자를 Lombok으로 생성합니다.
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
 // 신청이 없거나 권한과 상태가 맞지 않을 때 반환할 HTTP 상태를 사용합니다.
 import org.springframework.http.HttpStatus;
 // 이 클래스를 스프링의 서비스 빈으로 등록합니다.
@@ -27,6 +28,7 @@ public class RentalPaymentService {
     private final RentalRepository rentals;
     private final RentalPaymentRepository payments;
     private final TossPaymentsClient toss;
+    private final Environment environment;
 
     // 상세 화면에 금액, 결제 완료 여부, 결과를 다시 확인해야 하는지 읽기 전용으로 전달합니다.
     // 컨트롤러는 대여 신청이 로그인한 사용자 것인지 확인한 뒤 이 메서드를 호출합니다.
@@ -51,7 +53,17 @@ public class RentalPaymentService {
         // 결제 준비, 인증 저장, 승인 확인은 같은 대여 행을 잠급니다. 대여 취소와 상태 변경 순서를 맞춥니다.
         RentalEntity rental = lockBorrowerRental(rentalId, username);
         requireApproved(rental);
-        requireConfigured();
+        boolean demo = environment.matchesProfiles("payment-demo");
+        if (demo) {
+            if (!isDemoEnabled()) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "시연 결제는 H2 인메모리 DB에서만 사용할 수 있습니다.");
+            }
+            if (!toss.getClientKey().startsWith("test_gck_")) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "토스페이먼츠 결제창 테스트 클라이언트 키를 확인해 주세요.");
+            }
+        } else {
+            requireConfigured();
+        }
 
         // 기존 승인 건에는 결제 내역이 없으므로 첫 결제 요청에 생성합니다.
         RentalPayment payment = payments.findById(rentalId)
@@ -61,11 +73,36 @@ public class RentalPaymentService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "결제 금액을 다시 확인해 주세요.");
         }
         // 이미 인증을 받은 주문은 새 결제창을 열기 전에 그 주문의 최종 결과를 먼저 확인합니다.
-        if (payment.getPaymentKey() != null) {
+        if (payment.getPaymentKey() != null || payment.getPaidAt() != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "진행 중인 결제가 있습니다. 상세 화면을 새로고침해 주세요.");
         }
         // 브라우저에서 쓰는 클라이언트 키만 반환합니다. 시크릿 키는 토스 서버 호출에 사용합니다.
-        return new Checkout(payment.getOrderId(), payment.getAmount(), toss.getClientKey());
+        return new Checkout(payment.getOrderId(), payment.getAmount(), toss.getClientKey(), demo);
+    }
+
+    @Transactional
+    public void completeDemo(Long rentalId, String username, String orderId) {
+        if (!isDemoEnabled()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "시연 결제 경로를 사용할 수 없습니다.");
+        }
+        RentalEntity rental = lockBorrowerRental(rentalId, username);
+        RentalPayment payment = payments.findById(rentalId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "결제 주문이 없습니다."));
+        if (!payment.getOrderId().equals(orderId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "결제 주문 정보가 일치하지 않습니다.");
+        }
+        if (payment.getPaymentKey() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "토스 인증이 진행된 주문은 시연 결제로 완료할 수 없습니다.");
+        }
+        if (payment.getPaidAt() == null) {
+            requireApproved(rental);
+            payment.complete();
+        }
+    }
+
+    private boolean isDemoEnabled() {
+        return environment.matchesProfiles("payment-demo")
+                && environment.getProperty("spring.datasource.url", "").startsWith("jdbc:h2:mem:");
     }
 
     // 인증 정보를 승인 호출 전에 저장해 네트워크 오류가 나도 같은 주문으로 확인할 수 있게 합니다.
@@ -156,6 +193,9 @@ public class RentalPaymentService {
 
     // 공개 테스트 클라이언트 키와 서버 테스트 키의 형식이 갖춰져 있는지 확인합니다.
     private void requireConfigured() {
+        if (environment.matchesProfiles("payment-demo")) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "시연 모드에서는 토스 결제를 승인할 수 없습니다.");
+        }
         if (!toss.isConfigured()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "토스페이먼츠 결제창형 테스트 키를 확인해 주세요.");
         }
@@ -170,5 +210,5 @@ public class RentalPaymentService {
     }
 
     // 결제창 초기화에 필요한 공개 정보만 JSON으로 전달합니다.
-    public record Checkout(String orderId, int amount, String clientKey) {}
+    public record Checkout(String orderId, int amount, String clientKey, boolean demo) {}
 }

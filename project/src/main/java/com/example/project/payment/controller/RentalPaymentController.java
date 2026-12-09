@@ -87,6 +87,14 @@ public class RentalPaymentController {
         return detail(rentalId, flash);
     }
 
+    @PostMapping("/demo-complete")
+    public String completeDemo(@PathVariable Long rentalId, @RequestParam String orderId,
+                               Principal principal, RedirectAttributes flash) {
+        payments.completeDemo(rentalId, principal.getName(), orderId);
+        flash.addFlashAttribute("paymentMessage", "시연 결제가 완료되어 대여가 시작됐습니다.");
+        return detail(rentalId, flash);
+    }
+
     // 신청 번호를 URL에 붙이고 대여자 상세 화면으로 돌아갑니다. 결제 결과 문구는 플래시 데이터로 전달됩니다.
     private String detail(Long rentalId, RedirectAttributes flash) {
         flash.addAttribute("rentalId", rentalId);

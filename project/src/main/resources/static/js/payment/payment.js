@@ -58,7 +58,7 @@ if (notice) {
             // 자체 팝업을 닫은 다음 토스 결제창을 엽니다. 열려 있는 동안 상세 버튼도 잠급니다.
             notice.close();
             openButton.disabled = true;
-            await openPaymentWindow(checkout.clientKey, amount, request);
+            await openPaymentWindow(checkout.clientKey, amount, request, checkout.demo);
         } catch (error) {
             showError(error);
         } finally {
@@ -68,7 +68,7 @@ if (notice) {
     });
 
     // 실제 토스페이먼츠 결제창을 띄우는 함수입니다.
-    async function openPaymentWindow(clientKey, amount, request) {
+    async function openPaymentWindow(clientKey, amount, request, demo) {
         // 공개 키로 결제창 SDK를 초기화합니다. 앱의 회원 정보는 토스 고객 식별자로 넘기지 않습니다.
         const widgets = TossPayments(clientKey).widgets({ customerKey: TossPayments.ANONYMOUS });
         // SDK에 서버 확정 금액을 먼저 설정한 뒤 주문명이 표시되는 결제창을 렌더링합니다.
@@ -83,6 +83,12 @@ if (notice) {
             if (requesting) return;
             requesting = true;
             try {
+                if (demo) {
+                    const demoForm = document.getElementById("payment-demo-complete");
+                    demoForm.elements.namedItem("orderId").value = request.orderId;
+                    demoForm.requestSubmit();
+                    return;
+                }
                 // 이 구현에서 허용하는 CARD에는 카드 기반 간편결제도 포함됩니다. 계좌이체 등은 안내를 표시합니다.
                 if (paymentMethod.method !== "CARD") {
                     throw new Error("카드 또는 카드 기반 간편결제를 선택해 주세요.");
