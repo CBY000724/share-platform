@@ -4,7 +4,6 @@ import com.example.project.review.dto.ReviewCreateRequest;
 import com.example.project.review.dto.ReviewResponse;
 import com.example.project.review.dto.ReviewUpdateRequest;
 import com.example.project.review.service.ReviewService;
-import com.example.project.item.service.ItemService;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +30,6 @@ public class ReviewViewController {
     private static final int PAGE_SIZE = 10;
 
     private final ReviewService reviewService;
-    private final ItemService itemService;
     private final MemberService memberService;
 
     @ModelAttribute("headerMember")
@@ -148,21 +146,7 @@ public class ReviewViewController {
         return showReviews(List.of(review), model);
     }
 
-    @GetMapping("/items/{itemId}")
-    public String reviewListByItem(@PathVariable Long itemId,
-                                   @RequestParam(name = "page", defaultValue = "1") int page, Model model) {
-        // 후기가 없는 물품도 이름을 표시할 수 있도록 물품을 직접 조회합니다.
-        try {
-            model.addAttribute("itemTitle", itemService.findById(itemId).getTitle());
-        } catch (IllegalArgumentException error) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "물품을 찾을 수 없습니다.", error);
-        }
-        model.addAttribute("itemId", itemId);
-        return showReviewPage(reviewService.getReviewsByItem(itemId, pageRequest(page, Sort.Direction.ASC)),
-                "/reviews/items/" + itemId, model);
-    }
-
-    private PageRequest pageRequest(int page, Sort.Direction direction) {
+    static PageRequest pageRequest(int page, Sort.Direction direction) {
         if (page < 1 || page > Integer.MAX_VALUE / PAGE_SIZE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "페이지 번호를 확인해 주세요.");
         }

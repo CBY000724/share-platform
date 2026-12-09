@@ -17,7 +17,8 @@
         <th:block th:if="${myReviewList == true}">
             <aside th:replace="~{fragments/mypageSidebar :: sidebar(${headerMember}, 'reviews')}"></aside>
         </th:block>
-        <div class="stack review-section">
+        <div class="stack review-section"
+             th:attr="data-review-list-api=${itemId != null} ? @{/api/items/{id}/reviews(id=${itemId})} : null">
             <header class="stack review-heading" th:classappend="${myReviewList == true} ? 'review-heading-my' : null">
                 <a class="review-back-link" th:if="${itemId != null}" th:href="@{/items/item/{id}(id=${itemId})}">← 물품 상세로 돌아가기</a>
                 <th:block th:if="${detail == true and !#lists.isEmpty(reviews)}">
@@ -34,15 +35,34 @@
                         th:text="${itemId != null ? itemTitle + '의 이용 후기' : '전체 물품 이용 후기'}">전체 후기 목록</h1>
                     <span class="text-muted" th:if="${myReviewList == true}"
                           th:text="|총 ${reviewPage.totalElements}건|">총 0건</span>
-                    <span class="text-muted" th:if="${detail != true and myReviewList != true}"
+                    <span class="text-muted" data-review-list-count th:if="${detail != true and myReviewList != true}"
                           th:text="|후기 ${reviewPage.totalElements}건|">후기 0건</span>
                 </div>
+                <nav class="actions" aria-label="후기 조회 기간" th:if="${itemId != null}">
+                    <a data-review-list-period="ALL"
+                       th:class="${reviewPeriod.name() == 'ALL' ? 'btn' : 'btn btn-outline'}"
+                       th:attr="aria-current=${reviewPeriod.name() == 'ALL' ? 'true' : null}"
+                       th:href="@{/reviews/items/{id}(id=${itemId},period='ALL')}">전체</a>
+                    <a data-review-list-period="DAYS_30"
+                       th:class="${reviewPeriod.name() == 'DAYS_30' ? 'btn' : 'btn btn-outline'}"
+                       th:attr="aria-current=${reviewPeriod.name() == 'DAYS_30' ? 'true' : null}"
+                       th:href="@{/reviews/items/{id}(id=${itemId},period='DAYS_30')}">최근 30일</a>
+                    <a data-review-list-period="MONTHS_6"
+                       th:class="${reviewPeriod.name() == 'MONTHS_6' ? 'btn' : 'btn btn-outline'}"
+                       th:attr="aria-current=${reviewPeriod.name() == 'MONTHS_6' ? 'true' : null}"
+                       th:href="@{/reviews/items/{id}(id=${itemId},period='MONTHS_6')}">최근 6개월</a>
+                </nav>
             </header>
 
             <p th:if="${message != null}" th:text="${message}" class="alert alert-success" role="status"></p>
+            <p th:if="${itemId != null}" data-review-list-status class="text-muted" role="status" hidden></p>
 
+            <div class="stack review-results" th:fragment="results" data-review-list-results
+                 th:attr="data-period=${reviewPeriod},data-page=${reviewPage == null ? null : reviewPage.number + 1},data-count=${reviewPage == null ? null : reviewPage.totalElements}">
             <section th:if="${#lists.isEmpty(reviews)}" class="empty-state">
-                <h2 th:text="${myReviewList == true ? '아직 작성한 후기가 없어요' : '아직 등록된 후기가 없어요'}">아직 등록된 후기가 없어요</h2>
+                <h2 th:if="${reviewPeriod != null and reviewPeriod.name() != 'ALL'}">해당 기간 후기 없음</h2>
+                <h2 th:unless="${reviewPeriod != null and reviewPeriod.name() != 'ALL'}"
+                    th:text="${myReviewList == true ? '아직 작성한 후기가 없어요' : '아직 등록된 후기가 없어요'}">아직 등록된 후기가 없어요</h2>
                 <p th:if="${myReviewList == true}">반납을 마친 물품의 대여 상세에서 후기를 작성할 수 있어요.</p>
             </section>
 
@@ -112,13 +132,18 @@
                 </div>
             </article>
 
-            <th:block th:if="${reviewPage != null}">
+            <th:block th:if="${reviewPeriod != null}">
+                <nav th:replace="~{fragments/pagination :: navigation(${reviewPage}, @{/reviews/items/{id}(id=${itemId},period=${reviewPeriod.name()})})}"></nav>
+            </th:block>
+            <th:block th:if="${reviewPage != null and reviewPeriod == null}">
                 <nav th:replace="~{fragments/pagination :: navigation(${reviewPage}, @{ ${reviewPagePath} })}"></nav>
             </th:block>
+            </div>
         </div>
     </div>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:if="${itemId != null}" th:src="@{/js/review/review-list.js}" defer></script>
 <th:block th:if="${myReviewList == true}">
     <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${headerMember})}"></dialog>
     <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
