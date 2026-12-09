@@ -2,7 +2,7 @@
     const list = document.querySelector("[data-review-list-api]");
     if (!list) return;
 
-    const status = list.querySelector("[data-review-list-status]");
+    const errorMessage = list.querySelector("[data-review-list-error]");
     const count = list.querySelector("[data-review-list-count]");
     const periods = list.querySelectorAll("[data-review-list-period]");
     let results = list.querySelector("[data-review-list-results]");
@@ -21,8 +21,7 @@
         const requestId = ++latestRequest;
         const apiUrl = new URL(list.dataset.reviewListApi, window.location.origin);
         apiUrl.search = pageUrl.search;
-        status.hidden = false;
-        status.textContent = "후기를 불러오는 중입니다.";
+        errorMessage.hidden = true;
         results.setAttribute("aria-busy", "true");
 
         try {
@@ -45,7 +44,6 @@
             count.textContent = `후기 ${reviewCount}건`;
             results.replaceWith(nextResults);
             results = nextResults;
-            status.hidden = true;
             if (pageNumber === "1") pageUrl.searchParams.delete("page");
             else pageUrl.searchParams.set("page", pageNumber);
             history[historyAction](null, "", pageUrl);
@@ -56,7 +54,8 @@
                 window.location.reload();
                 return;
             }
-            status.textContent = "후기를 불러오지 못했어요. 다시 선택해 주세요.";
+            errorMessage.textContent = "후기를 불러오지 못했어요. 다시 선택해 주세요.";
+            errorMessage.hidden = false;
         }
     }
 })();

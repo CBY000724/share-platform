@@ -36,6 +36,7 @@
                     <span class="text-muted" th:if="${myReviewList == true}"
                           th:text="|총 ${reviewPage.totalElements}건|">총 0건</span>
                     <span class="text-muted" data-review-list-count th:if="${detail != true and myReviewList != true}"
+                          th:attr="aria-live=${itemId != null ? 'polite' : null}"
                           th:text="|후기 ${reviewPage.totalElements}건|">후기 0건</span>
                 </div>
                 <nav class="actions" aria-label="후기 조회 기간" th:if="${itemId != null}">
@@ -55,7 +56,7 @@
             </header>
 
             <p th:if="${message != null}" th:text="${message}" class="alert alert-success" role="status"></p>
-            <p th:if="${itemId != null}" data-review-list-status class="text-muted" role="status" hidden></p>
+            <p th:if="${itemId != null}" data-review-list-error class="alert alert-error" role="alert" hidden></p>
 
             <div class="stack review-results" th:fragment="results" data-review-list-results
                  th:attr="data-period=${reviewPeriod},data-page=${reviewPage == null ? null : reviewPage.number + 1},data-count=${reviewPage == null ? null : reviewPage.totalElements}">
