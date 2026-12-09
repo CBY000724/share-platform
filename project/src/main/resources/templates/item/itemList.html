@@ -25,6 +25,7 @@
                 '<span th:text="${keyword}"></span>' 검색 결과 (<span th:text="${#lists.size(items)}">0</span>건)
             </h1>
             <h1 th:if="${keyword == null}">전체 물건</h1>
+            <a class="btn" th:href="@{/items/new}">물품 등록</a>
         </div>
         <div id="itemList">
             <div class="empty-state item-empty-state" th:if="${#lists.isEmpty(items)}">
