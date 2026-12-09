@@ -151,6 +151,10 @@
                     </div>
                 </form>
             </dialog>
+            <form id="payment-demo-complete" method="post" hidden
+                  th:action="@{/rental/payments/{id}/demo-complete(id=${detail.rentalId})}">
+                <input type="hidden" name="orderId">
+            </form>
         </section>
 
         <th:block th:replace="~{rental/chat :: chatPanel(${detail.rentalId}, ${detail.lenderName}, '물품 소유자', ${detail.rentalStatus})}">
