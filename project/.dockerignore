@@ -1,0 +1,13 @@
+.git
+.gradle
+.idea
+build
+target
+data
+uploads
+*.mv.db
+*.trace.db
+*.log
+*.iml
+.env
+.env.*
