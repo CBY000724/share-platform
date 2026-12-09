@@ -1,5 +1,6 @@
 /* 후기 화면의 배치만 조정합니다. 카드, 입력창, 색상과 글꼴은 공통 클래스를 사용합니다. */
-.review-section {
+.review-section,
+.review-results {
     min-width: 0;
     gap: 20px;
 }

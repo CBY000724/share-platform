@@ -1,10 +1,12 @@
 package com.example.project.review.service;
 
+import com.example.project.item.repository.ItemRepository;
 import com.example.project.member.entity.MemberEntity;
 import com.example.project.member.repository.MemberRepository;
 import com.example.project.rental.entity.RentalEntity;
 import com.example.project.rental.repository.RentalRepository;
 import com.example.project.review.dto.ReviewCreateRequest;
+import com.example.project.review.dto.ReviewPeriod;
 import com.example.project.review.dto.ReviewResponse;
 import com.example.project.review.dto.ReviewSummary;
 import com.example.project.review.dto.ReviewUpdateRequest;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -28,6 +31,7 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final MemberRepository memberRepository;
     private final RentalRepository rentalRepository;
+    private final ItemRepository itemRepository;
 
     // 작성 화면에는 서버가 대여 내역에서 조회한 물품명을 보여줍니다.
     public String getReviewableItemTitle(Long rentalId, String username) {
@@ -89,12 +93,20 @@ public class ReviewService {
 
     // 물품 상세에 표시할 후기 수와 평균 평점을 계산합니다.
     public ReviewSummary getReviewSummary(Long itemId) {
-        return reviewRepository.summarizeByItemId(itemId);
+        return reviewRepository.summarizeByPeriod(itemId, null);
+    }
+
+    public ReviewSummary getReviewSummary(Long itemId, ReviewPeriod period) {
+        if (!itemRepository.existsById(itemId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 물품입니다.");
+        }
+        return reviewRepository.summarizeByPeriod(itemId, period.cutoff(LocalDateTime.now()));
     }
 
     // 2. 특정 물품의 리뷰 목록 조회 (Read - List)
-    public Page<ReviewResponse> getReviewsByItem(Long itemId, Pageable pageable) {
-        return reviewRepository.findByRental_Item_Id(itemId, pageable).map(ReviewResponse::new);
+    public Page<ReviewResponse> getReviewsByItem(Long itemId, ReviewPeriod period, Pageable pageable) {
+        return reviewRepository.findByItemAndPeriod(itemId, period.cutoff(LocalDateTime.now()), pageable)
+                .map(ReviewResponse::new);
     }
 
     // 3. 단건 조회 (Read - Detail)
