@@ -39,17 +39,27 @@
                     <strong th:text="${item.member != null ? item.member.name : '등록자 정보 없음'}">등록자</strong>
                 </div>
             </div>
-            <div class="detail-review-row">
-                <div class="detail-review-summary" th:if="${reviewSummary.reviewCount > 0}">
-                    <strong th:if="${reviewSummary.averageRating != null}">
-                        <span class="rating-stars" aria-hidden="true">★</span>
-                        <span th:text="${#numbers.formatDecimal(reviewSummary.averageRating, 1, 1)}">4.8</span>
-                    </strong>
-                    <span class="text-muted" th:if="${reviewSummary.averageRating == null}">평점 표시 불가</span>
-                    <span class="text-muted" th:text="|후기 ${reviewSummary.reviewCount}개|">후기 6개</span>
+            <div class="detail-review-row" th:attr="data-review-summary-url=@{/api/items/{id}/review-summary(id=${item.id})}">
+                <div class="detail-review-periods" data-review-periods hidden>
+                    <div class="actions" role="group" aria-label="평점 조회 기간">
+                        <button type="button" class="btn" data-review-period="ALL" aria-pressed="true">전체</button>
+                        <button type="button" class="btn btn-outline" data-review-period="DAYS_30" aria-pressed="false">최근 30일</button>
+                        <button type="button" class="btn btn-outline" data-review-period="MONTHS_6" aria-pressed="false">최근 6개월</button>
+                    </div>
                 </div>
-                <span class="text-muted" th:if="${reviewSummary.reviewCount == 0}">아직 작성된 후기가 없어요</span>
-                <a th:href="@{/reviews/items/{id}(id=${item.id})}">이용 후기 보기 →</a>
+                <div class="detail-review-summary" aria-live="polite" aria-atomic="true">
+                    <strong data-review-rating th:attr="hidden=${reviewSummary.averageRating == null ? 'hidden' : null}">
+                        <span class="rating-stars" aria-hidden="true">★</span>
+                        <span data-review-average th:text="${reviewSummary.averageRating != null ? #numbers.formatDecimal(reviewSummary.averageRating, 1, 1) : ''}">4.8</span>
+                    </strong>
+                    <span class="text-muted" data-review-message
+                          th:attr="hidden=${reviewSummary.averageRating != null ? 'hidden' : null}"
+                          th:text="${reviewSummary.reviewCount == 0 ? '아직 작성된 후기가 없어요' : '평점 표시 불가'}">아직 작성된 후기가 없어요</span>
+                    <span class="text-muted" data-review-count
+                          th:attr="hidden=${reviewSummary.reviewCount == 0 ? 'hidden' : null}"
+                          th:text="|후기 ${reviewSummary.reviewCount}개|">후기 6개</span>
+                </div>
+                <a data-review-list-link th:href="@{/reviews/items/{id}(id=${item.id},period='ALL')}">이용 후기 보기 →</a>
             </div>
             <div class="detail-period">
                 <h3>대여 가능 기간</h3>
@@ -81,5 +91,6 @@
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <th:block th:replace="~{fragments/favorite :: script}"></th:block>
+<script th:src="@{/js/review/review-summary.js}" defer></script>
 </body>
 </html>

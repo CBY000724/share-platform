@@ -21,8 +21,10 @@
 .item-detail-page .detail-booking > h2 { font-size: 15px; color: var(--color-muted); margin-bottom: 12px; }
 .item-detail-page .detail-booking .detail-owner { padding: 0 0 16px; margin-bottom: 0; }
 .item-detail-page .detail-review-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 16px 0; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+.item-detail-page .detail-review-periods { flex-basis: 100%; }
 .item-detail-page .detail-review-summary { display: inline-flex; align-items: baseline; gap: 6px; }
 .item-detail-page .detail-review-summary > strong { display: inline-flex; align-items: baseline; gap: 4px; font-size: 15px; }
+.item-detail-page .detail-review-summary > strong[hidden] { display: none; }
 .item-detail-page .detail-review-row .text-muted { font-size: 13px; }
 .item-detail-page .detail-review-row a { font-size: 13px; text-decoration: none; }
 .item-detail-page .detail-review-row a:hover { text-decoration: underline; }
