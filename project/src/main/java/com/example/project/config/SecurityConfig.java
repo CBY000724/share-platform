@@ -32,7 +32,7 @@ public class SecurityConfig {
         http.securityMatcher("/", "/admin", "/admin/**", "/member/**", "/rental/**", "/api/rental/**", "/h2-console/**", "/css/**",
 
                 "/reviews", "/reviews/**", "/items/item/{id}",
-                "/items/**", "/categories/category-page");
+                "/items/**", "/api/items/*/review-summary", "/api/items/*/reviews", "/categories/category-page");
 
 
         http.authorizeHttpRequests(auth -> auth
