@@ -25,12 +25,13 @@
         </div>
         <div class="auth-field">
             <label for="login-password">비밀번호</label>
-            <div class="auth-input"><input id="login-password" type="password" name="password" placeholder="비밀번호를 입력해 주세요" required maxlength="128" autocomplete="current-password"></div>
+            <div class="auth-input"><input id="login-password" type="password" data-password-toggle name="password" placeholder="비밀번호를 입력해 주세요" required maxlength="128" autocomplete="current-password"></div>
         </div>
         <div class="auth-submit"><button type="submit">로그인</button></div>
     </form>
     <nav class="auth-bottom" aria-label="회원가입 안내"><span class="text-muted">아직 계정이 없으신가요?</span><a th:href="@{/member/signup}">회원가입</a></nav>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/member/password-visibility.js}" src="/js/member/password-visibility.js" defer></script>
 </body>
 </html>

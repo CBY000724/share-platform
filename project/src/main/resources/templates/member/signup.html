@@ -35,7 +35,7 @@
             <div class="auth-field">
                 <label for="password">비밀번호</label>
                 <div class="auth-input">
-                    <input id="password" type="password" name="password" placeholder="비밀번호를 입력해 주세요"
+                    <input id="password" type="password" data-password-toggle name="password" placeholder="비밀번호를 입력해 주세요"
                            aria-describedby="password-rules" required minlength="8" maxlength="20" autocomplete="new-password">
                     <div id="password-rules" class="password-rules">
                         <p>비밀번호 조건을 확인해 주세요!</p>
@@ -50,7 +50,7 @@
             <div class="auth-field">
                 <label for="password-confirm">비밀번호 확인</label>
                 <div class="auth-input">
-                    <input id="password-confirm" type="password" name="passwordConfirm" placeholder="비밀번호를 다시 입력해 주세요"
+                    <input id="password-confirm" type="password" data-password-toggle name="passwordConfirm" placeholder="비밀번호를 다시 입력해 주세요"
                            aria-describedby="password-match-message" required minlength="8" maxlength="20" autocomplete="new-password">
                     <p id="password-match-message" class="help-text" role="status" aria-live="polite"></p>
                 </div>
@@ -93,5 +93,6 @@
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script th:src="@{/js/member/signup.js}" src="/js/member/signup.js"></script>
+<script th:src="@{/js/member/password-visibility.js}" src="/js/member/password-visibility.js" defer></script>
 </body>
 </html>

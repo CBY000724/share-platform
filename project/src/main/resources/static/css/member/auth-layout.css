@@ -38,3 +38,37 @@
     .auth-submit button { width: 100%; min-width: 0; }
     .auth-security { flex-wrap: wrap; }
 }
+
+/* 로그인·회원가입의 비밀번호 표시 버튼은 입력값과 검증 속성을 그대로 사용합니다. */
+.auth-password-control { position: relative; }
+.auth-page .auth-password-control input { padding-right: 84px; }
+.auth-page .auth-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    min-width: 66px;
+    margin: 0;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.auth-page .auth-password-toggle:hover,
+.auth-page .auth-password-toggle[aria-pressed="true"] {
+    background: var(--color-primary-background);
+    color: var(--color-primary);
+}
+.auth-page .auth-password-toggle svg { width: 18px; height: 18px; flex-shrink: 0; }
+.auth-password-toggle .password-eye-slash { display: none; }
+.auth-password-toggle[aria-pressed="true"] .password-eye-slash { display: block; }
