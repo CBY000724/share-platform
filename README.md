@@ -8,6 +8,10 @@
 
 이 문서는 팀 전체 서비스 중 [문승현(`kbh31506-cmd`)](https://github.com/kbh31506-cmd)이 기여한 **후기·찜·토스페이먼츠 연동**을 중심으로 정리했습니다.
 
+### 내 담당 코드 바로가기
+
+[후기 작성](project/src/main/java/com/example/project/review/service/ReviewService.java) · [기간별 평점](project/src/main/resources/static/js/review/review-summary.js) · [테스트 결제](project/src/main/java/com/example/project/payment/service/RentalPaymentService.java) · [찜 목록 PR #130](https://github.com/CBY000724/share-platform/pull/130)
+
 ## 담당 기능
 
 | 담당 | 구현 내용 | 변경 기록 |
