@@ -1,0 +1,194 @@
+/* 마이페이지 전용 스타일: 팀 공통 CSS에 영향을 주지 않도록 분리 */
+/* 마이페이지의 배경도 공통 색상을 사용합니다. */
+body.mypage-screen {
+    background: var(--color-background);
+    color: #333333;
+    font-size: 14px;
+}
+/* 공통 container(--content-width) 폭을 그대로 사용해 헤더와 좌우 라인을 맞춥니다. */
+.mypage {
+    color: var(--color-text);
+}
+/* 카드 테두리와 모서리는 공통 기준을 사용합니다. */
+.mypage .card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+/* 각 페이지의 오른쪽 본문을 세로로 배치합니다. */
+.mypage .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+.mypage .stack > .card { min-width: 0; padding: 24px; }
+.mypage h2 { font-size: 20px; font-weight: 700; }
+/* 목록 페이지 번호는 공통 버튼 스타일을 사용합니다. */
+.mypage .btn:not(:where(.list-pagination *)),
+.mypage button {
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.mypage .btn-outline:not(:where(.list-pagination *)) {
+    border-color: var(--color-primary);
+    color: #ffffff;
+    background: var(--color-primary);
+}
+.mypage .btn-outline:not(:where(.list-pagination *)):hover { background: var(--color-primary-hover); color: #ffffff; }
+.mypage input[type="file"] { background: #f7f7f7; border-color: #dddddd; }
+.mypage input::file-selector-button {
+    padding: 6px 10px;
+    margin-right: 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--color-layout-background);
+    color: var(--color-primary);
+    cursor: pointer;
+}
+.mypage-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.mypage-section-header h2 { margin-bottom: 0; }
+.mypage-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+}
+/* 스크롤하면 화면 위에서 24px 간격을 두고 따라옵니다. */
+.mypage-profile {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    text-align: center;
+}
+.mypage-profile h2 { margin-bottom: 4px; font-size: 20px; }
+.mypage-avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: var(--color-layout-background);
+    color: var(--color-primary);
+    font-size: 26px;
+    font-weight: 700;
+}
+.mypage-info { margin: 0; }
+.mypage-info > div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f2f2f2;
+}
+.mypage-info > div:last-child { border-bottom: 0; }
+.mypage-info dt { color: var(--color-muted); }
+.mypage-info dd { margin: 0; }
+.mypage-badge { padding: 4px 10px; border-radius: 8px; background: var(--color-layout-background); color: var(--color-primary); font-size: 12px; font-weight: 600; }
+.mypage section { scroll-margin-top: 24px; }
+.mypage-withdrawal summary { color: var(--color-danger); font-weight: 600; cursor: pointer; }
+.mypage-withdrawal[open] summary { margin-bottom: 16px; }
+.mypage-withdrawal form { max-width: 400px; }
+@media (max-width: 760px) {
+    .mypage {
+        width: calc(100% - 32px);
+    }
+    /* 모바일에서는 본문을 가리지 않도록 일반 배치로 표시합니다. */
+    .mypage-profile {
+        position: static;
+        top: auto;
+        max-height: none;
+        overflow-y: visible;
+    }
+    .mypage-layout { grid-template-columns: minmax(0, 1fr); }
+    .mypage-info > div { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+}
+
+/* 프로필 이미지 업로드 */
+.mypage-profile-image { width: 96px; height: 96px; object-fit: cover; }
+.mypage-image-form { margin-top: 24px; text-align: left; }
+.mypage-image-form input[type="file"] { min-width: 0; font-size: 13px; }
+.mypage-image-form label { font-size: 14px; }
+.mypage-image-form button, .mypage-image-reset button { font-size: 14px; padding: 10px; }
+.mypage-image-reset { margin-top: 8px; }
+
+/* 프로필 아래 버튼은 변경 모달을 엽니다. */
+.mypage-image-toggle {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: 8px 12px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--control-radius);
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.mypage-image-toggle:hover { border-color: var(--color-primary-hover); background: var(--color-primary-hover); color: #ffffff; }
+.mypage-image-toggle:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+
+/* 기본 dialog의 배경과 크기만 지정하고 공통 색상과 글꼴을 따릅니다. */
+body.mypage-modal-open { overflow: hidden; }
+.mypage-image-modal {
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--control-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+.mypage-image-modal::backdrop { background: rgba(0, 0, 0, 0.45); }
+.mypage-modal-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mypage-modal-heading h2 { margin: 0; font-size: 20px; }
+.mypage-modal-heading button { flex-shrink: 0; font-size: 13px; }
+.mypage-image-modal .mypage-image-form { margin-top: 24px; }
+.mypage-image-modal input[type="file"] { width: 100%; }
+.mypage-avatar-wrap { display: block; width: 96px; margin: 0 auto 16px; }
+.mypage-avatar-wrap .mypage-avatar { width: 96px; height: 96px; margin: 0; }
+.mypage-profile-name { display: block; font-size: 20px; font-weight: 700; }
+.mypage-profile-username { display: block; margin: 4px 0 0; }
+
+/* 프로필과 역할별 메뉴를 왼쪽 사이드바 하나로 묶습니다. */
+.mypage .mypage-sidebar {
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+.mypage-sidebar-nav { margin: 24px 0 0; text-align: left; }
+.mypage-sidebar-nav a {
+    display: block;
+    padding: 12px;
+    border-left: 3px solid transparent;
+    color: var(--color-text);
+    font-size: 14px;
+    text-decoration: none;
+}
+.mypage-sidebar-nav a:hover { background: var(--color-background); color: var(--color-primary); }
+.mypage-sidebar-nav a.is-active {
+    border-left-color: var(--color-primary);
+    background: var(--color-primary-background);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+.mypage-menu-group { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.mypage-menu-group-title { margin: 0 0 4px; padding: 0 12px; color: var(--color-muted); font-size: 12px; font-weight: 700; }
+.mypage-panel { min-height: 280px; }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>마이페이지 | 회원 서비스</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}" href="/css/common/common.css">
+    <link rel="stylesheet" th:href="@{/css/member/mypage.css}" href="/css/member/mypage.css">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}" href="/css/common/footer.css">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+
+</head>
+<body class="footer-layout mypage-screen">
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main class="container mypage">
+        <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}"></p>
+
+        <div class="mypage-layout">
+            <aside th:replace="~{fragments/mypageSidebar :: sidebar(${member}, 'profile')}"></aside>
+            <div class="stack">
+                <section class="card mypage-panel" id="profile" aria-labelledby="profile-title">
+                    <div class="mypage-section-header">
+                        <h2 id="profile-title">내 정보</h2>
+                        <a class="btn btn-outline" th:href="@{/member/me/edit}">정보 수정</a>
+                    </div>
+                    <dl class="mypage-info">
+                        <div><dt>아이디</dt><dd th:text="${member.username}">아이디</dd></div>
+                        <div><dt>이름</dt><dd th:text="${member.name}">이름</dd></div>
+                        <div><dt>이메일</dt><dd th:text="${member.email}">이메일</dd></div>
+                        <!-- 기존 회원은 주소가 없을 수 있으므로 미등록 안내를 표시합니다. -->
+                        <div><dt>주소</dt><dd>
+                            <span th:if="${member.roadAddress == null or #strings.isEmpty(member.roadAddress)}">미등록</span>
+                            <span th:unless="${member.roadAddress == null or #strings.isEmpty(member.roadAddress)}">
+                                <span th:text="|(${member.postcode}) ${member.roadAddress}|">주소</span>
+                                <span th:if="${!#strings.isEmpty(member.detailAddress)}" th:text="${member.detailAddress}">상세주소</span>
+                            </span>
+                        </dd></div>
+                        <div>
+                            <dt>가입일</dt>
+                            <dd th:text="${member.joinedAt != null ? #temporals.format(member.joinedAt, 'yyyy.MM.dd') : '기록 없음'}">가입일</dd>
+                        </div>
+                    </dl>
+                    <hr>
+                    <details class="mypage-withdrawal" th:open="${error != null}">
+                        <summary>회원 탈퇴</summary>
+                        <p class="text-muted">탈퇴하면 회원 정보가 삭제되고 현재 계정에서 로그아웃됩니다.</p>
+                        <form method="post" th:action="@{/member/me/delete}"
+                              onsubmit="return confirm('회원 정보가 삭제됩니다. 정말 탈퇴하시겠습니까?')">
+                            <label for="withdrawal-password">현재 비밀번호 확인</label>
+                            <input id="withdrawal-password" type="password" name="password" required
+                                   maxlength="128" autocomplete="current-password"
+                                   aria-describedby="withdrawal-help">
+                            <p class="help-text" id="withdrawal-help">본인 확인을 위해 현재 비밀번호를 입력하세요.</p>
+                            <button class="btn-danger" type="submit">탈퇴하기</button>
+                        </form>
+                    </details>
+                </section>
+            </div>
+        </div>
+    </main>
+    <dialog th:replace="~{fragments/mypageSidebar :: profileModal(${member})}"></dialog>
+    <script th:src="@{/js/member/profile-image-modal.js}" defer></script>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>동네 빌림</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/item/item.css}">
+    <link rel="stylesheet" th:href="@{/css/item/category-page.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <th:block th:replace="~{fragments/favorite :: assets}"></th:block>
+</head>
+<body class="bg-white category-page">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="main-wrapper">
+    <form class="category-search" method="get" th:action="@{/items}" role="search">
+        <input type="search" name="keyword" aria-label="물품 검색" placeholder="필요한 물건을 검색하세요" th:value="${keyword}">
+        <button type="submit">검색</button>
+    </form>
+    <div class="sidebar-menu"></div>
+    <div class="content-area stack">
+        <div class="actions category-heading">
+            <h1 th:if="${keyword != null}">
+                '<span th:text="${keyword}"></span>' 검색 결과 (<span th:text="${#lists.size(items)}">0</span>건)
+            </h1>
+            <h1 th:if="${keyword == null}">전체 물건</h1>
+            <a class="btn" th:href="@{/items/new}">물품 등록</a>
+        </div>
+        <div id="itemList">
+            <div class="empty-state item-empty-state" th:if="${#lists.isEmpty(items)}">
+                <p>검색 결과가 없습니다.</p>
+                <p class="text-muted">다른 검색어로 다시 찾아보세요.</p>
+            </div>
+            <article class="item-card-box favorite-card" th:each="item : ${items}">
+              <a th:href="@{/items/item/{id}(id=${item.id})}">
+                <img th:src="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)} ? ${item.imageUrl} : 'https://placehold.co/300x200'"
+                     th:alt="${item.title}"
+                     class="item-card-image">
+                <div class="item-card-content">
+                    <p class="item-card-category" th:if="${item.category != null}" th:text="${item.category.name}">카테고리</p>
+                    <p class="item-card-title" th:text="${item.title}">상품 이름</p>
+                    <!--/* [변경] 목록 카드에서도 1일 대여료 기준임을 함께 표시합니다. */-->
+                    <p class="item-card-price"
+                       th:text="${item.price != null ? #numbers.formatInteger(item.price, 0, 'COMMA') + '원 / 1일' : '가격 문의'}">0원 / 1일</p>
+                </div>
+              </a>
+              <button th:replace="~{fragments/favorite :: heart(${item.id}, ${item.member != null ? item.member.id : null})}"></button>
+            </article>
+        </div>
+    </div>
+    <aside th:replace="~{fragments/listing-ad :: sidebar}"></aside>
+    <aside th:replace="~{fragments/listing-ad :: sidebarLeft}"></aside>
+</main>
+
+<script th:src="@{/js/item/itemList.js}" defer></script>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/favorite :: script}"></th:block>
+</body>
+</html>

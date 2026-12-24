@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대여 신청</title>
+    <link rel="stylesheet" th:href="@{/css/common/common.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/rental/rental.css}">
+</head>
+<body class="footer-layout">
+<header th:replace="~{fragments/header :: header}"></header>
+<div class="page-shell rental-detail-shell">
+    <main>
+        <div class="page-heading rental-detail-heading">
+            <a class="rental-back-link" th:href="@{/items/item/{id}(id=${itemId})}">← 물품 상세로 돌아가기</a>
+            <h1>대여 신청</h1>
+        </div>
+
+        <section class="panel rental-detail-panel">
+            <div class="card rental-item-preview rental-request-preview"
+                 th:with="hasImage=${availabilityItem != null and !#strings.isEmpty(availabilityItem.imageUrl)}">
+                <img th:if="${hasImage}" class="rental-item-thumbnail"
+                     th:src="${availabilityItem.imageUrl}" th:alt="${itemTitle}" width="112" height="76">
+                <span th:unless="${hasImage}" class="rental-item-thumbnail rental-item-no-photo text-muted">사진 없음</span>
+                <div class="rental-item-preview-info">
+                    <span class="text-muted">신청할 물품</span>
+                    <strong th:text="${itemTitle}">물품 이름</strong>
+                    <div class="rental-request-meta">
+                        <span th:if="${availabilityItem != null and availabilityItem.price != null}"
+                              th:text="|1일 ${#numbers.formatInteger(availabilityItem.price, 0, 'COMMA')}원|">1일 0원</span>
+                        <span th:if="${availabilityItem != null and availabilityItem.availableFrom != null}"
+                              th:text="|대여 가능 ${availabilityItem.availableFrom} ~ ${availabilityItem.availableUntil}|">대여 가능 기간</span>
+                    </div>
+                </div>
+            </div>
+
+            <form class="stack rental-form" th:action="@{/rental/request/{itemId}(itemId=${itemId})}" method="post">
+                <div class="form-grid">
+                    <div class="rental-field">
+                        <label for="rentalStartDateInput">대여 시작일</label>
+                        <input type="date" id="rentalStartDateInput" name="rentalStartDate" required
+                               th:attr="data-available-from=${availabilityItem.availableFrom}"
+                               th:max="${availabilityItem.availableUntil}">
+                    </div>
+                    <div class="rental-field">
+                        <label for="rentalEndDateInput">대여 종료일</label>
+                        <input type="date" id="rentalEndDateInput" name="rentalEndDate" required th:max="${availabilityItem.availableUntil}">
+                    </div>
+                </div>
+
+                <!-- 이미 대여 중인 기간과 겹칠 때 안내 메시지 표시 -->
+                <p id="dateError" hidden></p>
+
+                <!-- 날짜 선택에 따라 "1일 대여료 × 대여 일수(양 끝 날짜 포함)" 실시간 계산 -->
+                <div id="priceEstimate" class="price-estimate-box"
+                     th:attr="data-daily-price=${availabilityItem.price}">
+                    <span class="summary-label">예상 대여 금액</span>
+                    <strong id="estimatedPriceText">대여 시작일과 종료일을 선택하면 예상 금액이 계산됩니다.</strong>
+                    <span id="estimatedPriceDetail" class="field-hint" hidden></span>
+                </div>
+
+                <!-- 기존 예약 기간 데이터 (화면 미표시) -->
+                <div id="reservedPeriods" hidden>
+                    <span th:each="rental : ${reversedPeriods}"
+                          th:attr="
+                          data-start=${#temporals.format(rental.rentalStartDate,'yyyy-MM-dd')},
+                          data-end=${#temporals.format(rental.rentalEndDate,'yyyy-MM-dd')}">
+                    </span>
+                </div>
+
+                <div class="rental-field">
+                    <label for="requestContent">신청 내용</label>
+                    <textarea id="requestContent" name="requestContent" rows="5" maxlength="500"
+                              placeholder="대여 목적이나 소유자에게 전달할 내용을 입력해 주세요."></textarea>
+                    <span class="field-hint">최대 500자</span>
+                </div>
+
+                <div class="form-actions rental-detail-actions">
+                    <a class="btn btn-secondary rental-small" th:href="@{/items/item/{id}(id=${itemId})}">취소</a>
+                    <button class="btn rental-small" type="submit">신청 보내기</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script th:src="@{/js/rental/request-form.js}" defer></script>
+<!-- 서버 저장 전 오류 검증 예외처리 팝업 -->
+<script th:if="${errorMessage != null}" th:inline="javascript">
+    alert([[${errorMessage}]]);
+</script>
+</body>
+</html>

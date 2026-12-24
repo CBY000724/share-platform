@@ -1,0 +1,76 @@
+/* 메인페이지 전용 배치: 색상은 common.css의 공통 변수를 사용합니다. */
+.home-page {
+    background: var(--color-background);
+    word-break: keep-all;
+}
+.home-main a { text-decoration: none; }
+.home-main { width: calc(100% - 48px); max-width: var(--content-width, 1280px); margin: 0 auto; }
+/* 소개와 카테고리를 가운데 모아 빈 공간을 줄입니다. */
+.home-main { flex: 1; }
+.home-hero { padding: 44px 0 28px; text-align: center; }
+.home-hero > div { max-width: 760px; margin: 0 auto; }
+.home-eyebrow { margin-bottom: 16px; color: var(--color-primary); font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+.home-hero h1 { margin-bottom: 18px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.35; letter-spacing: -1.8px; }
+.home-page .site-footer { font-size: 13px; }
+@media (max-width: 700px) {
+    .home-main { width: calc(100% - 32px); }
+    .home-hero { padding: 32px 0 20px; }
+    .home-hero h1 { font-size: 34px; }
+}
+
+/* DB에 등록된 카테고리를 아이콘 메뉴로 표시합니다. */
+.home-categories { padding: 20px 0 40px; scroll-margin-top: 24px; text-align: center; }
+.home-categories h2 { margin-bottom: 24px; font-size: 22px; }
+.home-categories .home-eyebrow { margin-bottom: 8px; }
+.home-category-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+.home-category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 112px;
+    padding: 12px 4px;
+    border-radius: var(--control-radius);
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+}
+.home-category:hover { background: var(--color-layout-background); color: var(--color-primary); }
+.home-category-icon { display: block; width: 40px; height: 40px; object-fit: contain; }
+
+/* 메인 홈의 배치만 변경합니다. 색상과 버튼 기준은 common.css를 따릅니다. */
+.home-catalog-page .home-hero { padding: 60px 0 24px; }
+.home-catalog-page .home-hero h1 { font-size: 36px; margin-bottom: 26px; }
+.home-catalog-page .home-eyebrow { margin-bottom: 12px; }
+.home-search { display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto; }
+.home-search input { flex: 1; min-width: 0; }
+.home-search button { flex-shrink: 0; }
+.home-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home-catalog-page .home-categories { padding: 20px 0 40px; }
+.home-catalog-page .home-category-grid { max-width: none; justify-content: space-around; }
+.home-catalog-page .home-category { width: 130px; gap: 12px; }
+.home-catalog-page .home-category-icon { width: 76px; height: 76px; padding: 16px; border-radius: 50%; background: var(--color-surface); }
+.home-recent { padding-bottom: 48px; }
+.home-recent-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.home-recent-heading h2 { margin: 0; }
+.home-recent-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.home-product { min-width: 0; color: var(--color-text); }
+.home-product-image { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--color-surface); }
+.home-product-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-product-image > span { font-size: 42px; }
+.home-product h3 { margin: 14px 0 6px; font-size: 16px; }
+.home-product p { margin: 0; font-size: 14px; }
+@media (max-width: 700px) {
+    .home-catalog-page .home-hero { padding-top: 36px; }
+    .home-catalog-page .home-hero h1 { font-size: 28px; }
+    .home-catalog-page .home-category { width: 90px; }
+    .home-recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,57 @@
+/* 임시 관리자 화면 전용 스타일 */
+.admin-page { max-width: 1280px; }
+.admin-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.admin-label { color: var(--color-primary); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.admin-header h1 { margin-bottom: 8px; }
+.admin-summary { margin: 24px 0; }
+.admin-summary h2 { font-size: 16px; color: var(--color-muted); }
+.admin-summary .admin-count { margin: 0; font-size: 30px; font-weight: 700; }
+.admin-search { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
+.admin-search > div { flex: 1; min-width: 180px; max-width: 420px; }
+.admin-search label { margin-top: 0; margin-bottom: 0; }
+.admin-search > a { padding: 10px 0; }
+.admin-page table { min-width: 680px; }
+.admin-page small { color: var(--color-muted); }
+.admin-page section { scroll-margin-top: 24px; }
+
+/* 클릭하면 입력 폼이 펼쳐집니다. 접기/펼치기는 HTML details가 처리합니다. */
+.admin-suspension { margin: 0; }
+.admin-suspension > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 104px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    font: inherit;
+    line-height: 1.4;
+    border-radius: 8px;
+    background: var(--color-danger);
+    color: #ffffff;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    list-style: none;
+}
+.admin-suspension > summary::-webkit-details-marker { display: none; }
+.admin-suspension > summary:hover { background: var(--color-danger-hover); }
+.admin-suspension[open] > summary { margin-bottom: 12px; }
+.admin-suspension form {
+    width: 220px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+}
+.admin-suspension form label { margin: 12px 0; }
+.admin-suspension textarea { min-height: 90px; }
+
+/* 정지 적용·해제 버튼의 크기와 왼쪽 시작선을 맞춥니다. */
+.admin-suspension-release { margin: 8px 0 0; }
+.admin-suspension-release > button {
+    width: 104px;
+    min-height: 44px;
+    padding: 10px 12px;
+    white-space: nowrap;
+}

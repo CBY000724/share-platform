@@ -1,0 +1,15 @@
+/* 회원가입 검사 결과는 공통 CSS의 상태 색상을 따릅니다. */
+#password-match-message.error,
+#username-check-message.error,
+#address-message.error,
+.password-rules .error { color: var(--color-danger); }
+
+#password-match-message.success,
+#username-check-message.success,
+.password-rules .success { color: var(--color-success); }
+
+/* 비밀번호 조건은 입력창 아래에 간격만 두고 표시합니다. */
+.password-rules { margin-top: 10px; color: var(--color-muted); }
+.password-rules p { margin: 0 0 8px; }
+.password-rules ul { margin: 0; padding: 0; list-style: none; }
+.password-rules li + li { margin-top: 4px; }
