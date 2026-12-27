@@ -69,6 +69,10 @@
 | 내역 조회 | [`RentalSelectService`](project/src/main/java/com/example/project/rental/service/RentalSelectService.java) · 대여자·소유자별 내역과 필터 |
 | 상태 관리 | [`RentalStatusService`](project/src/main/java/com/example/project/rental/service/RentalStatusService.java) · 승인, 거절, 반납 |
 | 검증 | [`RentalValidator`](project/src/main/java/com/example/project/rental/service/RentalValidator.java) · 신청 기간과 사용자 권한 확인 |
+| 채팅 API | [`RentalChatApiController`](project/src/main/java/com/example/project/rental/controller/RentalChatApiController.java) · 메시지 조회·전송 요청 처리 |
+| 채팅 로직 | [`RentalChatService`](project/src/main/java/com/example/project/rental/service/RentalChatService.java) · 참여자 권한, 대여 상태, 메시지 내용 검증 |
+| 메시지 저장 | [`RentalChatMessageEntity`](project/src/main/java/com/example/project/rental/entity/RentalChatMessageEntity.java), [`RentalChatMessageRepository`](project/src/main/java/com/example/project/rental/repository/RentalChatMessageRepository.java) · 대여 건별 메시지 저장·조회 |
+| 채팅 화면 | [`chat.html`](project/src/main/resources/templates/rental/chat.html), [`chat.js`](project/src/main/resources/static/js/rental/chat.js) · 대여 상세의 채팅 패널, 메시지 전송과 3초 간격 조회 |
 
 ## 🔗 관련 문서
 
