@@ -29,9 +29,14 @@
         </div>
         <div class="auth-submit"><button type="submit">로그인</button></div>
     </form>
+    <div class="auth-demo-account">
+        <button type="button" id="fill-demo-account" class="btn-outline">테스트 계정 입력</button>
+        <p id="demo-account-status" class="help-text text-muted" role="status" aria-live="polite">테스트 계정으로 서비스를 둘러보세요.</p>
+    </div>
     <nav class="auth-bottom" aria-label="회원가입 안내"><span class="text-muted">아직 계정이 없으신가요?</span><a th:href="@{/member/signup}">회원가입</a></nav>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <script th:src="@{/js/member/password-visibility.js}" src="/js/member/password-visibility.js" defer></script>
+<script th:src="@{/js/member/login-demo-account.js}" src="/js/member/login-demo-account.js" defer></script>
 </body>
 </html>
