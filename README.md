@@ -36,11 +36,8 @@
 
 ## 시연 영상
 
-최근 AWS 배포 화면의 **2배속 · 설명 자막 포함** 시연입니다. 아래 GIF는 주요 장면을 약 32초로 정리했으며, README에서 자동으로 반복 재생됩니다.
 
 ![동네 빌림 서비스 시연 — 자동 재생 GIF](assets/demo/dongne-billim-preview.gif)
-
-전체 MP4는 약 1분 44초, 1920×1080 해상도로 제공됩니다.
 
 **[▶ 시연 영상 보기 / MP4 다운로드](https://github.com/CBY000724/share-platform/raw/refs/heads/main/assets/demo/dongne-billim-demo-2x.mp4)**
 
