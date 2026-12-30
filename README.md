@@ -15,6 +15,37 @@
 > **테스트 계정:** test1 / Test1234!  
 > **DB:** 시연용 H2 메모리 DB · 서버 재시작 시 초기화
 
+
+## 개인 기여 — 팀장 / 회원·관리자 기능 / 코드 통합
+
+| 핵심 기여 | 구현하거나 판단한 내용 | 근거 |
+| --- | --- | --- |
+| 회원가입 검증 | 브라우저 중복 확인 결과에만 의존하지 않고, 서버 재검사 및 UNIQUE 제약으로 저장 검증 | [PR #72](https://github.com/CBY000724/share-platform/pull/72) |
+| 비밀번호 변경 | 회원 ID·확인 시각·해시로 확인 기록 검증, 5분 만료 및 GET/POST 재검증 | [PR #47](https://github.com/CBY000724/share-platform/pull/47) |
+| 코드 구조 개선 | 가입 입력 8개를 DTO로 통합하고 이후 지역 코드 필드 추가 | [PR #120](https://github.com/CBY000724/share-platform/pull/120) · [PR #137](https://github.com/CBY000724/share-platform/pull/137) |
+| 사용자 화면 일관성 | 상태별 대여 목록과 전체 신청 건수 조회를 분리, 팀원에게 상태 세분화 제안 | [PR #123](https://github.com/CBY000724/share-platform/pull/123) |
+| 팀 개발 기준 | feature → develop → main, 공통 구조·PR 변경 범위 검토, IDE 파일 충돌 방지 | [PR #5](https://github.com/CBY000724/share-platform/pull/5) · [PR #9](https://github.com/CBY000724/share-platform/pull/9) |
+| 배포 및 통합 | Docker 기반 Render 시연 및 EC2 수동 배포 경험. 후속 병합 시 파일 트리 일치 확인 | [PR #140](https://github.com/CBY000724/share-platform/pull/140) · [PR #148](https://github.com/CBY000724/share-platform/pull/148) |
+
+대여 신청·승인·반납 등 다른 도메인의 핵심 구현은 팀원 담당이며, 위 표의 대여 관련 항목은 개인의 화면 개선 및 협업 기여입니다. PR #148은 파일 트리 비교로 확인했으며 기능 테스트는 별도 실행하지 않았습니다.
+
+### 회원가입 검증 흐름
+
+```mermaid
+flowchart LR
+  A[가입 화면] --> B[중복 확인 API]
+  B --> C[가입 요청]
+  C --> D[서버 재검사]
+  D --> E[BCrypt 해시]
+  E --> F[DB UNIQUE 제약]
+  F --> G[가입 처리 또는 오류 안내]
+```
+
+**개인 담당 코드** · [회원 도메인](./project/src/main/java/com/example/project/member) · [관리자 도메인](./project/src/main/java/com/example/project/admin) · [팀 개발 규칙](./project/README.md)
+
+**[포트폴리오 상세 · 개인 담당 GIF 및 문제 해결 기록](https://app.notion.com/p/445e82867125815ab5c6dead4195ed9b)**
+
+
 ## 목차
 - [프로젝트 소개](#프로젝트-소개)
 - [시연 영상](#시연-영상)
